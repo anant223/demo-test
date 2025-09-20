@@ -630,8 +630,8 @@ const requestResetPassword = async (req, res) => {
   try {
     const { identifier, otp_channel } = req.body;
 
-    // Validate otp_channel
-    if (!["email", "phone"].includes(otp_channel)) {
+    // Validate otp_channel (validation middleware converts to uppercase)
+    if (!["EMAIL", "PHONE"].includes(otp_channel)) {
       return res.status(400).json({
         success: false,
         message: "Invalid otp_channel. Must be 'email' or 'phone'",
@@ -672,7 +672,7 @@ const requestResetPassword = async (req, res) => {
 
     // Generate OTP
     const otpCode = generateOTP(6);
-    const otpChannel = otp_channel.toUpperCase();
+    const otpChannel = otp_channel; // Already converted to uppercase by validation middleware
 
     // Create or update OTP record
     await OTP.createOrUpdateOtp(identifier, otpCode, otpChannel);
@@ -718,8 +718,8 @@ const verifyResetOtp = async (req, res) => {
   try {
     const { identifier, otp_channel, otp, new_password } = req.body;
 
-    // Validate otp_channel
-    if (!["email", "phone"].includes(otp_channel)) {
+    // Validate otp_channel (validation middleware converts to uppercase)
+    if (!["EMAIL", "PHONE"].includes(otp_channel)) {
       return res.status(400).json({
         success: false,
         message: "Invalid otp_channel. Must be 'email' or 'phone'",

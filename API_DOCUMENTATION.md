@@ -231,6 +231,8 @@ http://localhost:3000
 }
 ```
 
+**Note:** `otp_channel` accepts both "email"/"EMAIL" and "phone"/"PHONE" (case-insensitive).
+
 **Response (Success):**
 
 ```json
@@ -277,6 +279,8 @@ http://localhost:3000
   "new_password": "NewPassword123"
 }
 ```
+
+**Note:** `otp_channel` accepts both "email"/"EMAIL" and "phone"/"PHONE" (case-insensitive).
 
 **Response (Success):**
 
@@ -374,6 +378,8 @@ http://localhost:3000
   "otp_channel": "phone"
 }
 ```
+
+**Note:** `otp_channel` accepts both "email"/"EMAIL" and "phone"/"PHONE" (case-insensitive).
 
 **Response (Success):**
 

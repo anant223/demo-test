@@ -146,8 +146,12 @@ const commonValidations = {
   otpChannel: (field = "otp_channel") => {
     const { body } = require("express-validator");
     return body(field)
-      .isIn(["EMAIL", "PHONE"])
-      .withMessage("OTP channel must be either 'EMAIL' or 'PHONE'");
+      .isIn(["EMAIL", "PHONE", "email", "phone"])
+      .withMessage("OTP channel must be either 'email' or 'phone'")
+      .customSanitizer((value) => {
+        // Convert to uppercase for consistency
+        return value ? value.toUpperCase() : value;
+      });
   },
 
   // Temp user ID validation
