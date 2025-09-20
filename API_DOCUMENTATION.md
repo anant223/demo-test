@@ -14,7 +14,7 @@ http://localhost:3000
 
 ### 1. Sign In
 
-**Endpoint:** `POST /api/auth/sign_In`
+**Endpoint:** `POST /api/auth/sign-in`
 
 **Description:** Authenticate user with email/phone and password.
 
@@ -98,7 +98,7 @@ http://localhost:3000
 
 ### 2. OTP Based Login
 
-**Endpoint:** `POST /api/auth/otp_based_login`
+**Endpoint:** `POST /api/auth/otp-based-login`
 
 **Description:** Send OTP for login authentication.
 
