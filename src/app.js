@@ -15,8 +15,10 @@ app.use(cors());
 app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 
-// Connect to database (ensure this doesn't reconnect every request)
-connectDB();
+// Connect to database (only in non-serverless environment)
+if (process.env.NODE_ENV !== "production" || process.env.VERCEL !== "1") {
+  connectDB();
+}
 
 // Routes
 app.use(API_ROUTES.BASE, indexRoutes);
