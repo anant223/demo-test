@@ -323,3 +323,4 @@ curl -X POST http://localhost:3000/api/auth/register/init \
 - All timestamps are in ISO format
 - User passwords are never returned in API responses
 - JWT tokens expire after 7 days
+h
