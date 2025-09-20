@@ -15,10 +15,7 @@ app.use(cors());
 app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 
-// Connect to database (only in development mode)
-if (process.env.NODE_ENV === "development") {
-  connectDB();
-}
+connectDB();
 
 // Routes
 app.use(API_ROUTES.BASE, indexRoutes);
