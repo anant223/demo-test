@@ -12,7 +12,211 @@ http://localhost:3000
 
 ## Authentication Flow
 
-### 1. User Registration Init
+### 1. Sign In
+
+**Endpoint:** `POST /api/auth/sign_In`
+
+**Description:** Authenticate user with email/phone and password.
+
+**Request Body:**
+
+```json
+{
+  "login_type": "email",
+  "login_value": "example@gmail.com",
+  "password": "User@12345"
+}
+```
+
+**Response (Success):**
+
+```json
+{
+  "status": true,
+  "message": "Login successful",
+  "user": {
+    "basic_details": {
+      "profile_pic_url": "",
+      "first_name": "",
+      "last_name": "",
+      "phone_number": "",
+      "phone_number_verified": true,
+      "is_phone_number_primary": true,
+      "email": "",
+      "is_email_verified": false,
+      "is_email_primary": true,
+      "password": "",
+      "occupation": "",
+      "profile_completion_percent": 0
+    },
+    "public_details": {
+      "nick_name": "",
+      "address": "",
+      "age": 0,
+      "gender": ""
+    },
+    "old_passwords": {
+      "previous_password1": "",
+      "previous_password2": "",
+      "previous_password3": "",
+      "previous_password4": ""
+    },
+    "live_tracking": {
+      "is_tracking_on": false
+    },
+    "notifications": [],
+    "my_orders": [],
+    "address_book": [],
+    "chat_box": [],
+    "emergency_contacts": [],
+    "garage": {
+      "security_code": "",
+      "vehicles": []
+    }
+  },
+  "token": "jwt_token_here"
+}
+```
+
+**Response (Error - Invalid Credentials):**
+
+```json
+{
+  "status": false,
+  "message": "Invalid email/phone or password"
+}
+```
+
+**Response (Error - Account Not Verified):**
+
+```json
+{
+  "status": false,
+  "message": "Please verify your account before login"
+}
+```
+
+### 2. OTP Based Login
+
+**Endpoint:** `POST /api/auth/otp_based_login`
+
+**Description:** Send OTP for login authentication.
+
+**Request Body:**
+
+```json
+{
+  "login_via": "email",
+  "value": "abc@gmail.com"
+}
+```
+
+**Response (Success):**
+
+```json
+{
+  "success": true,
+  "message": "OTP sent successfully",
+  "otp_valid_till": "2025-08-06T18:35:00Z",
+  "attempts_left": 2,
+  "verify_otp_url": "/api/v1/auth/verify-login-otp"
+}
+```
+
+**Response (Error - User Not Found):**
+
+```json
+{
+  "success": false,
+  "message": "User not found with this email/phone"
+}
+```
+
+**Response (Error - Daily Limit Reached):**
+
+```json
+{
+  "success": false,
+  "message": "OTP limit reached for today. Try again tomorrow."
+}
+```
+
+### 3. Verify Login OTP
+
+**Endpoint:** `POST /api/auth/verify-login-otp`
+
+**Description:** Verify OTP for login authentication.
+
+**Request Body:**
+
+```json
+{
+  "login_via": "email",
+  "value": "abc@gmail.com",
+  "otp": "123456"
+}
+```
+
+**Response (Success):**
+
+```json
+{
+  "status": "success",
+  "message": "OTP verified successfully",
+  "user": {
+    "basic_details": {
+      "profile_pic_url": "",
+      "first_name": "",
+      "last_name": "",
+      "phone_number": "",
+      "phone_number_verified": true,
+      "is_phone_number_primary": true,
+      "email": "",
+      "is_email_verified": false,
+      "is_email_primary": true,
+      "password": "",
+      "occupation": "",
+      "profile_completion_percent": 0
+    },
+    "public_details": {
+      "nick_name": "",
+      "address": "",
+      "age": 0,
+      "gender": ""
+    },
+    "old_passwords": {
+      "previous_password1": "",
+      "previous_password2": "",
+      "previous_password3": "",
+      "previous_password4": ""
+    },
+    "live_tracking": {
+      "is_tracking_on": false
+    },
+    "notifications": [],
+    "my_orders": [],
+    "address_book": [],
+    "chat_box": [],
+    "emergency_contacts": [],
+    "garage": {
+      "security_code": "",
+      "vehicles": []
+    }
+  },
+  "token": "jwt_token_here"
+}
+```
+
+**Response (Error - Invalid OTP):**
+
+```json
+{
+  "status": "error",
+  "message": "Invalid or expired OTP"
+}
+```
+
+### 4. User Registration Init
 
 **Endpoint:** `POST /api/auth/register/init`
 

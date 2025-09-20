@@ -159,6 +159,48 @@ const commonValidations = {
       .isLength({ min: 10, max: 50 })
       .withMessage("Temp user ID must be between 10 and 50 characters");
   },
+
+  // Login type validation
+  loginType: (field = "login_type") => {
+    const { body } = require("express-validator");
+    return body(field)
+      .isIn(["email", "phone"])
+      .withMessage("Login type must be either 'email' or 'phone'");
+  },
+
+  // Login via validation
+  loginVia: (field = "login_via") => {
+    const { body } = require("express-validator");
+    return body(field)
+      .isIn(["email", "phone"])
+      .withMessage("Login via must be either 'email' or 'phone'");
+  },
+
+  // Login value validation (email or phone)
+  loginValue: (field = "login_value") => {
+    const { body } = require("express-validator");
+    return body(field)
+      .notEmpty()
+      .withMessage("Login value is required")
+      .custom((value, { req }) => {
+        // Check if it's an email or phone based on the request body
+        const loginType = req.body.login_type || req.body.login_via;
+
+        if (loginType === "email") {
+          const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+          if (!emailRegex.test(value)) {
+            throw new Error("Please provide a valid email address");
+          }
+        } else if (loginType === "phone") {
+          const phoneRegex = /^[0-9]{10}$/;
+          if (!phoneRegex.test(value)) {
+            throw new Error("Please provide a valid 10-digit phone number");
+          }
+        }
+
+        return true;
+      });
+  },
 };
 
 module.exports = {

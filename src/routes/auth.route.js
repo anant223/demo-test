@@ -8,6 +8,9 @@ const {
   registerInit,
   verifyOtp,
   resendOtp,
+  signIn,
+  otpBasedLogin,
+  verifyLoginOtp,
 } = require("../controllers/authController.js");
 
 // User Registration Init - Step 1: Collect user details and send OTP
@@ -41,6 +44,41 @@ router.post(
   "/register/resend-otp",
   [commonValidations.tempUserId("temp_user_id"), handleValidationErrors],
   resendOtp
+);
+
+// Sign In - Authenticate user with email/phone and password
+router.post(
+  "/sign-in",
+  [
+    commonValidations.loginType("login_type"),
+    commonValidations.loginValue("login_value"),
+    commonValidations.password("password", 6),
+    handleValidationErrors,
+  ],
+  signIn
+);
+
+// OTP Based Login - Send OTP for login
+router.post(
+  "/otp-based-login",
+  [
+    commonValidations.loginVia("login_via"),
+    commonValidations.loginValue("value"),
+    handleValidationErrors,
+  ],
+  otpBasedLogin
+);
+
+// Verify Login OTP - Verify OTP for login
+router.post(
+  "/verify-login-otp",
+  [
+    commonValidations.loginVia("login_via"),
+    commonValidations.loginValue("value"),
+    commonValidations.otp("otp"),
+    handleValidationErrors,
+  ],
+  verifyLoginOtp
 );
 
 module.exports = router;

@@ -314,8 +314,318 @@ const resendOtp = async (req, res) => {
   }
 };
 
+/**
+ * Sign In - Authenticate user with email/phone and password
+ * POST /api/auth/sign_In
+ */
+const signIn = async (req, res) => {
+  try {
+    const { login_type, login_value, password } = req.body;
+
+    // Validate login_type
+    if (!["email", "phone"].includes(login_type)) {
+      return res.status(400).json({
+        status: false,
+        message: "Invalid login_type. Must be 'email' or 'phone'",
+      });
+    }
+
+    // Find user by email or phone
+    const user = await User.findOne({
+      $or: [
+        { "basic_details.email": login_value },
+        { "basic_details.phone_number": login_value },
+      ],
+    });
+
+    if (!user) {
+      return res.status(401).json({
+        status: false,
+        message: "Invalid email/phone or password",
+      });
+    }
+
+    // Check if account is active
+    if (!user.is_active) {
+      return res.status(401).json({
+        status: false,
+        message: "Account is deactivated. Please contact support.",
+      });
+    }
+
+    // Verify password
+    const isPasswordValid = await user.comparePassword(password);
+    if (!isPasswordValid) {
+      return res.status(401).json({
+        status: false,
+        message: "Invalid email/phone or password",
+      });
+    }
+
+    // Check if account is verified based on login type
+    if (login_type === "email" && !user.basic_details.is_email_verified) {
+      return res.status(401).json({
+        status: false,
+        message: "Please verify your account before login",
+      });
+    }
+
+    if (login_type === "phone" && !user.basic_details.phone_number_verified) {
+      return res.status(401).json({
+        status: false,
+        message: "Please verify your account before login",
+      });
+    }
+
+    // Update login status
+    user.is_logged_in = true;
+    await user.save();
+
+    // Generate JWT token
+    const token = user.generateAuthToken();
+
+    // Prepare user response (without sensitive data)
+    const userResponse = {
+      basic_details: {
+        profile_pic_url: user.basic_details.profile_pic_url,
+        first_name: user.basic_details.first_name,
+        last_name: user.basic_details.last_name,
+        phone_number: user.basic_details.phone_number,
+        phone_number_verified: user.basic_details.phone_number_verified,
+        is_phone_number_primary: user.basic_details.is_phone_number_primary,
+        email: user.basic_details.email,
+        is_email_verified: user.basic_details.is_email_verified,
+        is_email_primary: user.basic_details.is_email_primary,
+        password: "", // Never send password
+        occupation: user.basic_details.occupation,
+        profile_completion_percent:
+          user.basic_details.profile_completion_percent,
+      },
+      public_details: user.public_details,
+      old_passwords: user.old_passwords,
+      live_tracking: user.live_tracking,
+      notifications: user.notifications,
+      my_orders: user.my_orders,
+      address_book: user.address_book,
+      chat_box: user.chat_box,
+      emergency_contacts: user.emergency_contacts,
+      garage: user.garage,
+    };
+
+    res.status(200).json({
+      status: true,
+      message: "Login successful",
+      user: userResponse,
+      token: token,
+    });
+  } catch (error) {
+    console.error("Sign in error:", error);
+    res.status(500).json({
+      status: false,
+      message: "Internal server error",
+    });
+  }
+};
+
+/**
+ * OTP Based Login - Send OTP for login
+ * POST /api/auth/otp_based_login
+ */
+const otpBasedLogin = async (req, res) => {
+  try {
+    const { login_via, value } = req.body;
+
+    // Validate login_via
+    if (!["email", "phone"].includes(login_via)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid login_via. Must be 'email' or 'phone'",
+      });
+    }
+
+    // Find user by email or phone
+    const user = await User.findOne({
+      $or: [
+        { "basic_details.email": value },
+        { "basic_details.phone_number": value },
+      ],
+    });
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found with this email/phone",
+      });
+    }
+
+    // Check if account is active
+    if (!user.is_active) {
+      return res.status(401).json({
+        success: false,
+        message: "Account is deactivated. Please contact support.",
+      });
+    }
+
+    // Check if contact has reached daily OTP limit
+    const hasReachedLimit = await OTP.hasReachedDailyLimit(value);
+    if (hasReachedLimit) {
+      return res.status(429).json({
+        success: false,
+        message: "OTP limit reached for today. Try again tomorrow.",
+      });
+    }
+
+    // Generate OTP
+    const otpCode = generateOTP(6);
+    const otpChannel = login_via.toUpperCase();
+
+    // Create or update OTP record
+    await OTP.createOrUpdateOtp(value, otpCode, otpChannel);
+
+    // Send OTP via selected channel
+    const otpSent = await sendOTP(value, otpCode, otpChannel);
+
+    if (!otpSent) {
+      return res.status(500).json({
+        success: false,
+        message: "Failed to send OTP. Please try again.",
+      });
+    }
+
+    // Get today's attempt count
+    const otpRecord = await OTP.getTodayAttempts(value);
+    const attemptsLeft = otpRecord ? 3 - otpRecord.attempts_today : 2;
+
+    // Calculate expiry time (10 minutes from now)
+    const validUntil = new Date(Date.now() + 10 * 60 * 1000);
+
+    res.status(200).json({
+      success: true,
+      message: "OTP sent successfully",
+      otp_valid_till: validUntil.toISOString(),
+      attempts_left: attemptsLeft,
+      verify_otp_url: "/api/v1/auth/verify-login-otp",
+    });
+  } catch (error) {
+    console.error("OTP based login error:", error);
+    res.status(500).json({
+      success: false,
+      message: "Internal server error",
+    });
+  }
+};
+
+/**
+ * Verify Login OTP - Verify OTP for login
+ * POST /api/auth/verify-login-otp
+ */
+const verifyLoginOtp = async (req, res) => {
+  try {
+    const { login_via, value, otp } = req.body;
+
+    // Validate login_via
+    if (!["email", "phone"].includes(login_via)) {
+      return res.status(400).json({
+        status: "error",
+        message: "Invalid login_via. Must be 'email' or 'phone'",
+      });
+    }
+
+    // Find user by email or phone
+    const user = await User.findOne({
+      $or: [
+        { "basic_details.email": value },
+        { "basic_details.phone_number": value },
+      ],
+    });
+
+    if (!user) {
+      return res.status(404).json({
+        status: "error",
+        message: "User not found with this email/phone",
+      });
+    }
+
+    // Check if account is active
+    if (!user.is_active) {
+      return res.status(401).json({
+        status: "error",
+        message: "Account is deactivated. Please contact support.",
+      });
+    }
+
+    // Verify OTP
+    const otpRecord = await OTP.findOne({
+      contact: value,
+      otp_code: otp,
+      expires_at: { $gt: new Date() },
+    });
+
+    if (!otpRecord) {
+      return res.status(400).json({
+        status: "error",
+        message: "Invalid or expired OTP",
+      });
+    }
+
+    // Update login status
+    user.is_logged_in = true;
+    await user.save();
+
+    // Generate JWT token
+    const token = user.generateAuthToken();
+
+    // Delete used OTP
+    await OTP.findByIdAndDelete(otpRecord._id);
+
+    // Prepare user response (without sensitive data)
+    const userResponse = {
+      basic_details: {
+        profile_pic_url: user.basic_details.profile_pic_url,
+        first_name: user.basic_details.first_name,
+        last_name: user.basic_details.last_name,
+        phone_number: user.basic_details.phone_number,
+        phone_number_verified: user.basic_details.phone_number_verified,
+        is_phone_number_primary: user.basic_details.is_phone_number_primary,
+        email: user.basic_details.email,
+        is_email_verified: user.basic_details.is_email_verified,
+        is_email_primary: user.basic_details.is_email_primary,
+        password: "", // Never send password
+        occupation: user.basic_details.occupation,
+        profile_completion_percent:
+          user.basic_details.profile_completion_percent,
+      },
+      public_details: user.public_details,
+      old_passwords: user.old_passwords,
+      live_tracking: user.live_tracking,
+      notifications: user.notifications,
+      my_orders: user.my_orders,
+      address_book: user.address_book,
+      chat_box: user.chat_box,
+      emergency_contacts: user.emergency_contacts,
+      garage: user.garage,
+    };
+
+    res.status(200).json({
+      status: "success",
+      message: "OTP verified successfully",
+      user: userResponse,
+      token: token,
+    });
+  } catch (error) {
+    console.error("Verify login OTP error:", error);
+    res.status(500).json({
+      status: "error",
+      message: "Internal server error",
+    });
+  }
+};
+
 module.exports = {
   registerInit,
   verifyOtp,
   resendOtp,
+  signIn,
+  otpBasedLogin,
+  verifyLoginOtp,
 };
