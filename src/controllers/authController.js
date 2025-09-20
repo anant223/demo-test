@@ -1,6 +1,7 @@
 const User = require("../models/User");
 const TempUser = require("../models/TempUser");
 const OTP = require("../models/OTP");
+const bcrypt = require("bcryptjs");
 const {
   generateOTP,
   generateTempUserId,
@@ -621,6 +622,237 @@ const verifyLoginOtp = async (req, res) => {
   }
 };
 
+/**
+ * Request Reset Password - Send OTP for password reset
+ * POST /api/auth/request-reset-password
+ */
+const requestResetPassword = async (req, res) => {
+  try {
+    const { identifier, otp_channel } = req.body;
+
+    // Validate otp_channel
+    if (!["email", "phone"].includes(otp_channel)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid otp_channel. Must be 'email' or 'phone'",
+      });
+    }
+
+    // Find user by email or phone
+    const user = await User.findOne({
+      $or: [
+        { "basic_details.email": identifier },
+        { "basic_details.phone_number": identifier },
+      ],
+    });
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found with this email/phone",
+      });
+    }
+
+    // Check if account is active
+    if (!user.is_active) {
+      return res.status(401).json({
+        success: false,
+        message: "Account is deactivated. Please contact support.",
+      });
+    }
+
+    // Check if contact has reached daily OTP limit
+    const hasReachedLimit = await OTP.hasReachedDailyLimit(identifier);
+    if (hasReachedLimit) {
+      return res.status(429).json({
+        success: false,
+        message: "OTP limit reached for today. Try again tomorrow.",
+      });
+    }
+
+    // Generate OTP
+    const otpCode = generateOTP(6);
+    const otpChannel = otp_channel.toUpperCase();
+
+    // Create or update OTP record
+    await OTP.createOrUpdateOtp(identifier, otpCode, otpChannel);
+
+    // Send OTP via selected channel
+    const otpSent = await sendOTP(identifier, otpCode, otpChannel);
+
+    if (!otpSent) {
+      return res.status(500).json({
+        success: false,
+        message: "Failed to send OTP. Please try again.",
+      });
+    }
+
+    // Get today's attempt count
+    const otpRecord = await OTP.getTodayAttempts(identifier);
+    const attemptsLeft = otpRecord ? 3 - otpRecord.attempts_today : 2;
+
+    // Calculate expiry time (10 minutes from now)
+    const validUntil = new Date(Date.now() + 10 * 60 * 1000);
+
+    res.status(200).json({
+      success: true,
+      message: "OTP sent successfully",
+      otp_valid_till: validUntil.toISOString(),
+      attempts_left: attemptsLeft,
+      verify_otp_url: "/api/v1/auth/verify-reset-otp",
+    });
+  } catch (error) {
+    console.error("Request reset password error:", error);
+    res.status(500).json({
+      success: false,
+      message: "Internal server error",
+    });
+  }
+};
+
+/**
+ * Verify Reset OTP and Change Password - Verify OTP and set new password
+ * POST /api/auth/verify-reset-otp
+ */
+const verifyResetOtp = async (req, res) => {
+  try {
+    const { identifier, otp_channel, otp, new_password } = req.body;
+
+    // Validate otp_channel
+    if (!["email", "phone"].includes(otp_channel)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid otp_channel. Must be 'email' or 'phone'",
+      });
+    }
+
+    // Find user by email or phone
+    const user = await User.findOne({
+      $or: [
+        { "basic_details.email": identifier },
+        { "basic_details.phone_number": identifier },
+      ],
+    });
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found with this email/phone",
+      });
+    }
+
+    // Check if account is active
+    if (!user.is_active) {
+      return res.status(401).json({
+        success: false,
+        message: "Account is deactivated. Please contact support.",
+      });
+    }
+
+    // Verify OTP
+    const otpRecord = await OTP.findOne({
+      contact: identifier,
+      otp_code: otp,
+      expires_at: { $gt: new Date() },
+    });
+
+    if (!otpRecord) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid or expired OTP",
+      });
+    }
+
+    // Check if new password is different from current password
+    const isSamePassword = await user.comparePassword(new_password);
+    if (isSamePassword) {
+      return res.status(400).json({
+        success: false,
+        message: "New password must be different from current password",
+      });
+    }
+
+    // Check if new password is in old passwords
+    const oldPasswords = [
+      user.old_passwords.previous_password1,
+      user.old_passwords.previous_password2,
+      user.old_passwords.previous_password3,
+      user.old_passwords.previous_password4,
+    ];
+
+    for (const oldPassword of oldPasswords) {
+      if (oldPassword && (await bcrypt.compare(new_password, oldPassword))) {
+        return res.status(400).json({
+          success: false,
+          message: "New password cannot be one of your last 4 passwords",
+        });
+      }
+    }
+
+    // Update old passwords (shift previous passwords)
+    user.old_passwords.previous_password4 =
+      user.old_passwords.previous_password3;
+    user.old_passwords.previous_password3 =
+      user.old_passwords.previous_password2;
+    user.old_passwords.previous_password2 =
+      user.old_passwords.previous_password1;
+    user.old_passwords.previous_password1 = user.basic_details.password;
+
+    // Update password
+    user.basic_details.password = new_password;
+    user.is_logged_in = true;
+    await user.save();
+
+    // Generate JWT token
+    const token = user.generateAuthToken();
+
+    // Delete used OTP
+    await OTP.findByIdAndDelete(otpRecord._id);
+
+    // Prepare user response (without sensitive data)
+    const userResponse = {
+      basic_details: {
+        profile_pic_url: user.basic_details.profile_pic_url,
+        first_name: user.basic_details.first_name,
+        last_name: user.basic_details.last_name,
+        phone_number: user.basic_details.phone_number,
+        phone_number_verified: user.basic_details.phone_number_verified,
+        is_phone_number_primary: user.basic_details.is_phone_number_primary,
+        email: user.basic_details.email,
+        is_email_verified: user.basic_details.is_email_verified,
+        is_email_primary: user.basic_details.is_email_primary,
+        password: "", // Never send password
+        occupation: user.basic_details.occupation,
+        profile_completion_percent:
+          user.basic_details.profile_completion_percent,
+      },
+      public_details: user.public_details,
+      old_passwords: user.old_passwords,
+      live_tracking: user.live_tracking,
+      notifications: user.notifications,
+      my_orders: user.my_orders,
+      address_book: user.address_book,
+      chat_box: user.chat_box,
+      emergency_contacts: user.emergency_contacts,
+      garage: user.garage,
+    };
+
+    res.status(200).json({
+      success: true,
+      message: "Password reset successful",
+      login: true,
+      token: token,
+      user: userResponse,
+    });
+  } catch (error) {
+    console.error("Verify reset OTP error:", error);
+    res.status(500).json({
+      success: false,
+      message: "Internal server error",
+    });
+  }
+};
+
 module.exports = {
   registerInit,
   verifyOtp,
@@ -628,4 +860,6 @@ module.exports = {
   signIn,
   otpBasedLogin,
   verifyLoginOtp,
+  requestResetPassword,
+  verifyResetOtp,
 };

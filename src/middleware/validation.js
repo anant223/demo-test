@@ -201,6 +201,32 @@ const commonValidations = {
         return true;
       });
   },
+
+  // Identifier validation (email or phone)
+  identifier: (field = "identifier") => {
+    const { body } = require("express-validator");
+    return body(field)
+      .notEmpty()
+      .withMessage("Identifier is required")
+      .custom((value, { req }) => {
+        // Check if it's an email or phone based on the request body
+        const otpChannel = req.body.otp_channel;
+
+        if (otpChannel === "email") {
+          const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+          if (!emailRegex.test(value)) {
+            throw new Error("Please provide a valid email address");
+          }
+        } else if (otpChannel === "phone") {
+          const phoneRegex = /^[0-9]{10}$/;
+          if (!phoneRegex.test(value)) {
+            throw new Error("Please provide a valid 10-digit phone number");
+          }
+        }
+
+        return true;
+      });
+  },
 };
 
 module.exports = {

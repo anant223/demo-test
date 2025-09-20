@@ -216,7 +216,147 @@ http://localhost:3000
 }
 ```
 
-### 4. User Registration Init
+### 4. Request Reset Password
+
+**Endpoint:** `POST /api/auth/request-reset-password`
+
+**Description:** Send OTP for password reset authentication.
+
+**Request Body:**
+
+```json
+{
+  "identifier": "abc@gmail.com",
+  "otp_channel": "email"
+}
+```
+
+**Response (Success):**
+
+```json
+{
+  "success": true,
+  "message": "OTP sent successfully",
+  "otp_valid_till": "2025-08-06T18:35:00Z",
+  "attempts_left": 2,
+  "verify_otp_url": "/api/v1/auth/verify-reset-otp"
+}
+```
+
+**Response (Error - User Not Found):**
+
+```json
+{
+  "success": false,
+  "message": "User not found with this email/phone"
+}
+```
+
+**Response (Error - Daily Limit Reached):**
+
+```json
+{
+  "success": false,
+  "message": "OTP limit reached for today. Try again tomorrow."
+}
+```
+
+### 5. Verify Reset OTP and Change Password
+
+**Endpoint:** `POST /api/auth/verify-reset-otp`
+
+**Description:** Verify OTP and set new password for password reset.
+
+**Request Body:**
+
+```json
+{
+  "identifier": "abc@gmail.com",
+  "otp_channel": "email",
+  "otp": "123456",
+  "new_password": "NewPassword123"
+}
+```
+
+**Response (Success):**
+
+```json
+{
+  "success": true,
+  "message": "Password reset successful",
+  "login": true,
+  "token": "JWT_TOKEN_STRING",
+  "user": {
+    "basic_details": {
+      "profile_pic_url": "",
+      "first_name": "",
+      "last_name": "",
+      "phone_number": "",
+      "phone_number_verified": true,
+      "is_phone_number_primary": true,
+      "email": "",
+      "is_email_verified": false,
+      "is_email_primary": true,
+      "password": "",
+      "occupation": "",
+      "profile_completion_percent": 0
+    },
+    "public_details": {
+      "nick_name": "",
+      "address": "",
+      "age": 0,
+      "gender": ""
+    },
+    "old_passwords": {
+      "previous_password1": "",
+      "previous_password2": "",
+      "previous_password3": "",
+      "previous_password4": ""
+    },
+    "live_tracking": {
+      "is_tracking_on": false
+    },
+    "notifications": [],
+    "my_orders": [],
+    "address_book": [],
+    "chat_box": [],
+    "emergency_contacts": [],
+    "garage": {
+      "security_code": "",
+      "vehicles": []
+    }
+  }
+}
+```
+
+**Response (Error - Invalid OTP):**
+
+```json
+{
+  "success": false,
+  "message": "Invalid or expired OTP"
+}
+```
+
+**Response (Error - Same Password):**
+
+```json
+{
+  "success": false,
+  "message": "New password must be different from current password"
+}
+```
+
+**Response (Error - Old Password Reuse):**
+
+```json
+{
+  "success": false,
+  "message": "New password cannot be one of your last 4 passwords"
+}
+```
+
+### 6. User Registration Init
 
 **Endpoint:** `POST /api/auth/register/init`
 

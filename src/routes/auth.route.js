@@ -11,6 +11,8 @@ const {
   signIn,
   otpBasedLogin,
   verifyLoginOtp,
+  requestResetPassword,
+  verifyResetOtp,
 } = require("../controllers/authController.js");
 
 // User Registration Init - Step 1: Collect user details and send OTP
@@ -79,6 +81,30 @@ router.post(
     handleValidationErrors,
   ],
   verifyLoginOtp
+);
+
+// Request Reset Password - Send OTP for password reset
+router.post(
+  "/request-reset-password",
+  [
+    commonValidations.identifier("identifier"),
+    commonValidations.otpChannel("otp_channel"),
+    handleValidationErrors,
+  ],
+  requestResetPassword
+);
+
+// Verify Reset OTP and Change Password - Verify OTP and set new password
+router.post(
+  "/verify-reset-otp",
+  [
+    commonValidations.identifier("identifier"),
+    commonValidations.otpChannel("otp_channel"),
+    commonValidations.otp("otp"),
+    commonValidations.password("new_password", 6),
+    handleValidationErrors,
+  ],
+  verifyResetOtp
 );
 
 module.exports = router;
