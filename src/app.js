@@ -15,8 +15,8 @@ app.use(cors());
 app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 
-// Connect to database (only in non-serverless environment)
-if (process.env.NODE_ENV !== "production" || process.env.VERCEL !== "1") {
+// Connect to database (only in development mode)
+if (process.env.NODE_ENV === "development") {
   connectDB();
 }
 
@@ -27,7 +27,7 @@ app.use(API_ROUTES.AUTH.BASE, authRoutes);
 // ⛔ REMOVE app.listen
 // ✅ Instead export app (for serverless)
 
-if (process.env.NODE_MODE == "dev") {
+if (process.env.NODE_ENV == "development") {
   const PORT = process.env.PORT || 3000;
 
   app.listen(PORT, () => {
