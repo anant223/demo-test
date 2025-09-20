@@ -24,17 +24,13 @@ if (process.env.NODE_ENV === "development") {
 app.use(API_ROUTES.BASE, indexRoutes);
 app.use(API_ROUTES.AUTH.BASE, authRoutes);
 
-// ⛔ REMOVE app.listen
-// ✅ Instead export app (for serverless)
+const PORT = process.env.PORT || 3000;
 
-if (process.env.NODE_ENV == "development") {
-  const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => {
+  console.log(`🚀 ${INFO_MESSAGES.SERVER_STARTED} ${PORT}`);
+  console.log(
+    `📊 ${INFO_MESSAGES.HEALTH_CHECK}: http://localhost:${PORT}${API_ROUTES.HEALTH}`
+  );
+});
 
-  app.listen(PORT, () => {
-    console.log(`🚀 ${INFO_MESSAGES.SERVER_STARTED} ${PORT}`);
-    console.log(
-      `📊 ${INFO_MESSAGES.HEALTH_CHECK}: http://localhost:${PORT}${API_ROUTES.HEALTH}`
-    );
-  });
-}
 module.exports = app;
