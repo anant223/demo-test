@@ -22,10 +22,8 @@ const generateOTP = (length = OTP_CONFIG.LENGTH) => {
  * @returns {string} - Generated temp user ID
  */
 const generateTempUserId = () => {
-  const uuid = require("uuid");
-  return uuid.v4().replace(/-/g, "").substring(0, 20);
+  return crypto.randomBytes(10).toString("hex"); // 20 characters
 };
-
 /**
  * Send OTP via SMS (Mock implementation)
  * @param {string} phone - Phone number

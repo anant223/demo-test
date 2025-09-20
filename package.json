@@ -4,7 +4,10 @@
   "main": "src/app.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "dev": "nodemon src/app.js"
+    "dev": "nodemon src/app.js",
+    "start": "node src/app.js",
+    "build": "echo 'Build completed'",
+    "vercel-build": "echo 'Vercel build completed'"
   },
   "author": "",
   "license": "ISC",
@@ -21,7 +24,7 @@
     "nodemailer": "^7.0.6",
     "nodemon": "^3.1.10",
     "redis": "^5.8.2",
-    "twilio": "^5.10.0",
-    "uuid": "^13.0.0"
+    "serverless-http": "^4.0.0",
+    "twilio": "^5.10.0"
   }
 }
