@@ -1,0 +1,35 @@
+// Import all models to ensure they are registered with Mongoose
+const User = require("../src/models/User");
+const TempUser = require("../src/models/TempUser");
+const OTP = require("../src/models/OTP");
+
+// Optional: Create some initial data or perform setup tasks
+const initializeModels = async () => {
+  try {
+    console.log("📋 Models initialized successfully");
+    console.log("📊 Available models:");
+    console.log("  - User (users collection)");
+    console.log("  - TempUser (tempusers collection)");
+    console.log("  - OTP (otps collection)");
+
+    // Optional: Check if collections exist and log their status
+    const db = require("mongoose").connection.db;
+
+    if (db) {
+      const collections = await db.listCollections().toArray();
+      console.log(
+        "📁 Existing collections:",
+        collections.map((c) => c.name)
+      );
+    }
+
+    return true;
+  } catch (error) {
+    console.error("❌ Error initializing models:", error);
+    return false;
+  }
+};
+
+module.exports = {
+  initializeModels,
+};

@@ -1,0 +1,325 @@
+# DigiVahan Backend API Documentation
+
+## Overview
+
+This is the backend API for DigiVahan, a vehicle management system. The API provides user registration with OTP verification, user management, and vehicle tracking features.
+
+## Base URL
+
+```
+http://localhost:3000
+```
+
+## Authentication Flow
+
+### 1. User Registration Init
+
+**Endpoint:** `POST /api/auth/register/init`
+
+**Description:** Step 1 of user registration. Collects user details and sends OTP via selected channel.
+
+**Request Body:**
+
+```json
+{
+  "first_name": "Mustafa",
+  "last_name": "Hasan",
+  "email": "mustafa@email.com",
+  "phone": "9876543210",
+  "password": "StrongPass123",
+  "otp_channel": "phone"
+}
+```
+
+**Response (Success):**
+
+```json
+{
+  "status": true,
+  "message": "OTP sent via phone.",
+  "valid_until": "2025-08-06T17:21:00Z",
+  "attempts_today": 1,
+  "otp_verify_endpoint": "/api/auth/register/verify-otp",
+  "temp_user_id": "abc123xyz"
+}
+```
+
+**Response (Error - Daily Limit Reached):**
+
+```json
+{
+  "status": false,
+  "message": "OTP limit reached for today. Try again tomorrow."
+}
+```
+
+### 2. OTP Verification
+
+**Endpoint:** `POST /api/auth/register/verify-otp`
+
+**Description:** Step 2 of user registration. Verifies OTP and creates user account.
+
+**Request Body:**
+
+```json
+{
+  "temp_user_id": "abc123xyz",
+  "otp": "123456"
+}
+```
+
+**Response (Success):**
+
+```json
+{
+  "status": true,
+  "message": "OTP verified. Account created successfully.",
+  "user": {
+    "basic_details": {
+      "profile_pic_url": "",
+      "first_name": "Mustafa",
+      "last_name": "Hasan",
+      "phone_number": "9876543210",
+      "phone_number_verified": true,
+      "is_phone_number_primary": true,
+      "email": "mustafa@email.com",
+      "is_email_verified": false,
+      "is_email_primary": false,
+      "password": "",
+      "occupation": "",
+      "profile_completion_percent": 20
+    },
+    "public_details": {
+      "nick_name": "",
+      "address": "",
+      "age": 0,
+      "gender": ""
+    },
+    "old_passwords": {
+      "previous_password1": "",
+      "previous_password2": "",
+      "previous_password3": "",
+      "previous_password4": ""
+    },
+    "live_tracking": {
+      "is_tracking_on": false
+    },
+    "notifications": [],
+    "my_orders": [],
+    "address_book": [],
+    "chat_box": [],
+    "emergency_contacts": [],
+    "garage": {
+      "security_code": "",
+      "vehicles": []
+    }
+  },
+  "token": "jwt_token_here"
+}
+```
+
+**Response (Error):**
+
+```json
+{
+  "status": false,
+  "message": "Invalid or expired OTP. Please try again."
+}
+```
+
+### 3. Resend OTP
+
+**Endpoint:** `POST /api/auth/register/resend-otp`
+
+**Description:** Resends OTP to the user's registered contact method.
+
+**Request Body:**
+
+```json
+{
+  "temp_user_id": "abc123xyz"
+}
+```
+
+**Response (Success):**
+
+```json
+{
+  "status": true,
+  "message": "OTP resent via phone.",
+  "valid_until": "2025-08-06T17:31:00Z",
+  "attempts_today": 2,
+  "otp_verify_endpoint": "/api/auth/register/verify-otp"
+}
+```
+
+## Other Endpoints
+
+### Health Check
+
+**Endpoint:** `GET /health`
+
+**Description:** Check if the server is running and database is connected.
+
+**Response:**
+
+```json
+{
+  "status": "OK",
+  "database": "Connected",
+  "timestamp": "2025-01-27T10:30:00.000Z"
+}
+```
+
+### API Status
+
+**Endpoint:** `GET /`
+
+**Description:** Get API status and information.
+
+**Response:**
+
+```json
+{
+  "message": "DigiVahan Backend API",
+  "status": "Server is running",
+  "timestamp": "2025-01-27T10:30:00.000Z"
+}
+```
+
+## Error Handling
+
+All endpoints return consistent error responses:
+
+```json
+{
+  "status": false,
+  "message": "Error description",
+  "errors": [
+    {
+      "field": "field_name",
+      "message": "Validation error message",
+      "value": "invalid_value"
+    }
+  ]
+}
+```
+
+## Validation Rules
+
+### User Registration
+
+- **first_name**: 2-50 characters, letters and spaces only
+- **last_name**: 2-50 characters, letters and spaces only
+- **email**: Valid email format
+- **phone**: Valid mobile phone number
+- **password**: Minimum 8 characters, must contain uppercase, lowercase, and number
+- **otp_channel**: Must be "EMAIL" or "PHONE"
+
+### OTP Verification
+
+- **temp_user_id**: 10-50 characters, required
+- **otp**: 4-8 numeric characters
+
+## Security Features
+
+1. **Password Hashing**: All passwords are hashed using bcrypt
+2. **OTP Expiry**: OTPs expire after 10 minutes
+3. **Rate Limiting**: Maximum 3 OTP attempts per day per contact
+4. **JWT Tokens**: Secure authentication tokens
+5. **Input Validation**: Comprehensive validation on all inputs
+6. **Data Sanitization**: All inputs are trimmed and sanitized
+
+## Database Models
+
+### User Model
+
+Complete user profile with:
+
+- Basic details (name, email, phone, password)
+- Public details (nickname, address, age, gender)
+- Password history
+- Live tracking settings
+- Notifications
+- Orders
+- Address book
+- Emergency contacts
+- Garage with vehicles
+
+### TempUser Model
+
+Temporary user data during OTP verification:
+
+- User details
+- OTP information
+- Verification status
+- Expiry tracking
+
+### OTP Model
+
+OTP tracking and rate limiting:
+
+- Contact information
+- OTP code
+- Attempt counting
+- Daily limits
+- Expiry management
+
+## Environment Variables
+
+Create a `.env` file with:
+
+```env
+DB_URL=mongodb://localhost:27017/digivahan
+JWT_SECRET=your-super-secret-jwt-key-here
+PORT=3000
+NODE_ENV=development
+```
+
+## Getting Started
+
+1. Install dependencies:
+
+```bash
+npm install
+```
+
+2. Set up environment variables:
+
+```bash
+cp .env.example .env
+# Edit .env with your configuration
+```
+
+3. Start the server:
+
+```bash
+npm run dev
+```
+
+4. Test the API:
+
+```bash
+# Test health check
+curl http://localhost:3000/health
+
+# Test registration init
+curl -X POST http://localhost:3000/api/auth/register/init \
+  -H "Content-Type: application/json" \
+  -d '{
+    "first_name": "Mustafa",
+    "last_name": "Hasan",
+    "email": "mustafa@email.com",
+    "phone": "9876543210",
+    "password": "StrongPass123",
+    "otp_channel": "phone"
+  }'
+```
+
+## Notes
+
+- OTPs are currently logged to console (mock implementation)
+- In production, integrate with actual SMS/Email services
+- All timestamps are in ISO format
+- User passwords are never returned in API responses
+- JWT tokens expire after 7 days
