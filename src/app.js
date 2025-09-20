@@ -1,6 +1,7 @@
 const express = require("express");
 const cors = require("cors");
 const connectDB = require("../db_config/index.js");
+const { API_ROUTES, INFO_MESSAGES } = require("../constants");
 
 // Import routes
 const indexRoutes = require("./routes/index.route.js");
@@ -17,12 +18,14 @@ app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 connectDB();
 
 // Use routes
-app.use("/", indexRoutes);
-app.use("/api/auth", authRoutes);
+app.use(API_ROUTES.BASE, indexRoutes);
+app.use(API_ROUTES.AUTH.BASE, authRoutes);
 
 const PORT = process.env.PORT || 3000;
 
 app.listen(PORT, () => {
-  console.log(`🚀 Server running on port ${PORT}`);
-  console.log(`📊 Health check: http://localhost:${PORT}/health`);
+  console.log(`🚀 ${INFO_MESSAGES.SERVER_STARTED} ${PORT}`);
+  console.log(
+    `📊 ${INFO_MESSAGES.HEALTH_CHECK}: http://localhost:${PORT}${API_ROUTES.HEALTH}`
+  );
 });

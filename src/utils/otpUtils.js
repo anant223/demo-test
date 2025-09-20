@@ -1,11 +1,12 @@
 const crypto = require("crypto");
+const { OTP_CONFIG, OTP_CHANNEL } = require("../../constants");
 
 /**
  * Generate a random OTP code
  * @param {number} length - Length of OTP (default: 6)
  * @returns {string} - Generated OTP code
  */
-const generateOTP = (length = 6) => {
+const generateOTP = (length = OTP_CONFIG.LENGTH) => {
   const digits = "0123456789";
   let otp = "";
 
@@ -101,9 +102,9 @@ const sendOTPViaEmail = async (email, otp) => {
  */
 const sendOTP = async (contact, otp, channel) => {
   try {
-    if (channel === "PHONE") {
+    if (channel === OTP_CHANNEL.PHONE) {
       return await sendOTPViaSMS(contact, otp);
-    } else if (channel === "EMAIL") {
+    } else if (channel === OTP_CHANNEL.EMAIL) {
       return await sendOTPViaEmail(contact, otp);
     } else {
       throw new Error("Invalid OTP channel");
@@ -151,9 +152,9 @@ const formatEmail = (email) => {
  * @returns {string} - Formatted contact
  */
 const formatContactForDisplay = (contact, channel) => {
-  if (channel === "PHONE") {
+  if (channel === OTP_CHANNEL.PHONE) {
     return formatPhoneNumber(contact);
-  } else if (channel === "EMAIL") {
+  } else if (channel === OTP_CHANNEL.EMAIL) {
     return formatEmail(contact);
   }
   return contact;

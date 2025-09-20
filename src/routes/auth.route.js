@@ -14,10 +14,11 @@ const {
   requestResetPassword,
   verifyResetOtp,
 } = require("../controllers/authController.js");
+const { API_ROUTES } = require("../../constants/apiRoutes.js");
 
 // User Registration Init - Step 1: Collect user details and send OTP
 router.post(
-  "/register/init",
+  API_ROUTES.AUTH.REGISTER.INIT,
   [
     commonValidations.firstName("first_name"),
     commonValidations.lastName("last_name"),
@@ -32,7 +33,7 @@ router.post(
 
 // User Registration OTP Verification - Step 2: Verify OTP and create account
 router.post(
-  "/register/verify-otp",
+  API_ROUTES.AUTH.REGISTER.VERIFY_OTP,
   [
     commonValidations.tempUserId("temp_user_id"),
     commonValidations.otp("otp"),
@@ -43,14 +44,14 @@ router.post(
 
 // Resend OTP
 router.post(
-  "/register/resend-otp",
+  API_ROUTES.AUTH.REGISTER.RESEND_OTP,
   [commonValidations.tempUserId("temp_user_id"), handleValidationErrors],
   resendOtp
 );
 
 // Sign In - Authenticate user with email/phone and password
 router.post(
-  "/sign-in",
+  API_ROUTES.AUTH.LOGIN.SIGN_IN,
   [
     commonValidations.loginType("login_type"),
     commonValidations.loginValue("login_value"),
@@ -62,7 +63,7 @@ router.post(
 
 // OTP Based Login - Send OTP for login
 router.post(
-  "/otp-based-login",
+  API_ROUTES.AUTH.LOGIN.OTP_BASED_LOGIN,
   [
     commonValidations.loginVia("login_via"),
     commonValidations.loginValue("value"),
@@ -73,7 +74,7 @@ router.post(
 
 // Verify Login OTP - Verify OTP for login
 router.post(
-  "/verify-login-otp",
+  API_ROUTES.AUTH.LOGIN.VERIFY_LOGIN_OTP,
   [
     commonValidations.loginVia("login_via"),
     commonValidations.loginValue("value"),
@@ -85,7 +86,7 @@ router.post(
 
 // Request Reset Password - Send OTP for password reset
 router.post(
-  "/request-reset-password",
+  API_ROUTES.AUTH.PASSWORD_RESET.REQUEST,
   [
     commonValidations.identifier("identifier"),
     commonValidations.otpChannel("otp_channel"),
@@ -96,7 +97,7 @@ router.post(
 
 // Verify Reset OTP and Change Password - Verify OTP and set new password
 router.post(
-  "/verify-reset-otp",
+  API_ROUTES.AUTH.PASSWORD_RESET.VERIFY_OTP,
   [
     commonValidations.identifier("identifier"),
     commonValidations.otpChannel("otp_channel"),

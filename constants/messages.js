@@ -1,0 +1,137 @@
+/**
+ * Message Constants
+ * Centralized definition of all messages used throughout the application
+ */
+
+const SUCCESS_MESSAGES = {
+  // Registration messages
+  OTP_SENT: "OTP sent successfully",
+  OTP_SENT_EMAIL: "OTP sent via email.",
+  OTP_SENT_PHONE: "OTP sent via phone.",
+  OTP_VERIFIED: "OTP verified successfully",
+  ACCOUNT_CREATED: "OTP verified. Account created successfully.",
+  OTP_RESENT: "OTP resent successfully",
+
+  // Login messages
+  LOGIN_SUCCESS: "Login successful",
+  OTP_VERIFIED_LOGIN: "OTP verified successfully",
+
+  // Password reset messages
+  PASSWORD_RESET_SUCCESS: "Password reset successful",
+
+  // General messages
+  SERVER_RUNNING: "Server is running",
+  DATABASE_CONNECTED: "Connected",
+  HEALTH_OK: "OK",
+};
+
+const ERROR_MESSAGES = {
+  // Validation errors
+  VALIDATION_FAILED: "Validation failed",
+  REQUIRED_FIELD: "This field is required",
+  INVALID_EMAIL: "Please provide a valid email address",
+  INVALID_PHONE: "Please provide a valid phone number",
+  INVALID_PASSWORD:
+    "Password must contain at least one uppercase letter, one lowercase letter, and one number",
+  INVALID_OTP: "Invalid or expired OTP",
+  INVALID_LOGIN_TYPE: "Login type must be either 'email' or 'phone'",
+  INVALID_LOGIN_VIA: "Login via must be either 'email' or 'phone'",
+  INVALID_OTP_CHANNEL: "OTP channel must be either 'email' or 'phone'",
+
+  // Authentication errors
+  USER_NOT_FOUND: "User not found with this email/phone",
+  INVALID_CREDENTIALS: "Invalid email/phone or password",
+  ACCOUNT_NOT_VERIFIED: "Please verify your account before login",
+  ACCOUNT_DEACTIVATED: "Account is deactivated. Please contact support.",
+  USER_ALREADY_EXISTS: "User already exists with this email or phone number",
+  INVALID_TEMP_USER_ID: "Invalid or expired temporary user ID",
+
+  // OTP errors
+  OTP_LIMIT_REACHED: "OTP limit reached for today. Try again tomorrow.",
+  OTP_EXPIRED: "OTP has expired",
+  OTP_ALREADY_USED: "OTP has already been used",
+  MAX_ATTEMPTS_REACHED: "Maximum OTP attempts reached. Please try again later.",
+  OTP_SEND_FAILED: "Failed to send OTP. Please try again.",
+
+  // Password errors
+  SAME_PASSWORD: "New password must be different from current password",
+  OLD_PASSWORD_REUSE: "New password cannot be one of your last 4 passwords",
+
+  // Server errors
+  INTERNAL_SERVER_ERROR: "Internal server error",
+  DATABASE_ERROR: "Database connection error",
+  SERVICE_UNAVAILABLE: "Service temporarily unavailable",
+};
+
+const INFO_MESSAGES = {
+  API_WELCOME: "DigiVahan Backend API",
+  DATABASE_CONNECTING: "Connecting to database...",
+  DATABASE_CONNECTED: "MongoDB Connected",
+  MODELS_INITIALIZED: "Models initialized successfully",
+  SERVER_STARTED: "Server running on port",
+  HEALTH_CHECK: "Health check",
+};
+
+const VALIDATION_MESSAGES = {
+  // Name validation
+  NAME_LENGTH: "Name must be between 2 and 50 characters",
+  NAME_PATTERN: "Name can only contain letters and spaces",
+  FIRST_NAME_REQUIRED: "First name is required",
+  FIRST_NAME_LENGTH: "First name must be between 2 and 50 characters",
+  FIRST_NAME_PATTERN: "First name can only contain letters and spaces",
+  LAST_NAME_REQUIRED: "Last name is required",
+  LAST_NAME_LENGTH: "Last name must be between 2 and 50 characters",
+  LAST_NAME_PATTERN: "Last name can only contain letters and spaces",
+
+  // Email validation
+  EMAIL_REQUIRED: "Email is required",
+  EMAIL_INVALID: "Please provide a valid email address",
+  EMAIL_NORMALIZE: "Email will be normalized to lowercase",
+
+  // Phone validation
+  PHONE_REQUIRED: "Phone number is required",
+  PHONE_INVALID: "Please provide a valid phone number",
+  PHONE_LENGTH: "Please provide a valid 10-digit phone number",
+
+  // Password validation
+  PASSWORD_REQUIRED: "Password is required",
+  PASSWORD_LENGTH: "Password must be at least {min} characters long",
+  PASSWORD_PATTERN:
+    "Password must contain at least one uppercase letter, one lowercase letter, and one number",
+
+  // OTP validation
+  OTP_REQUIRED: "OTP is required",
+  OTP_LENGTH: "OTP must be between 4 and 8 characters",
+  OTP_NUMERIC: "OTP must contain only numbers",
+
+  // Temp user ID validation
+  TEMP_USER_ID_REQUIRED: "Temp user ID is required",
+  TEMP_USER_ID_LENGTH: "Temp user ID must be between 10 and 50 characters",
+
+  // Login validation
+  LOGIN_VALUE_REQUIRED: "Login value is required",
+  LOGIN_TYPE_REQUIRED: "Login type is required",
+  LOGIN_VIA_REQUIRED: "Login via is required",
+
+  // Identifier validation
+  IDENTIFIER_REQUIRED: "Identifier is required",
+
+  // OTP channel validation
+  OTP_CHANNEL_REQUIRED: "OTP channel is required",
+  OTP_CHANNEL_INVALID: "OTP channel must be either 'email' or 'phone'",
+
+  // Generic validation messages
+  REQUIRED_FIELD: "{field} is required",
+  FIELD_LENGTH_MAX: "{field} must not exceed {max} characters",
+  FIELD_NUMERIC: "{field} must be a valid number",
+  FIELD_NUMERIC_MIN: "{field} must be at least {min}",
+  FIELD_NUMERIC_MAX: "{field} must not exceed {max}",
+  FIELD_BOOLEAN: "{field} must be a boolean value",
+};
+
+module.exports = {
+  SUCCESS_MESSAGES,
+  ERROR_MESSAGES,
+  INFO_MESSAGES,
+  VALIDATION_MESSAGES,
+};

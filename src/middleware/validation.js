@@ -1,13 +1,22 @@
 const { validationResult } = require("express-validator");
+const {
+  VALIDATION_RULES,
+  OTP_CHANNEL,
+  LOGIN_TYPE,
+  LOGIN_VIA,
+  HTTP_STATUS,
+  RESPONSE_STATUS,
+  VALIDATION_MESSAGES,
+} = require("../../constants");
 
 // Middleware to handle validation errors
 const handleValidationErrors = (req, res, next) => {
   const errors = validationResult(req);
 
   if (!errors.isEmpty()) {
-    return res.status(400).json({
-      success: false,
-      message: "Validation failed",
+    return res.status(HTTP_STATUS.BAD_REQUEST).json({
+      success: RESPONSE_STATUS.FALSE,
+      message: VALIDATION_MESSAGES.VALIDATION_FAILED,
       errors: errors.array().map((error) => ({
         field: error.path,
         message: error.msg,
@@ -26,7 +35,7 @@ const commonValidations = {
     const { body } = require("express-validator");
     return body(field)
       .isEmail()
-      .withMessage("Please provide a valid email address")
+      .withMessage(VALIDATION_MESSAGES.EMAIL_INVALID)
       .normalizeEmail();
   },
 
@@ -35,11 +44,11 @@ const commonValidations = {
     const { body } = require("express-validator");
     return body(field)
       .isLength({ min: minLength })
-      .withMessage(`Password must be at least ${minLength} characters long`)
-      .matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/)
       .withMessage(
-        "Password must contain at least one uppercase letter, one lowercase letter, and one number"
-      );
+        VALIDATION_MESSAGES.PASSWORD_LENGTH.replace("{min}", minLength)
+      )
+      .matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/)
+      .withMessage(VALIDATION_MESSAGES.PASSWORD_PATTERN);
   },
 
   // Name validation
@@ -48,9 +57,9 @@ const commonValidations = {
     return body(field)
       .trim()
       .isLength({ min: 2, max: 50 })
-      .withMessage("Name must be between 2 and 50 characters")
+      .withMessage(VALIDATION_MESSAGES.NAME_LENGTH)
       .matches(/^[a-zA-Z\s]+$/)
-      .withMessage("Name can only contain letters and spaces");
+      .withMessage(VALIDATION_MESSAGES.NAME_PATTERN);
   },
 
   // Phone number validation
@@ -58,7 +67,7 @@ const commonValidations = {
     const { body } = require("express-validator");
     return body(field)
       .isMobilePhone()
-      .withMessage("Please provide a valid phone number");
+      .withMessage(VALIDATION_MESSAGES.PHONE_INVALID);
   },
 
   // Required field validation
@@ -66,7 +75,9 @@ const commonValidations = {
     const { body } = require("express-validator");
     return body(field)
       .notEmpty()
-      .withMessage(`${fieldName} is required`)
+      .withMessage(
+        VALIDATION_MESSAGES.REQUIRED_FIELD.replace("{field}", fieldName)
+      )
       .trim();
   },
 
@@ -76,7 +87,12 @@ const commonValidations = {
     return body(field)
       .optional()
       .isLength({ max: maxLength })
-      .withMessage(`${field} must not exceed ${maxLength} characters`)
+      .withMessage(
+        VALIDATION_MESSAGES.FIELD_LENGTH_MAX.replace("{field}", field).replace(
+          "{max}",
+          maxLength
+        )
+      )
       .trim();
   },
 
@@ -85,18 +101,28 @@ const commonValidations = {
     const { body } = require("express-validator");
     let validation = body(field)
       .isNumeric()
-      .withMessage(`${field} must be a valid number`);
+      .withMessage(VALIDATION_MESSAGES.FIELD_NUMERIC.replace("{field}", field));
 
     if (min !== null) {
       validation = validation
         .isFloat({ min })
-        .withMessage(`${field} must be at least ${min}`);
+        .withMessage(
+          VALIDATION_MESSAGES.FIELD_NUMERIC_MIN.replace(
+            "{field}",
+            field
+          ).replace("{min}", min)
+        );
     }
 
     if (max !== null) {
       validation = validation
         .isFloat({ max })
-        .withMessage(`${field} must not exceed ${max}`);
+        .withMessage(
+          VALIDATION_MESSAGES.FIELD_NUMERIC_MAX.replace(
+            "{field}",
+            field
+          ).replace("{max}", max)
+        );
     }
 
     return validation;
@@ -107,7 +133,7 @@ const commonValidations = {
     const { body } = require("express-validator");
     return body(field)
       .isBoolean()
-      .withMessage(`${field} must be a boolean value`);
+      .withMessage(VALIDATION_MESSAGES.FIELD_BOOLEAN.replace("{field}", field));
   },
 
   // OTP validation
@@ -115,9 +141,9 @@ const commonValidations = {
     const { body } = require("express-validator");
     return body(field)
       .isLength({ min: 4, max: 8 })
-      .withMessage("OTP must be between 4 and 8 characters")
+      .withMessage(VALIDATION_MESSAGES.OTP_LENGTH)
       .isNumeric()
-      .withMessage("OTP must contain only numbers");
+      .withMessage(VALIDATION_MESSAGES.OTP_NUMERIC);
   },
 
   // First name validation
@@ -126,9 +152,9 @@ const commonValidations = {
     return body(field)
       .trim()
       .isLength({ min: 2, max: 50 })
-      .withMessage("First name must be between 2 and 50 characters")
+      .withMessage(VALIDATION_MESSAGES.FIRST_NAME_LENGTH)
       .matches(/^[a-zA-Z\s]+$/)
-      .withMessage("First name can only contain letters and spaces");
+      .withMessage(VALIDATION_MESSAGES.FIRST_NAME_PATTERN);
   },
 
   // Last name validation
@@ -137,17 +163,17 @@ const commonValidations = {
     return body(field)
       .trim()
       .isLength({ min: 2, max: 50 })
-      .withMessage("Last name must be between 2 and 50 characters")
+      .withMessage(VALIDATION_MESSAGES.LAST_NAME_LENGTH)
       .matches(/^[a-zA-Z\s]+$/)
-      .withMessage("Last name can only contain letters and spaces");
+      .withMessage(VALIDATION_MESSAGES.LAST_NAME_PATTERN);
   },
 
   // OTP channel validation
   otpChannel: (field = "otp_channel") => {
     const { body } = require("express-validator");
     return body(field)
-      .isIn(["EMAIL", "PHONE", "email", "phone"])
-      .withMessage("OTP channel must be either 'email' or 'phone'")
+      .isIn([OTP_CHANNEL.EMAIL, OTP_CHANNEL.PHONE, "email", "phone"])
+      .withMessage(VALIDATION_MESSAGES.OTP_CHANNEL_INVALID)
       .customSanitizer((value) => {
         // Convert to uppercase for consistency
         return value ? value.toUpperCase() : value;
@@ -159,25 +185,25 @@ const commonValidations = {
     const { body } = require("express-validator");
     return body(field)
       .notEmpty()
-      .withMessage("Temp user ID is required")
+      .withMessage(VALIDATION_MESSAGES.TEMP_USER_ID_REQUIRED)
       .isLength({ min: 10, max: 50 })
-      .withMessage("Temp user ID must be between 10 and 50 characters");
+      .withMessage(VALIDATION_MESSAGES.TEMP_USER_ID_LENGTH);
   },
 
   // Login type validation
   loginType: (field = "login_type") => {
     const { body } = require("express-validator");
     return body(field)
-      .isIn(["email", "phone"])
-      .withMessage("Login type must be either 'email' or 'phone'");
+      .isIn([LOGIN_TYPE.EMAIL, LOGIN_TYPE.PHONE])
+      .withMessage(VALIDATION_MESSAGES.LOGIN_TYPE_REQUIRED);
   },
 
   // Login via validation
   loginVia: (field = "login_via") => {
     const { body } = require("express-validator");
     return body(field)
-      .isIn(["email", "phone"])
-      .withMessage("Login via must be either 'email' or 'phone'");
+      .isIn([LOGIN_VIA.EMAIL, LOGIN_VIA.PHONE])
+      .withMessage(VALIDATION_MESSAGES.LOGIN_VIA_REQUIRED);
   },
 
   // Login value validation (email or phone)
@@ -185,7 +211,7 @@ const commonValidations = {
     const { body } = require("express-validator");
     return body(field)
       .notEmpty()
-      .withMessage("Login value is required")
+      .withMessage(VALIDATION_MESSAGES.LOGIN_VALUE_REQUIRED)
       .custom((value, { req }) => {
         // Check if it's an email or phone based on the request body
         const loginType = req.body.login_type || req.body.login_via;
@@ -193,12 +219,12 @@ const commonValidations = {
         if (loginType === "email") {
           const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
           if (!emailRegex.test(value)) {
-            throw new Error("Please provide a valid email address");
+            throw new Error(VALIDATION_MESSAGES.EMAIL_INVALID);
           }
         } else if (loginType === "phone") {
           const phoneRegex = /^[0-9]{10}$/;
           if (!phoneRegex.test(value)) {
-            throw new Error("Please provide a valid 10-digit phone number");
+            throw new Error(VALIDATION_MESSAGES.PHONE_LENGTH);
           }
         }
 
@@ -211,7 +237,7 @@ const commonValidations = {
     const { body } = require("express-validator");
     return body(field)
       .notEmpty()
-      .withMessage("Identifier is required")
+      .withMessage(VALIDATION_MESSAGES.IDENTIFIER_REQUIRED)
       .custom((value, { req }) => {
         // Check if it's an email or phone based on the request body
         const otpChannel = req.body.otp_channel;
@@ -219,12 +245,12 @@ const commonValidations = {
         if (otpChannel === "email") {
           const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
           if (!emailRegex.test(value)) {
-            throw new Error("Please provide a valid email address");
+            throw new Error(VALIDATION_MESSAGES.EMAIL_INVALID);
           }
         } else if (otpChannel === "phone") {
           const phoneRegex = /^[0-9]{10}$/;
           if (!phoneRegex.test(value)) {
-            throw new Error("Please provide a valid 10-digit phone number");
+            throw new Error(VALIDATION_MESSAGES.PHONE_LENGTH);
           }
         }
 
