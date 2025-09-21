@@ -67,7 +67,7 @@ const registerInit = async (req, res) => {
     await tempUser.save();
 
     // Send OTP via selected channel
-    const otpSent = await sendOTP(contact, otpCode, otp_channel);
+    const otpSent = await sendOTP(contact, otpCode, otp_channel, "signup");
 
     if (!otpSent) {
       // If OTP sending fails, clean up temp user
@@ -283,7 +283,12 @@ const resendOtp = async (req, res) => {
     await OTP.createOrUpdateOtp(contact, newOtpCode, tempUser.otp_channel);
 
     // Send new OTP
-    const otpSent = await sendOTP(contact, newOtpCode, tempUser.otp_channel);
+    const otpSent = await sendOTP(
+      contact,
+      newOtpCode,
+      tempUser.otp_channel,
+      "signup"
+    );
 
     if (!otpSent) {
       return res.status(500).json({
@@ -484,7 +489,7 @@ const otpBasedLogin = async (req, res) => {
     await OTP.createOrUpdateOtp(value, otpCode, otpChannel);
 
     // Send OTP via selected channel
-    const otpSent = await sendOTP(value, otpCode, otpChannel);
+    const otpSent = await sendOTP(value, otpCode, otpChannel, "login");
 
     if (!otpSent) {
       return res.status(500).json({
@@ -678,7 +683,7 @@ const requestResetPassword = async (req, res) => {
     await OTP.createOrUpdateOtp(identifier, otpCode, otpChannel);
 
     // Send OTP via selected channel
-    const otpSent = await sendOTP(identifier, otpCode, otpChannel);
+    const otpSent = await sendOTP(identifier, otpCode, otpChannel, "reset");
 
     if (!otpSent) {
       return res.status(500).json({

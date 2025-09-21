@@ -1,4 +1,5 @@
 const crypto = require("crypto");
+const axios = require("axios");
 const { OTP_CONFIG, OTP_CHANNEL } = require("../../constants");
 
 /**
@@ -25,30 +26,85 @@ const generateTempUserId = () => {
   return crypto.randomBytes(10).toString("hex"); // 20 characters
 };
 /**
- * Send OTP via SMS (Mock implementation)
+ * Send OTP via SMS using PRP SMS service
  * @param {string} phone - Phone number
  * @param {string} otp - OTP code
+ * @param {string} templateType - Type of OTP (signup, login, reset)
  * @returns {Promise<boolean>} - Success status
  */
-const sendOTPViaSMS = async (phone, otp) => {
+const sendOTPViaSMS = async (phone, otp, templateType = "signup") => {
   try {
-    // Mock SMS sending - replace with actual SMS service
-    console.log(
-      `📱 SMS sent to ${phone}: Your OTP is ${otp}. Valid for 10 minutes.`
-    );
+    // PRP SMS API configuration
+    const prpSmsConfig = {
+      apiUrl:
+        process.env.PRP_SMS_API_URL ||
+        "https://api.bulksmsadmin.com/BulkSMSapi/keyApiSendSMS/SendSmsTemplateName",
+      apiKey: process.env.PRP_SMS_API_KEY,
+      sender: process.env.PRP_SMS_SENDER || "DGVAHN",
+      templates: {
+        signup: process.env.PRP_SMS_SIGNUP_TEMPLATE_NAME || "SignUp_OTP",
+        login: process.env.PRP_SMS_LOGIN_TEMPLATE_NAME || "Login_OTP",
+        reset: process.env.PRP_SMS_RESET_TEMPLATE_NAME || "ResetPassword_OTP",
+      },
+    };
 
-    // In production, integrate with SMS service like Twilio, AWS SNS, etc.
-    // Example with Twilio:
-    // const client = require('twilio')(accountSid, authToken);
-    // await client.messages.create({
-    //   body: `Your OTP is ${otp}. Valid for 10 minutes.`,
-    //   from: process.env.TWILIO_PHONE_NUMBER,
-    //   to: phone
-    // });
+    // Validate configuration
+    if (!prpSmsConfig.apiKey || !prpSmsConfig.sender) {
+      console.error(
+        "PRP SMS configuration missing. Please check environment variables."
+      );
+      return false;
+    }
 
-    return true;
+    // Get template name based on type
+    const templateName = prpSmsConfig.templates[templateType];
+    if (!templateName) {
+      console.error(`Template name not found for type: ${templateType}`);
+      return false;
+    }
+
+    // Prepare SMS payload for PRP SMS API
+    const smsPayload = {
+      sender: prpSmsConfig.sender,
+      templateName: templateName,
+      smsReciever: [
+        {
+          mobileNo: phone,
+          templateParams: otp,
+        },
+      ],
+    };
+
+    // Send SMS via PRP SMS API
+    const response = await axios.post(prpSmsConfig.apiUrl, smsPayload, {
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+        apikey: prpSmsConfig.apiKey,
+      },
+      timeout: 10000, // 10 second timeout
+    });
+
+    // Check response status
+    if (response.data.isSuccess) {
+      console.log(`📱 SMS sent successfully to ${phone} via PRP SMS`);
+      console.log(`Response:`, response.data);
+      return true;
+    } else {
+      console.error("PRP SMS API error:", response.data);
+      return false;
+    }
   } catch (error) {
-    console.error("Error sending SMS:", error);
+    console.error("Error sending SMS via PRP SMS:", error.message);
+
+    // Fallback to console log for development
+    if (process.env.NODE_ENV === "development") {
+      console.log(
+        `📱 [DEV] SMS would be sent to ${phone}: Your OTP is ${otp}. Valid for 10 minutes.`
+      );
+      return true;
+    }
+
     return false;
   }
 };
@@ -96,12 +152,13 @@ const sendOTPViaEmail = async (email, otp) => {
  * @param {string} contact - Phone or email
  * @param {string} otp - OTP code
  * @param {string} channel - OTP channel (EMAIL or PHONE)
+ * @param {string} templateType - Type of OTP (signup, login, reset)
  * @returns {Promise<boolean>} - Success status
  */
-const sendOTP = async (contact, otp, channel) => {
+const sendOTP = async (contact, otp, channel, templateType = "signup") => {
   try {
     if (channel === OTP_CHANNEL.PHONE) {
-      return await sendOTPViaSMS(contact, otp);
+      return await sendOTPViaSMS(contact, otp, templateType);
     } else if (channel === OTP_CHANNEL.EMAIL) {
       return await sendOTPViaEmail(contact, otp);
     } else {
