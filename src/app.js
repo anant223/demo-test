@@ -14,18 +14,35 @@ app.use(cors());
 app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 
-// Connect to database
-connectDB();
+// Database connection middleware
+app.use(async (req, res, next) => {
+  try {
+    // Only connect if not already connected
+    if (require("mongoose").connection.readyState !== 1) {
+      await connectDB();
+    }
+    next();
+  } catch (error) {
+    console.error("Database connection error:", error);
+    // In serverless, continue without database for graceful degradation
+    next();
+  }
+});
 
 // Use routes
 app.use(API_ROUTES.BASE, indexRoutes);
 app.use(API_ROUTES.AUTH.BASE, authRoutes);
 
-const PORT = process.env.PORT || 3000;
-
-app.listen(PORT, () => {
-  console.log(`🚀 ${INFO_MESSAGES.SERVER_STARTED} ${PORT}`);
-  console.log(
-    `📊 ${INFO_MESSAGES.HEALTH_CHECK}: http://localhost:${PORT}${API_ROUTES.HEALTH}`
-  );
-});
+// For Vercel serverless functions
+if (process.env.VERCEL === "1") {
+  module.exports = app;
+} else {
+  // For local development
+  const PORT = process.env.PORT || 3000;
+  app.listen(PORT, () => {
+    console.log(`🚀 ${INFO_MESSAGES.SERVER_STARTED} ${PORT}`);
+    console.log(
+      `📊 ${INFO_MESSAGES.HEALTH_CHECK}: http://localhost:${PORT}${API_ROUTES.HEALTH}`
+    );
+  });
+}

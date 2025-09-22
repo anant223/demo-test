@@ -10,7 +10,7 @@ const connectDB = async () => {
     // Check if already connected
     if (mongoose.connection.readyState === 1) {
       console.log("MongoDB already connected");
-      return;
+      return mongoose.connection;
     }
 
     const mongoURI = process.env.DB_URL;
@@ -19,9 +19,13 @@ const connectDB = async () => {
       throw new Error("DB_URL is not defined in environment variables");
     }
 
+    console.log("Attempting to connect to MongoDB...");
+    console.log("Environment:", process.env.NODE_ENV);
+    console.log("Vercel environment:", process.env.VERCEL);
+
     const conn = await mongoose.connect(mongoURI, {
       // Optimize for serverless
-      maxPoolSize: 10,
+      maxPoolSize: 1, // Reduced for serverless
       serverSelectionTimeoutMS: 5000,
       socketTimeoutMS: 45000,
       bufferCommands: false,
@@ -32,12 +36,23 @@ const connectDB = async () => {
 
     // Initialize models after connection
     await initializeModels();
+
+    return conn.connection;
   } catch (error) {
     console.error("Error connecting to MongoDB:", error);
+    console.error("Error details:", {
+      message: error.message,
+      name: error.name,
+      code: error.code,
+    });
+
     // Don't exit process in serverless environment
     if (process.env.VERCEL !== "1") {
       process.exit(1);
     }
+
+    // Return null in serverless environment to allow graceful degradation
+    return null;
   }
 };
 
