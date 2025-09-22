@@ -141,10 +141,10 @@ const verifyOtp = async (req, res) => {
         email: tempUser.email,
         phone_number: tempUser.phone,
         password: tempUser.password,
-        phone_number_verified: tempUser.otp_channel === "PHONE",
-        is_phone_number_primary: tempUser.otp_channel === "PHONE",
-        is_email_verified: tempUser.otp_channel === "EMAIL",
-        is_email_primary: tempUser.otp_channel === "EMAIL",
+        phone_number_verified: true,
+        is_phone_number_primary: true,
+        is_email_verified: true,
+        is_email_primary: true,
         profile_completion_percent: 20, // Basic info completed
       },
       public_details: {

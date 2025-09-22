@@ -1,6 +1,7 @@
 const crypto = require("crypto");
 const axios = require("axios");
 const { OTP_CONFIG, OTP_CHANNEL } = require("../../constants");
+const { getMailOptions, transporter } = require("./sendEmail");
 
 /**
  * Generate a random OTP code
@@ -115,34 +116,31 @@ const sendOTPViaSMS = async (phone, otp, templateType = "signup") => {
  * @param {string} otp - OTP code
  * @returns {Promise<boolean>} - Success status
  */
-const sendOTPViaEmail = async (email, otp) => {
+const sendOTPViaEmail = async (email, otp, templateType = "signup") => {
   try {
-    // Mock email sending - replace with actual email service
-    console.log(
-      `📧 Email sent to ${email}: Your OTP is ${otp}. Valid for 10 minutes.`
-    );
+    const mailOptions = getMailOptions(templateType, email, otp);
 
-    // In production, integrate with email service like SendGrid, AWS SES, etc.
-    // Example with Nodemailer:
-    // const nodemailer = require('nodemailer');
-    // const transporter = nodemailer.createTransporter({
-    //   service: 'gmail',
-    //   auth: {
-    //     user: process.env.EMAIL_USER,
-    //     pass: process.env.EMAIL_PASS
-    //   }
-    // });
-    //
-    // await transporter.sendMail({
-    //   from: process.env.EMAIL_USER,
-    //   to: email,
-    //   subject: 'Your OTP for DigiVahan Registration',
-    //   html: `<h2>Your OTP is: ${otp}</h2><p>Valid for 10 minutes.</p>`
-    // });
+    const result = await transporter.sendMail({
+      from: process.env.EMAIL_USER,
+      to: email,
+      subject: mailOptions.subject,
+      html: mailOptions.html,
+    });
 
+    console.log(`📧 Email sent successfully to ${email}`);
+    console.log(`Message ID: ${result.messageId}`);
     return true;
   } catch (error) {
     console.error("Error sending email:", error);
+
+    // Fallback to console log for development
+    if (process.env.NODE_ENV === "development") {
+      console.log(
+        `📧 [DEV] Email would be sent to ${email}: Your OTP is ${otp}. Valid for 10 minutes.`
+      );
+      return true;
+    }
+
     return false;
   }
 };
@@ -160,7 +158,7 @@ const sendOTP = async (contact, otp, channel, templateType = "signup") => {
     if (channel === OTP_CHANNEL.PHONE) {
       return await sendOTPViaSMS(contact, otp, templateType);
     } else if (channel === OTP_CHANNEL.EMAIL) {
-      return await sendOTPViaEmail(contact, otp);
+      return await sendOTPViaEmail(contact, otp, templateType);
     } else {
       throw new Error("Invalid OTP channel");
     }
