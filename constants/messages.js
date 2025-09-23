@@ -19,6 +19,11 @@ const SUCCESS_MESSAGES = {
   // Password reset messages
   PASSWORD_RESET_SUCCESS: "Password reset successful",
 
+  // User verification messages
+  VERIFICATION_OTP_SENT: "OTP sent successfully",
+  EMAIL_VERIFIED: "Email verified successfully",
+  PHONE_VERIFIED: "Phone number verified successfully",
+
   // General messages
   SERVER_RUNNING: "Server is running",
   DATABASE_CONNECTED: "Connected",
@@ -119,6 +124,12 @@ const VALIDATION_MESSAGES = {
   // OTP channel validation
   OTP_CHANNEL_REQUIRED: "OTP channel is required",
   OTP_CHANNEL_INVALID: "OTP channel must be either 'email' or 'phone'",
+
+  // User verification validation
+  MEDIUM_INVALID: "Medium must be either 'email' or 'phone'",
+  VALUE_REQUIRED: "Value is required",
+  VERIFICATION_ID_REQUIRED: "Verification ID is required",
+  VERIFICATION_ID_LENGTH: "Verification ID must be between 6 and 20 characters",
 
   // Generic validation messages
   REQUIRED_FIELD: "{field} is required",

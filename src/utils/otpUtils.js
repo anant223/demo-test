@@ -26,6 +26,14 @@ const generateOTP = (length = OTP_CONFIG.LENGTH) => {
 const generateTempUserId = () => {
   return crypto.randomBytes(10).toString("hex"); // 20 characters
 };
+
+/**
+ * Generate a unique verification ID
+ * @returns {string} - Generated verification ID
+ */
+const generateVerificationId = () => {
+  return crypto.randomBytes(6).toString("hex"); // 12 characters
+};
 /**
  * Send OTP via SMS using PRP SMS service
  * @param {string} phone - Phone number
@@ -46,6 +54,7 @@ const sendOTPViaSMS = async (phone, otp, templateType = "signup") => {
         signup: process.env.PRP_SMS_SIGNUP_TEMPLATE_NAME || "SignUp_OTP",
         login: process.env.PRP_SMS_LOGIN_TEMPLATE_NAME || "Login_OTP",
         reset: process.env.PRP_SMS_RESET_TEMPLATE_NAME || "ResetPassword_OTP",
+        verify: process.env.PRP_SMS_2FA_TEMPLATE_NAME || "2FA_Verification_OTP",
       },
     };
 
@@ -216,6 +225,7 @@ const formatContactForDisplay = (contact, channel) => {
 module.exports = {
   generateOTP,
   generateTempUserId,
+  generateVerificationId,
   sendOTP,
   sendOTPViaSMS,
   sendOTPViaEmail,

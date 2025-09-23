@@ -5,6 +5,7 @@ const bcrypt = require("bcryptjs");
 const {
   generateOTP,
   generateTempUserId,
+  generateVerificationId,
   sendOTP,
   formatContactForDisplay,
 } = require("../utils/otpUtils");
@@ -141,10 +142,10 @@ const verifyOtp = async (req, res) => {
         email: tempUser.email,
         phone_number: tempUser.phone,
         password: tempUser.password,
-        phone_number_verified: true,
-        is_phone_number_primary: true,
-        is_email_verified: true,
-        is_email_primary: true,
+        phone_number_verified: tempUser.otp_channel === "PHONE",
+        is_phone_number_primary: tempUser.otp_channel === "PHONE",
+        is_email_verified: tempUser.otp_channel === "EMAIL",
+        is_email_primary: tempUser.otp_channel === "EMAIL",
         profile_completion_percent: 20, // Basic info completed
       },
       public_details: {
@@ -173,7 +174,7 @@ const verifyOtp = async (req, res) => {
       },
       is_active: true,
     });
-
+    
     await newUser.save();
 
     // Generate JWT token
@@ -858,6 +859,164 @@ const verifyResetOtp = async (req, res) => {
   }
 };
 
+/**
+ * Verify User Request - Send OTP for user verification
+ * POST /api/auth/user/verify/request
+ */
+const verifyRequest = async (req, res) => {
+  try {
+    const { medium, value } = req.body;
+
+    // Find user by email or phone
+    const user = await User.findOne({
+      $or: [
+        { "basic_details.email": value },
+        { "basic_details.phone_number": value },
+      ],
+    });
+
+    if (!user) {
+      return res.status(404).json({
+        message: "User not found with this email/phone",
+        error: "VERIFY_404",
+      });
+    }
+
+    // Check if account is active
+    if (!user.is_active) {
+      return res.status(401).json({
+        message: "Account is deactivated. Please contact support.",
+        error: "VERIFY_401",
+      });
+    }
+
+    // Check if already verified
+    if (medium === "email" && user.basic_details.is_email_verified) {
+      return res.status(400).json({
+        message: "Email is already verified",
+        error: "VERIFY_400",
+      });
+    }
+
+    if (medium === "phone" && user.basic_details.phone_number_verified) {
+      return res.status(400).json({
+        message: "Phone number is already verified",
+        error: "VERIFY_400",
+      });
+    }
+
+    // Check if contact has reached daily OTP limit
+    const hasReachedLimit = await OTP.hasReachedDailyLimit(value);
+    if (hasReachedLimit) {
+      return res.status(429).json({
+        message: "OTP limit reached for today. Try again tomorrow.",
+        error: "VERIFY_429",
+      });
+    }
+
+    // Generate OTP and verification ID
+    const otpCode = generateOTP(6);
+    const verificationId = generateVerificationId();
+    const otpChannel = medium.toUpperCase();
+
+    // Create or update OTP record with verification ID
+    await OTP.createOrUpdateOtp(value, otpCode, otpChannel, verificationId);
+    // Send OTP via selected channel
+    const otpSent = await sendOTP(value, otpCode, otpChannel, "verify");
+
+    if (!otpSent) {
+      return res.status(500).json({
+        message: "Failed to send OTP. Please try again.",
+        error: "VERIFY_500",
+      });
+    }
+
+    // Calculate expiry time (10 minutes from now)
+    const validUntil = new Date(Date.now() + 10 * 60 * 1000);
+
+    res.status(200).json({
+      message: "OTP sent successfully",
+      otp_verification_endpoint: `https://digivahan.in/api/auth/user/verify/confirm/${verificationId}`,
+      otp_valid_till: validUntil.toISOString(),
+    });
+  } catch (error) {
+    console.error("Verify request error:", error);
+    res.status(500).json({
+      message: "Internal server error",
+      error: "VERIFY_500",
+    });
+  }
+};
+
+/**
+ * Verify OTP - Verify OTP for user verification
+ * POST /api/auth/user/verify/confirm/:verificationId
+ */
+const verifyConfirm = async (req, res) => {
+  try {
+    const { verificationId } = req.params;
+    const { otp } = req.body;
+
+    // Find OTP record by verification ID
+    const otpRecord = await OTP.findOne({
+      verification_id: verificationId,
+      otp_code: otp,
+      expires_at: { $gt: new Date() },
+    });
+
+    if (!otpRecord) {
+      return res.status(400).json({
+        message: "OTP is incorrect or expired",
+        error: "OTP_INVALID",
+      });
+    }
+
+    // Find user by contact
+    const user = await User.findOne({
+      $or: [
+        { "basic_details.email": otpRecord.contact },
+        { "basic_details.phone_number": otpRecord.contact },
+      ],
+    });
+
+    if (!user) {
+      return res.status(404).json({
+        message: "User not found",
+        error: "VERIFY_404",
+      });
+    }
+
+    // Update verification status based on medium
+    if (otpRecord.otp_channel === "EMAIL") {
+      user.basic_details.is_email_verified = true;
+    } else if (otpRecord.otp_channel === "PHONE") {
+      user.basic_details.phone_number_verified = true;
+    }
+
+    await user.save();
+
+    // Delete used OTP
+    await OTP.findByIdAndDelete(otpRecord._id);
+
+    const verifiedMedium = otpRecord.otp_channel.toLowerCase();
+    const timestamp = new Date().toISOString();
+
+    res.status(200).json({
+      message: `${
+        verifiedMedium === "email" ? "Email" : "Phone number"
+      } verified successfully`,
+      verified_medium: verifiedMedium,
+      timestamp: timestamp,
+    });
+  } catch (error) {
+    console.error("Verify confirm error:", error);
+    res.status(500).json({
+      message: "Internal server error",
+      error: "VERIFY_500",
+    });
+  }
+};
+
 module.exports = {
   registerInit,
   verifyOtp,
@@ -867,4 +1026,6 @@ module.exports = {
   verifyLoginOtp,
   requestResetPassword,
   verifyResetOtp,
+  verifyRequest,
+  verifyConfirm,
 };

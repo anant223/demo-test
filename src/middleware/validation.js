@@ -257,6 +257,49 @@ const commonValidations = {
         return true;
       });
   },
+
+  // Medium validation for user verification
+  medium: (field = "medium") => {
+    const { body } = require("express-validator");
+    return body(field)
+      .isIn(["email", "phone"])
+      .withMessage(VALIDATION_MESSAGES.MEDIUM_INVALID);
+  },
+
+  // Value validation for user verification (email or phone based on medium)
+  value: (field = "value") => {
+    const { body } = require("express-validator");
+    return body(field)
+      .notEmpty()
+      .withMessage(VALIDATION_MESSAGES.VALUE_REQUIRED)
+      .custom((value, { req }) => {
+        const medium = req.body.medium;
+
+        if (medium === "email") {
+          const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+          if (!emailRegex.test(value)) {
+            throw new Error(VALIDATION_MESSAGES.EMAIL_INVALID);
+          }
+        } else if (medium === "phone") {
+          const phoneRegex = /^[0-9]{10}$/;
+          if (!phoneRegex.test(value)) {
+            throw new Error(VALIDATION_MESSAGES.PHONE_LENGTH);
+          }
+        }
+
+        return true;
+      });
+  },
+
+  // Verification ID validation
+  verificationId: (field = "verificationId") => {
+    const { param } = require("express-validator");
+    return param(field)
+      .notEmpty()
+      .withMessage(VALIDATION_MESSAGES.VERIFICATION_ID_REQUIRED)
+      .isLength({ min: 6, max: 20 })
+      .withMessage(VALIDATION_MESSAGES.VERIFICATION_ID_LENGTH);
+  },
 };
 
 module.exports = {

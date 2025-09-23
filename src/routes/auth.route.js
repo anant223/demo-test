@@ -13,6 +13,8 @@ const {
   verifyLoginOtp,
   requestResetPassword,
   verifyResetOtp,
+  verifyRequest,
+  verifyConfirm,
 } = require("../controllers/authController.js");
 const { API_ROUTES } = require("../../constants/apiRoutes.js");
 
@@ -106,6 +108,28 @@ router.post(
     handleValidationErrors,
   ],
   verifyResetOtp
+);
+
+// User Verification Request - Send OTP for user verification
+router.post(
+  API_ROUTES.AUTH.USER_VERIFY.REQUEST,
+  [
+    commonValidations.medium("medium"),
+    commonValidations.value("value"),
+    handleValidationErrors,
+  ],
+  verifyRequest
+);
+
+// User Verification Confirm - Verify OTP for user verification
+router.post(
+  `${API_ROUTES.AUTH.USER_VERIFY.CONFIRM}/:verificationId`,
+  [
+    commonValidations.verificationId("verificationId"),
+    commonValidations.otp("otp"),
+    handleValidationErrors,
+  ],
+  verifyConfirm
 );
 
 module.exports = router;

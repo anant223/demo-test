@@ -31,6 +31,12 @@ const API_ROUTES = {
       REQUEST: "/request-reset-password",
       VERIFY_OTP: "/verify-reset-otp",
     },
+
+    // User verification routes
+    USER_VERIFY: {
+      REQUEST: "/user/verify/request",
+      CONFIRM: "/user/verify/confirm",
+    },
   },
 };
 
@@ -62,6 +68,12 @@ const FULL_ROUTES = {
     PASSWORD_RESET: {
       REQUEST: `${API_ROUTES.AUTH.BASE}${API_ROUTES.AUTH.PASSWORD_RESET.REQUEST}`,
       VERIFY_OTP: `${API_ROUTES.AUTH.BASE}${API_ROUTES.AUTH.PASSWORD_RESET.VERIFY_OTP}`,
+    },
+
+    // User verification routes
+    USER_VERIFY: {
+      REQUEST: `${API_ROUTES.AUTH.BASE}${API_ROUTES.AUTH.USER_VERIFY.REQUEST}`,
+      CONFIRM: `${API_ROUTES.AUTH.BASE}${API_ROUTES.AUTH.USER_VERIFY.CONFIRM}`,
     },
   },
 };

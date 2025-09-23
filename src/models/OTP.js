@@ -34,6 +34,11 @@ const otpSchema = new mongoose.Schema({
     type: Boolean,
     default: false,
   },
+  verification_id: {
+    type: String,
+    unique: true,
+    sparse: true, // Allows null values but ensures uniqueness when present
+  },
   created_at: {
     type: Date,
     default: Date.now,
@@ -53,7 +58,8 @@ otpSchema.statics.getTodayAttempts = function (contact) {
 otpSchema.statics.createOrUpdateOtp = async function (
   contact,
   otpCode,
-  otpChannel
+  otpChannel,
+  verificationId = null
 ) {
   const today = new Date().toISOString().split("T")[0];
   const expiresAt = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes from now
@@ -69,17 +75,26 @@ otpSchema.statics.createOrUpdateOtp = async function (
     existingOtp.expires_at = expiresAt;
     existingOtp.is_used = false;
     existingOtp.created_at = new Date();
+    if (verificationId) {
+      existingOtp.verification_id = verificationId;
+    }
     return await existingOtp.save();
   } else {
     // Create new record
-    return await this.create({
+    const otpData = {
       contact,
       otp_code: otpCode,
       otp_channel: otpChannel,
       attempts_today: 1,
       date: today,
       expires_at: expiresAt,
-    });
+    };
+
+    if (verificationId) {
+      otpData.verification_id = verificationId;
+    }
+
+    return await this.create(otpData);
   }
 };
 
