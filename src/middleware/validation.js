@@ -300,6 +300,15 @@ const commonValidations = {
       .isLength({ min: 6, max: 20 })
       .withMessage(VALIDATION_MESSAGES.VERIFICATION_ID_LENGTH);
   },
+
+  // API hit type validation (optional)
+  apiHitType: (field = "api_hit_type") => {
+    const { body } = require("express-validator");
+    return body(field)
+      .optional()
+      .isIn(["check_user_exists"])
+      .withMessage("api_hit_type must be 'check_user_exists' when provided");
+  },
 };
 
 module.exports = {

@@ -16,22 +16,38 @@ const {
  */
 const registerInit = async (req, res) => {
   try {
-    const { first_name, last_name, email, phone, password, otp_channel } =
-      req.body;
+    const {
+      first_name,
+      last_name,
+      email,
+      phone,
+      password,
+      otp_channel,
+      api_hit_type,
+    } = req.body;
 
-    // Check if user already exists
-    const existingUser = await User.findOne({
-      $or: [
-        { "basic_details.email": email },
-        { "basic_details.phone_number": phone },
-      ],
-    });
-
-    if (existingUser) {
-      return res.status(400).json({
-        status: false,
-        message: "User already exists with this email or phone number",
+    // Check if user already exists only when api_hit_type is provided
+    if (api_hit_type === "check_user_exists" || !api_hit_type) {
+      const existingUser = await User.findOne({
+        $or: [
+          { "basic_details.email": email },
+          { "basic_details.phone_number": phone },
+        ],
       });
+
+      if (existingUser) {
+        return res.status(400).json({
+          status: false,
+          message: "User already exists with this email or phone number",
+        });
+      } else {
+        if (api_hit_type === "check_user_exists") {
+          return res.status(200).json({
+            status: true,
+            message: "User does not exist",
+          });
+        }
+      }
     }
 
     // Check if contact has reached daily OTP limit
@@ -174,7 +190,7 @@ const verifyOtp = async (req, res) => {
       },
       is_active: true,
     });
-    
+
     await newUser.save();
 
     // Generate JWT token
