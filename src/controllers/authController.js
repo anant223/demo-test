@@ -179,15 +179,16 @@ const verifyOtp = async (req, res) => {
       live_tracking: {
         is_tracking_on: false,
       },
-      notifications: [],
-      my_orders: [],
-      address_book: [],
-      chat_box: [],
-      emergency_contacts: [],
-      garage: {
-        security_code: "",
-        vehicles: [],
-      },
+      // Remove empty arrays that have unique constraints to avoid duplicate key errors
+      // notifications: [], // This has unique constraint on notification_id
+      // my_orders: [], // This is just an array of strings, safe to keep
+      // address_book: [], // This doesn't have unique constraints, safe to keep
+      // chat_box: [], // This is just an array of strings, safe to keep
+      // emergency_contacts: [], // This doesn't have unique constraints, safe to keep
+      // garage: {
+      //   security_code: "",
+      //   vehicles: [], // This has unique constraints on vehicle_id, vehicle_number, chassis_number
+      // },
       is_active: true,
     });
 
@@ -219,12 +220,12 @@ const verifyOtp = async (req, res) => {
       public_details: newUser.public_details,
       old_passwords: newUser.old_passwords,
       live_tracking: newUser.live_tracking,
-      notifications: newUser.notifications,
-      my_orders: newUser.my_orders,
-      address_book: newUser.address_book,
-      chat_box: newUser.chat_box,
-      emergency_contacts: newUser.emergency_contacts,
-      garage: newUser.garage,
+      notifications: newUser.notifications || [],
+      my_orders: newUser.my_orders || [],
+      address_book: newUser.address_book || [],
+      chat_box: newUser.chat_box || [],
+      emergency_contacts: newUser.emergency_contacts || [],
+      garage: newUser.garage || { security_code: "", vehicles: [] },
     };
 
     res.status(200).json({
@@ -427,12 +428,12 @@ const signIn = async (req, res) => {
       public_details: user.public_details,
       old_passwords: user.old_passwords,
       live_tracking: user.live_tracking,
-      notifications: user.notifications,
-      my_orders: user.my_orders,
-      address_book: user.address_book,
-      chat_box: user.chat_box,
-      emergency_contacts: user.emergency_contacts,
-      garage: user.garage,
+      notifications: user.notifications || [],
+      my_orders: user.my_orders || [],
+      address_book: user.address_book || [],
+      chat_box: user.chat_box || [],
+      emergency_contacts: user.emergency_contacts || [],
+      garage: user.garage || { security_code: "", vehicles: [] },
     };
 
     res.status(200).json({
@@ -621,12 +622,12 @@ const verifyLoginOtp = async (req, res) => {
       public_details: user.public_details,
       old_passwords: user.old_passwords,
       live_tracking: user.live_tracking,
-      notifications: user.notifications,
-      my_orders: user.my_orders,
-      address_book: user.address_book,
-      chat_box: user.chat_box,
-      emergency_contacts: user.emergency_contacts,
-      garage: user.garage,
+      notifications: user.notifications || [],
+      my_orders: user.my_orders || [],
+      address_book: user.address_book || [],
+      chat_box: user.chat_box || [],
+      emergency_contacts: user.emergency_contacts || [],
+      garage: user.garage || { security_code: "", vehicles: [] },
     };
 
     res.status(200).json({
@@ -851,12 +852,12 @@ const verifyResetOtp = async (req, res) => {
       public_details: user.public_details,
       old_passwords: user.old_passwords,
       live_tracking: user.live_tracking,
-      notifications: user.notifications,
-      my_orders: user.my_orders,
-      address_book: user.address_book,
-      chat_box: user.chat_box,
-      emergency_contacts: user.emergency_contacts,
-      garage: user.garage,
+      notifications: user.notifications || [],
+      my_orders: user.my_orders || [],
+      address_book: user.address_book || [],
+      chat_box: user.chat_box || [],
+      emergency_contacts: user.emergency_contacts || [],
+      garage: user.garage || { security_code: "", vehicles: [] },
     };
 
     res.status(200).json({
