@@ -1,4 +1,5 @@
 const mongoose = require("mongoose");
+const { OTP_CONFIG } = require("../../constants");
 
 const tempUserSchema = new mongoose.Schema({
   temp_user_id: {
@@ -44,7 +45,7 @@ const tempUserSchema = new mongoose.Schema({
   otp_attempts: {
     type: Number,
     default: 0,
-    max: 3,
+    max: OTP_CONFIG.MAX_ATTEMPTS,
   },
   otp_expires_at: {
     type: Date,
@@ -90,7 +91,7 @@ tempUserSchema.methods.isOtpExpired = function () {
 
 // Method to check if max attempts reached
 tempUserSchema.methods.hasReachedMaxAttempts = function () {
-  return this.otp_attempts >= 3;
+  return this.otp_attempts >= OTP_CONFIG.MAX_ATTEMPTS;
 };
 
 // Method to increment OTP attempts

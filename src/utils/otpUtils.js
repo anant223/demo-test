@@ -130,7 +130,7 @@ const sendOTPViaEmail = async (email, otp, templateType = "signup") => {
     const mailOptions = getMailOptions(templateType, email, otp);
 
     const result = await transporter.sendMail({
-      from: process.env.EMAIL_USER,
+      from: process.env.FROM_EMAIL,
       to: email,
       subject: mailOptions.subject,
       html: mailOptions.html,

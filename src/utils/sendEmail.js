@@ -1,11 +1,14 @@
 const nodemailer = require("nodemailer");
 
 // Configure email transport
+// Configure AWS SES SMTP transport
 const transporter = nodemailer.createTransport({
-  service: "Gmail",
+  host: process.env.SES_SMTP_HOST || "email-smtp.us-east-1.amazonaws.com", // Region-specific
+  port: process.env.SES_SMTP_PORT || 587,
+  secure: false, // use STARTTLS
   auth: {
-    user: process.env.EMAIL_USER, // Your Gmail
-    pass: process.env.EMAIL_PASS, // App password
+    user: process.env.SES_SMTP_USER, // From SES SMTP credentials
+    pass: process.env.SES_SMTP_PASS, // From SES SMTP credentials
   },
 });
 
@@ -13,6 +16,8 @@ const getMailOptions = (templateType, email, otp) => {
   switch (templateType) {
     case "signup":
       return {
+        from: process.env.FROM_EMAIL,
+        to: email,
         subject: "Registration - Verify Your Account",
         html: `
               <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 600px; margin: 30px auto; padding: 30px; border-radius: 12px; background: linear-gradient(145deg, #ffffff, #f0f0f0); box-shadow: 0 4px 12px rgba(0,0,0,0.1); border: 1px solid #e0e0e0;">
@@ -45,6 +50,8 @@ const getMailOptions = (templateType, email, otp) => {
       };
     case "login":
       return {
+        from: process.env.FROM_EMAIL,
+        to: email,
         subject: "Signin - Verify Your Account",
         html: `
               <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 600px; margin: 30px auto; padding: 30px; border-radius: 12px; background: linear-gradient(145deg, #ffffff, #f0f0f0); box-shadow: 0 4px 12px rgba(0,0,0,0.1); border: 1px solid #e0e0e0;">
@@ -77,6 +84,8 @@ const getMailOptions = (templateType, email, otp) => {
       };
     case "reset":
       return {
+        from: process.env.FROM_EMAIL,
+        to: email,
         subject: "Reset Your Password",
         html: `
                 <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 600px; margin: 30px auto; padding: 30px; border-radius: 12px; background: linear-gradient(145deg, #ffffff, #f0f0f0); box-shadow: 0 4px 12px rgba(0,0,0,0.1); border: 1px solid #e0e0e0;">
@@ -109,6 +118,8 @@ const getMailOptions = (templateType, email, otp) => {
       };
     case "verify":
       return {
+        from: process.env.FROM_EMAIL,
+        to: email,
         subject: "Verify Your Contact Information",
         html: `
               <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 600px; margin: 30px auto; padding: 30px; border-radius: 12px; background: linear-gradient(145deg, #ffffff, #f0f0f0); box-shadow: 0 4px 12px rgba(0,0,0,0.1); border: 1px solid #e0e0e0;">

@@ -1,4 +1,5 @@
 const mongoose = require("mongoose");
+const { OTP_CONFIG } = require("../../constants");
 
 const otpSchema = new mongoose.Schema({
   contact: {
@@ -18,7 +19,7 @@ const otpSchema = new mongoose.Schema({
   attempts_today: {
     type: Number,
     default: 1,
-    max: 3,
+    max: OTP_CONFIG.MAX_ATTEMPTS,
   },
   date: {
     type: String, // Format: YYYY-MM-DD
@@ -135,7 +136,7 @@ otpSchema.statics.hasReachedDailyLimit = async function (contact) {
     return false;
   }
 
-  return otpRecord.attempts_today >= 3;
+  return otpRecord.attempts_today >= OTP_CONFIG.MAX_ATTEMPTS;
 };
 
 // Method to check if OTP is expired
