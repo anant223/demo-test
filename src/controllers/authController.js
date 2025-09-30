@@ -9,9 +9,10 @@ const {
   sendOTP,
   formatContactForDisplay,
 } = require("../utils/otpUtils");
+const { ERROR_MESSAGES } = require("../../constants");
 
 /**
- * Register Init - Step 1: Collect user details and send OTP
+ * Register Init - Step 1: Check user existence or collect user details and send OTP
  * POST /api/auth/register/init
  */
 const registerInit = async (req, res) => {
@@ -23,98 +24,142 @@ const registerInit = async (req, res) => {
       phone,
       password,
       otp_channel,
-      api_hit_type,
+      hit_type,
     } = req.body;
 
-    // Check if user already exists only when api_hit_type is provided
-    if (api_hit_type === "check_user_exists" || !api_hit_type) {
-      const existingUser = await User.findOne({
-        $or: [
-          { "basic_details.email": email },
-          { "basic_details.phone_number": phone },
-        ],
-      });
+    // Check if user already exists in permanent users table
+    const existingUser = await User.findOne({
+      $or: [
+        { "basic_details.email": email },
+        { "basic_details.phone_number": phone },
+      ],
+    });
 
+    // If hit_type is "check", only check user existence
+    if (hit_type === "check") {
       if (existingUser) {
-        return res.status(400).json({
-          status: false,
-          message: "User already exists with this email or phone number",
-        });
-      } else {
-        if (api_hit_type === "check_user_exists") {
-          return res.status(200).json({
-            status: true,
-            message: "User does not exist",
+        // Check which field already exists
+        if (existingUser.basic_details.email === email) {
+          return res.status(400).json({
+            status: false,
+            error_type: "email",
+            message: ERROR_MESSAGES.EMAIL_ALREADY_REGISTERED,
+          });
+        } else if (existingUser.basic_details.phone_number === phone) {
+          return res.status(400).json({
+            status: false,
+            error_type: "phone",
+            message: ERROR_MESSAGES.PHONE_ALREADY_REGISTERED,
           });
         }
+      } else {
+        return res.status(200).json({
+          status: true,
+          message: ERROR_MESSAGES.USER_DOES_NOT_EXIST,
+        });
       }
     }
 
-    // Check if contact has reached daily OTP limit
-    const contact = otp_channel === "PHONE" ? phone : email;
-    const hasReachedLimit = await OTP.hasReachedDailyLimit(contact);
+    // If hit_type is "register", proceed with registration
+    if (hit_type === "register") {
+      // Check if user already exists
+      if (existingUser) {
+        if (existingUser.basic_details.email === email) {
+          return res.status(400).json({
+            status: false,
+            error_type: "email",
+            message: ERROR_MESSAGES.EMAIL_ALREADY_REGISTERED,
+          });
+        } else if (existingUser.basic_details.phone_number === phone) {
+          return res.status(400).json({
+            status: false,
+            error_type: "phone",
+            message: ERROR_MESSAGES.PHONE_ALREADY_REGISTERED,
+          });
+        }
+      }
 
-    if (hasReachedLimit) {
-      return res.status(429).json({
+      // Check if contact has reached daily OTP limit
+      const contact = otp_channel === "PHONE" ? phone : email;
+      const hasReachedLimit = await OTP.hasReachedDailyLimit(contact);
+
+      if (hasReachedLimit) {
+        return res.status(429).json({
+          status: false,
+          error_type: "other",
+          message: ERROR_MESSAGES.OTP_LIMIT_REACHED,
+        });
+      }
+
+      // Generate OTP and user register ID
+      const otpCode = generateOTP(6);
+      const userRegisterId = generateTempUserId();
+
+      // Create or update OTP record
+      await OTP.createOrUpdateOtp(contact, otpCode, otp_channel);
+
+      // Check if temp user already exists and delete it
+      await TempUser.findOneAndDelete({
+        $or: [{ email }, { phone }],
+      });
+
+      // Create temp user record
+      const tempUser = new TempUser({
+        user_register_id: userRegisterId,
+        first_name,
+        last_name,
+        email,
+        phone,
+        password, // Will be hashed when saved
+        otp_channel,
+        otp_code: otpCode,
+        otp_expires_at: new Date(Date.now() + 10 * 60 * 1000), // 10 minutes
+      });
+
+      await tempUser.save();
+
+      // Send OTP via selected channel
+      const otpSent = await sendOTP(contact, otpCode, otp_channel, "signup");
+
+      if (!otpSent) {
+        // If OTP sending fails, clean up temp user
+        await TempUser.findByIdAndDelete(tempUser._id);
+        return res.status(500).json({
+          status: false,
+          error_type: "other",
+          message: ERROR_MESSAGES.OTP_SEND_FAILED,
+        });
+      }
+
+      // Get today's attempt count
+      const otpRecord = await OTP.getTodayAttempts(contact);
+      const attemptsToday = otpRecord ? otpRecord.attempts_today : 1;
+
+      // Calculate expiry time (10 minutes from now)
+      const validUntil = new Date(Date.now() + 10 * 60 * 1000);
+
+      res.status(200).json({
+        status: true,
+        message: `OTP sent via ${otp_channel.toLowerCase()}.`,
+        valid_until: validUntil.toISOString(),
+        attempts_today: attemptsToday,
+        otp_verify_endpoint: "/register/verify-otp",
+        user_register_id: userRegisterId,
+      });
+    } else {
+      // Invalid hit_type
+      return res.status(400).json({
         status: false,
-        message: "OTP limit reached for today. Try again tomorrow.",
+        error_type: "other",
+        message: ERROR_MESSAGES.INVALID_PARAMETER,
       });
     }
-
-    // Generate OTP and temp user ID
-    const otpCode = generateOTP(6);
-    const tempUserId = generateTempUserId();
-
-    // Create or update OTP record
-    await OTP.createOrUpdateOtp(contact, otpCode, otp_channel);
-
-    // Create temp user record
-    const tempUser = new TempUser({
-      temp_user_id: tempUserId,
-      first_name,
-      last_name,
-      email,
-      phone,
-      password, // Will be hashed when saved
-      otp_channel,
-      otp_code: otpCode,
-      otp_expires_at: new Date(Date.now() + 10 * 60 * 1000), // 10 minutes
-    });
-
-    await tempUser.save();
-
-    // Send OTP via selected channel
-    const otpSent = await sendOTP(contact, otpCode, otp_channel, "signup");
-
-    if (!otpSent) {
-      // If OTP sending fails, clean up temp user
-      await TempUser.findByIdAndDelete(tempUser._id);
-      return res.status(500).json({
-        status: false,
-        message: "Failed to send OTP. Please try again.",
-      });
-    }
-
-    // Get today's attempt count
-    const otpRecord = await OTP.getTodayAttempts(contact);
-    const attemptsToday = otpRecord ? otpRecord.attempts_today : 1;
-
-    // Calculate expiry time (10 minutes from now)
-    const validUntil = new Date(Date.now() + 10 * 60 * 1000);
-
-    res.status(200).json({
-      status: true,
-      message: `OTP sent via ${otp_channel.toLowerCase()}.`,
-      valid_until: validUntil.toISOString(),
-      attempts_today: attemptsToday,
-      otp_verify_endpoint: "/api/auth/register/verify-otp",
-      temp_user_id: tempUserId,
-    });
   } catch (error) {
     console.error("Register init error:", error);
     res.status(500).json({
       status: false,
-      message: "Internal server error",
+      error_type: "other",
+      message: ERROR_MESSAGES.INTERNAL_SERVER_ERROR,
     });
   }
 };
@@ -125,15 +170,16 @@ const registerInit = async (req, res) => {
  */
 const verifyOtp = async (req, res) => {
   try {
-    const { temp_user_id, otp } = req.body;
+    const { user_register_id, otp } = req.body;
 
     // Find temp user
-    const tempUser = await TempUser.findByTempId(temp_user_id);
+    const tempUser = await TempUser.findByRegisterId(user_register_id);
 
     if (!tempUser) {
       return res.status(400).json({
         status: false,
-        message: "Invalid or expired temporary user ID",
+        error_type: "userId",
+        message: ERROR_MESSAGES.INVALID_USER_REGISTER_ID,
       });
     }
 
@@ -143,7 +189,8 @@ const verifyOtp = async (req, res) => {
     if (!otpResult.success) {
       return res.status(400).json({
         status: false,
-        message: otpResult.message,
+        error_type: "OTP",
+        message: ERROR_MESSAGES.INVALID_OTP_CODE,
       });
     }
 
@@ -177,18 +224,8 @@ const verifyOtp = async (req, res) => {
         previous_password4: "",
       },
       live_tracking: {
-        is_tracking_on: false,
+        is_tracking_on: true, // Set to true as per new spec
       },
-      // Remove empty arrays that have unique constraints to avoid duplicate key errors
-      // notifications: [], // This has unique constraint on notification_id
-      // my_orders: [], // This is just an array of strings, safe to keep
-      // address_book: [], // This doesn't have unique constraints, safe to keep
-      // chat_box: [], // This is just an array of strings, safe to keep
-      // emergency_contacts: [], // This doesn't have unique constraints, safe to keep
-      // garage: {
-      //   security_code: "",
-      //   vehicles: [], // This has unique constraints on vehicle_id, vehicle_number, chassis_number
-      // },
       is_active: true,
     });
 
@@ -200,7 +237,7 @@ const verifyOtp = async (req, res) => {
     // Clean up temp user
     await TempUser.findByIdAndDelete(tempUser._id);
 
-    // Prepare user response (without sensitive data)
+    // Prepare user response (without sensitive data) - simplified as per new spec
     const userResponse = {
       basic_details: {
         profile_pic_url: newUser.basic_details.profile_pic_url,
@@ -217,28 +254,20 @@ const verifyOtp = async (req, res) => {
         profile_completion_percent:
           newUser.basic_details.profile_completion_percent,
       },
-      public_details: newUser.public_details,
-      old_passwords: newUser.old_passwords,
       live_tracking: newUser.live_tracking,
-      notifications: newUser.notifications || [],
-      my_orders: newUser.my_orders || [],
-      address_book: newUser.address_book || [],
-      chat_box: newUser.chat_box || [],
-      emergency_contacts: newUser.emergency_contacts || [],
-      garage: newUser.garage || { security_code: "", vehicles: [] },
     };
 
     res.status(200).json({
       status: true,
       message: "OTP verified. Account created successfully.",
       user: userResponse,
-      token: token,
     });
   } catch (error) {
     console.error("Verify OTP error:", error);
     res.status(500).json({
       status: false,
-      message: "Internal server error",
+      error_type: "other",
+      message: ERROR_MESSAGES.INTERNAL_SERVER_ERROR,
     });
   }
 };
@@ -249,15 +278,16 @@ const verifyOtp = async (req, res) => {
  */
 const resendOtp = async (req, res) => {
   try {
-    const { temp_user_id } = req.body;
+    const { user_register_id } = req.body;
 
     // Find temp user
-    const tempUser = await TempUser.findByTempId(temp_user_id);
+    const tempUser = await TempUser.findByRegisterId(user_register_id);
 
     if (!tempUser) {
       return res.status(400).json({
         status: false,
-        message: "Invalid or expired temporary user ID",
+        error_type: "userId",
+        message: ERROR_MESSAGES.INVALID_USER_REGISTER_ID,
       });
     }
 
@@ -265,7 +295,8 @@ const resendOtp = async (req, res) => {
     if (tempUser.hasReachedMaxAttempts()) {
       return res.status(429).json({
         status: false,
-        message: "Maximum OTP attempts reached. Please try again later.",
+        error_type: "other",
+        message: ERROR_MESSAGES.MAX_ATTEMPTS_REACHED,
       });
     }
 
@@ -273,7 +304,8 @@ const resendOtp = async (req, res) => {
     if (tempUser.isOtpExpired()) {
       return res.status(400).json({
         status: false,
-        message: "OTP has expired. Please start registration again.",
+        error_type: "OTP",
+        message: ERROR_MESSAGES.OTP_EXPIRED,
       });
     }
 
@@ -285,7 +317,8 @@ const resendOtp = async (req, res) => {
     if (hasReachedLimit) {
       return res.status(429).json({
         status: false,
-        message: "OTP limit reached for today. Try again tomorrow.",
+        error_type: "other",
+        message: ERROR_MESSAGES.OTP_LIMIT_REACHED,
       });
     }
 
@@ -311,7 +344,8 @@ const resendOtp = async (req, res) => {
     if (!otpSent) {
       return res.status(500).json({
         status: false,
-        message: "Failed to send OTP. Please try again.",
+        error_type: "other",
+        message: ERROR_MESSAGES.OTP_SEND_FAILED,
       });
     }
 
@@ -327,13 +361,14 @@ const resendOtp = async (req, res) => {
       message: `OTP resent via ${tempUser.otp_channel.toLowerCase()}.`,
       valid_until: validUntil.toISOString(),
       attempts_today: attemptsToday,
-      otp_verify_endpoint: "/api/auth/register/verify-otp",
+      otp_verify_endpoint: "/register/verify-otp",
     });
   } catch (error) {
     console.error("Resend OTP error:", error);
     res.status(500).json({
       status: false,
-      message: "Internal server error",
+      error_type: "other",
+      message: ERROR_MESSAGES.INTERNAL_SERVER_ERROR,
     });
   }
 };

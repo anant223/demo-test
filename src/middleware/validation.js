@@ -2,6 +2,7 @@ const { validationResult } = require("express-validator");
 const {
   VALIDATION_RULES,
   OTP_CHANNEL,
+  HIT_TYPE,
   LOGIN_TYPE,
   LOGIN_VIA,
   HTTP_STATUS,
@@ -308,6 +309,24 @@ const commonValidations = {
       .optional()
       .isIn(["check_user_exists"])
       .withMessage("api_hit_type must be 'check_user_exists' when provided");
+  },
+
+  // Hit type validation
+  hitType: (field = "hit_type") => {
+    const { body } = require("express-validator");
+    return body(field)
+      .isIn([HIT_TYPE.CHECK, HIT_TYPE.REGISTER])
+      .withMessage(VALIDATION_MESSAGES.INVALID_HIT_TYPE);
+  },
+
+  // User register ID validation
+  userRegisterId: (field = "user_register_id") => {
+    const { body } = require("express-validator");
+    return body(field)
+      .notEmpty()
+      .withMessage(VALIDATION_MESSAGES.INVALID_USER_REGISTER_ID)
+      .isLength({ min: 10, max: 50 })
+      .withMessage(VALIDATION_MESSAGES.TEMP_USER_ID_LENGTH);
   },
 };
 

@@ -8,6 +8,11 @@ const OTP_CHANNEL = {
   PHONE: "PHONE",
 };
 
+const HIT_TYPE = {
+  CHECK: "check",
+  REGISTER: "register",
+};
+
 const LOGIN_TYPE = {
   EMAIL: "email",
   PHONE: "phone",
@@ -148,6 +153,7 @@ const VALIDATION_RULES = {
 
 module.exports = {
   OTP_CHANNEL,
+  HIT_TYPE,
   LOGIN_TYPE,
   LOGIN_VIA,
   GENDER,

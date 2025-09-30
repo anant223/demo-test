@@ -2,7 +2,7 @@ const mongoose = require("mongoose");
 const { OTP_CONFIG } = require("../../constants");
 
 const tempUserSchema = new mongoose.Schema({
-  temp_user_id: {
+  user_register_id: {
     type: String,
     required: true,
     unique: true,
@@ -72,9 +72,14 @@ tempUserSchema.pre("save", function (next) {
   next();
 });
 
-// Static method to find by temp_user_id
+// Static method to find by user_register_id
+tempUserSchema.statics.findByRegisterId = function (userRegisterId) {
+  return this.findOne({ user_register_id: userRegisterId });
+};
+
+// Static method to find by temp_user_id (for backward compatibility)
 tempUserSchema.statics.findByTempId = function (tempUserId) {
-  return this.findOne({ temp_user_id: tempUserId });
+  return this.findOne({ user_register_id: tempUserId });
 };
 
 // Static method to find by phone or email

@@ -42,6 +42,8 @@ const ERROR_MESSAGES = {
   INVALID_LOGIN_TYPE: "Login type must be either 'email' or 'phone'",
   INVALID_LOGIN_VIA: "Login via must be either 'email' or 'phone'",
   INVALID_OTP_CHANNEL: "OTP channel must be either 'email' or 'phone'",
+  INVALID_HIT_TYPE: "Hit type must be either 'check' or 'register'",
+  INVALID_PARAMETER: "You have entered invalid parameter",
 
   // Authentication errors
   USER_NOT_FOUND: "User not found with this email/phone",
@@ -50,6 +52,10 @@ const ERROR_MESSAGES = {
   ACCOUNT_DEACTIVATED: "Account is deactivated. Please contact support.",
   USER_ALREADY_EXISTS: "User already exists with this email or phone number",
   INVALID_TEMP_USER_ID: "Invalid or expired temporary user ID",
+  INVALID_USER_REGISTER_ID: "User Not found",
+  EMAIL_ALREADY_REGISTERED: "This email is already registered",
+  PHONE_ALREADY_REGISTERED: "This phone number is already registered",
+  USER_DOES_NOT_EXIST: "User does not exist",
 
   // OTP errors
   OTP_LIMIT_REACHED: "OTP limit reached for today. Try again tomorrow.",
@@ -57,6 +63,7 @@ const ERROR_MESSAGES = {
   OTP_ALREADY_USED: "OTP has already been used",
   MAX_ATTEMPTS_REACHED: "Maximum OTP attempts reached. Please try again later.",
   OTP_SEND_FAILED: "Failed to send OTP. Please try again.",
+  INVALID_OTP_CODE: "You have entered invalid or expired OTP",
 
   // Password errors
   SAME_PASSWORD: "New password must be different from current password",

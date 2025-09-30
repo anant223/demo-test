@@ -18,7 +18,7 @@ const {
 } = require("../controllers/authController.js");
 const { API_ROUTES } = require("../../constants/apiRoutes.js");
 
-// User Registration Init - Step 1: Collect user details and send OTP
+// User Registration Init - Step 1: Check user existence or collect user details and send OTP
 router.post(
   API_ROUTES.AUTH.REGISTER.INIT,
   [
@@ -28,7 +28,7 @@ router.post(
     commonValidations.phone("phone"),
     commonValidations.password("password", 8),
     commonValidations.otpChannel("otp_channel"),
-    commonValidations.apiHitType("api_hit_type"),
+    commonValidations.hitType("hit_type"),
     handleValidationErrors,
   ],
   registerInit
@@ -38,7 +38,7 @@ router.post(
 router.post(
   API_ROUTES.AUTH.REGISTER.VERIFY_OTP,
   [
-    commonValidations.tempUserId("temp_user_id"),
+    commonValidations.userRegisterId("user_register_id"),
     commonValidations.otp("otp"),
     handleValidationErrors,
   ],
@@ -48,7 +48,10 @@ router.post(
 // Resend OTP
 router.post(
   API_ROUTES.AUTH.REGISTER.RESEND_OTP,
-  [commonValidations.tempUserId("temp_user_id"), handleValidationErrors],
+  [
+    commonValidations.userRegisterId("user_register_id"),
+    handleValidationErrors,
+  ],
   resendOtp
 );
 
