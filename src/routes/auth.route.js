@@ -94,7 +94,7 @@ router.post(
 router.post(
   API_ROUTES.AUTH.PASSWORD_RESET.REQUEST,
   [
-    commonValidations.identifier("identifier"),
+    commonValidations.forgetWith("forget_with"),
     commonValidations.otpChannel("otp_channel"),
     handleValidationErrors,
   ],
@@ -105,7 +105,7 @@ router.post(
 router.post(
   API_ROUTES.AUTH.PASSWORD_RESET.VERIFY_OTP,
   [
-    commonValidations.identifier("identifier"),
+    commonValidations.forgetWith("forget_with"),
     commonValidations.otpChannel("otp_channel"),
     commonValidations.otp("otp"),
     commonValidations.password("new_password", 6),

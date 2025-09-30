@@ -67,6 +67,13 @@ const ERROR_MESSAGES = {
   OTP_VERIFIED_SUCCESS: "OTP verified successfully",
   OTP_INVALID: "You have entered invalid OTP",
   OTP_EXPIRED_VERIFY: "The OTP you have entered is expired.",
+  EMAIL_NOT_REGISTERED_RESET: "Entered email not registered",
+  PHONE_NOT_REGISTERED_RESET: "Entered phone number not registered",
+  EMAIL_NOT_VERIFIED_RESET: "Entered email not verified",
+  PHONE_NOT_VERIFIED_RESET: "Entered phone number not verified",
+  PASSWORD_USED_PREVIOUSLY:
+    "Password is used previously please use new password",
+  PASSWORD_RESET_SUCCESS: "Password reset successful",
 
   // OTP errors
   OTP_LIMIT_REACHED: "OTP limit reached for today. Try again tomorrow.",

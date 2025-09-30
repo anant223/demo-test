@@ -706,14 +706,17 @@ const verifyLoginOtp = async (req, res) => {
         first_name: user.basic_details.first_name || "",
         last_name: user.basic_details.last_name || "",
         phone_number: user.basic_details.phone_number || "",
-        phone_number_verified: user.basic_details.phone_number_verified || false,
-        is_phone_number_primary: user.basic_details.is_phone_number_primary || false,
+        phone_number_verified:
+          user.basic_details.phone_number_verified || false,
+        is_phone_number_primary:
+          user.basic_details.is_phone_number_primary || false,
         email: user.basic_details.email || "",
         is_email_verified: user.basic_details.is_email_verified || false,
         is_email_primary: user.basic_details.is_email_primary || false,
         password: "", // Never send password
         occupation: user.basic_details.occupation || "",
-        profile_completion_percent: user.basic_details.profile_completion_percent || 0,
+        profile_completion_percent:
+          user.basic_details.profile_completion_percent || 0,
       },
       public_details: {
         nick_name: user.public_details?.nick_name || "",
@@ -754,45 +757,75 @@ const verifyLoginOtp = async (req, res) => {
  */
 const requestResetPassword = async (req, res) => {
   try {
-    const { identifier, otp_channel } = req.body;
+    const { forget_with, otp_channel } = req.body;
 
     // Validate otp_channel (validation middleware converts to uppercase)
     if (!["EMAIL", "PHONE"].includes(otp_channel)) {
       return res.status(400).json({
-        success: false,
-        message: "Invalid otp_channel. Must be 'email' or 'phone'",
+        status: false,
+        error_type: "other",
+        message: ERROR_MESSAGES.INVALID_PARAMETER,
       });
     }
 
     // Find user by email or phone
     const user = await User.findOne({
       $or: [
-        { "basic_details.email": identifier },
-        { "basic_details.phone_number": identifier },
+        { "basic_details.email": forget_with },
+        { "basic_details.phone_number": forget_with },
       ],
     });
 
     if (!user) {
-      return res.status(404).json({
-        success: false,
-        message: "User not found with this email/phone",
-      });
+      // Check which field was used to provide specific error
+      if (otp_channel === "EMAIL") {
+        return res.status(404).json({
+          status: false,
+          error_type: "email",
+          message: ERROR_MESSAGES.EMAIL_NOT_REGISTERED_RESET,
+        });
+      } else {
+        return res.status(404).json({
+          status: false,
+          error_type: "phone",
+          message: ERROR_MESSAGES.PHONE_NOT_REGISTERED_RESET,
+        });
+      }
     }
 
     // Check if account is active
     if (!user.is_active) {
       return res.status(401).json({
-        success: false,
-        message: "Account is deactivated. Please contact support.",
+        status: false,
+        error_type: "other",
+        message: ERROR_MESSAGES.ACCOUNT_DEACTIVATED,
+      });
+    }
+
+    // Check if the selected channel is verified
+    if (otp_channel === "EMAIL" && !user.basic_details.is_email_verified) {
+      return res.status(400).json({
+        status: false,
+        error_type: "email",
+        message: ERROR_MESSAGES.EMAIL_NOT_VERIFIED_RESET,
+      });
+    }
+
+    if (otp_channel === "PHONE" && !user.basic_details.phone_number_verified) {
+      return res.status(400).json({
+        status: false,
+        error_type: "phone",
+        message: ERROR_MESSAGES.PHONE_NOT_VERIFIED_RESET,
       });
     }
 
     // Check if contact has reached daily OTP limit
-    const hasReachedLimit = await OTP.hasReachedDailyLimit(identifier);
+    const hasReachedLimit = await OTP.hasReachedDailyLimit(forget_with);
     if (hasReachedLimit) {
       return res.status(429).json({
-        success: false,
-        message: "OTP limit reached for today. Try again tomorrow.",
+        status: false,
+        error_type: "other",
+        message: ERROR_MESSAGES.OTP_LIMIT_REACHED,
       });
     }
 
@@ -801,27 +834,28 @@ const requestResetPassword = async (req, res) => {
     const otpChannel = otp_channel; // Already converted to uppercase by validation middleware
 
     // Create or update OTP record
-    await OTP.createOrUpdateOtp(identifier, otpCode, otpChannel);
+    await OTP.createOrUpdateOtp(forget_with, otpCode, otpChannel);
 
     // Send OTP via selected channel
-    const otpSent = await sendOTP(identifier, otpCode, otpChannel, "reset");
+    const otpSent = await sendOTP(forget_with, otpCode, otpChannel, "reset");
 
     if (!otpSent) {
       return res.status(500).json({
-        success: false,
-        message: "Failed to send OTP. Please try again.",
+        status: false,
+        error_type: "other",
+        message: ERROR_MESSAGES.OTP_SEND_FAILED,
       });
     }
 
     // Get today's attempt count
-    const otpRecord = await OTP.getTodayAttempts(identifier);
+    const otpRecord = await OTP.getTodayAttempts(forget_with);
     const attemptsLeft = otpRecord ? 3 - otpRecord.attempts_today : 2;
 
     // Calculate expiry time (10 minutes from now)
     const validUntil = new Date(Date.now() + 10 * 60 * 1000);
 
     res.status(200).json({
-      success: true,
+      status: true,
       message: "OTP sent successfully",
       otp_valid_till: validUntil.toISOString(),
       attempts_left: attemptsLeft,
@@ -830,8 +864,9 @@ const requestResetPassword = async (req, res) => {
   } catch (error) {
     console.error("Request reset password error:", error);
     res.status(500).json({
-      success: false,
-      message: "Internal server error",
+      status: false,
+      error_type: "other",
+      message: ERROR_MESSAGES.INTERNAL_SERVER_ERROR,
     });
   }
 };
@@ -842,59 +877,79 @@ const requestResetPassword = async (req, res) => {
  */
 const verifyResetOtp = async (req, res) => {
   try {
-    const { identifier, otp_channel, otp, new_password } = req.body;
+    const { forget_with, otp_channel, otp, new_password } = req.body;
 
     // Validate otp_channel (validation middleware converts to uppercase)
     if (!["EMAIL", "PHONE"].includes(otp_channel)) {
       return res.status(400).json({
-        success: false,
-        message: "Invalid otp_channel. Must be 'email' or 'phone'",
+        status: false,
+        error_type: "other",
+        message: ERROR_MESSAGES.INVALID_PARAMETER,
       });
     }
 
     // Find user by email or phone
     const user = await User.findOne({
       $or: [
-        { "basic_details.email": identifier },
-        { "basic_details.phone_number": identifier },
+        { "basic_details.email": forget_with },
+        { "basic_details.phone_number": forget_with },
       ],
     });
 
     if (!user) {
       return res.status(404).json({
-        success: false,
-        message: "User not found with this email/phone",
+        status: false,
+        error_type: "other",
+        message: ERROR_MESSAGES.USER_NOT_FOUND,
       });
     }
 
     // Check if account is active
     if (!user.is_active) {
       return res.status(401).json({
-        success: false,
-        message: "Account is deactivated. Please contact support.",
+        status: false,
+        error_type: "other",
+        message: ERROR_MESSAGES.ACCOUNT_DEACTIVATED,
       });
     }
 
     // Verify OTP
     const otpRecord = await OTP.findOne({
-      contact: identifier,
+      contact: forget_with,
       otp_code: otp,
       expires_at: { $gt: new Date() },
     });
 
     if (!otpRecord) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid or expired OTP",
+      // Check if OTP exists but is expired
+      const expiredOtp = await OTP.findOne({
+        contact: forget_with,
+        otp_code: otp,
+        expires_at: { $lte: new Date() },
       });
+
+      if (expiredOtp) {
+        return res.status(400).json({
+          status: false,
+          error_type: "OTP",
+          message: ERROR_MESSAGES.OTP_EXPIRED_VERIFY,
+        });
+      } else {
+        return res.status(400).json({
+          status: false,
+          error_type: "OTP",
+          message: ERROR_MESSAGES.OTP_INVALID,
+        });
+      }
     }
 
     // Check if new password is different from current password
     const isSamePassword = await user.comparePassword(new_password);
     if (isSamePassword) {
       return res.status(400).json({
-        success: false,
-        message: "New password must be different from current password",
+        status: false,
+        error_type: "password",
+        message: ERROR_MESSAGES.SAME_PASSWORD,
       });
     }
 
@@ -909,8 +964,9 @@ const verifyResetOtp = async (req, res) => {
     for (const oldPassword of oldPasswords) {
       if (oldPassword && (await bcrypt.compare(new_password, oldPassword))) {
         return res.status(400).json({
-          success: false,
-          message: "New password cannot be one of your last 4 passwords",
+          status: false,
+          error_type: "password",
+          message: ERROR_MESSAGES.PASSWORD_USED_PREVIOUSLY,
         });
       }
     }
@@ -935,37 +991,46 @@ const verifyResetOtp = async (req, res) => {
     // Delete used OTP
     await OTP.findByIdAndDelete(otpRecord._id);
 
-    // Prepare user response (without sensitive data)
+    // Prepare comprehensive user response as per specification
     const userResponse = {
       basic_details: {
-        profile_pic_url: user.basic_details.profile_pic_url,
-        first_name: user.basic_details.first_name,
-        last_name: user.basic_details.last_name,
-        phone_number: user.basic_details.phone_number,
-        phone_number_verified: user.basic_details.phone_number_verified,
-        is_phone_number_primary: user.basic_details.is_phone_number_primary,
-        email: user.basic_details.email,
-        is_email_verified: user.basic_details.is_email_verified,
-        is_email_primary: user.basic_details.is_email_primary,
+        profile_pic_url: user.basic_details.profile_pic_url || "",
+        first_name: user.basic_details.first_name || "",
+        last_name: user.basic_details.last_name || "",
+        phone_number: user.basic_details.phone_number || "",
+        phone_number_verified:
+          user.basic_details.phone_number_verified || false,
+        is_phone_number_primary:
+          user.basic_details.is_phone_number_primary || false,
+        email: user.basic_details.email || "",
+        is_email_verified: user.basic_details.is_email_verified || false,
+        is_email_primary: user.basic_details.is_email_primary || false,
         password: "", // Never send password
-        occupation: user.basic_details.occupation,
+        occupation: user.basic_details.occupation || "",
         profile_completion_percent:
-          user.basic_details.profile_completion_percent,
+          user.basic_details.profile_completion_percent || 0,
       },
-      public_details: user.public_details,
-      old_passwords: user.old_passwords,
-      live_tracking: user.live_tracking,
-      notifications: user.notifications || [],
-      my_orders: user.my_orders || [],
+      public_details: {
+        nick_name: user.public_details?.nick_name || "",
+        address: user.public_details?.address || "",
+        age: user.public_details?.age || 0,
+        gender: user.public_details?.gender || "",
+      },
+      live_tracking: {
+        is_tracking_on: user.live_tracking?.is_tracking_on || false,
+      },
       address_book: user.address_book || [],
       chat_box: user.chat_box || [],
       emergency_contacts: user.emergency_contacts || [],
-      garage: user.garage || { security_code: "", vehicles: [] },
+      garage: {
+        security_code: user.garage?.security_code || "",
+        vehicles: user.garage?.vehicles || [],
+      },
     };
 
     res.status(200).json({
-      success: true,
-      message: "Password reset successful",
+      status: true,
+      message: ERROR_MESSAGES.PASSWORD_RESET_SUCCESS,
       login: true,
       token: token,
       user: userResponse,
@@ -973,8 +1038,9 @@ const verifyResetOtp = async (req, res) => {
   } catch (error) {
     console.error("Verify reset OTP error:", error);
     res.status(500).json({
-      success: false,
-      message: "Internal server error",
+      status: false,
+      error_type: "other",
+      message: ERROR_MESSAGES.INTERNAL_SERVER_ERROR,
     });
   }
 };
