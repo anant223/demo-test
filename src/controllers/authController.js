@@ -509,7 +509,7 @@ const signIn = async (req, res) => {
 
 /**
  * OTP Based Login - Send OTP for login
- * POST /api/auth/otp_based_login
+ * POST /api/auth/otp-based-login
  */
 const otpBasedLogin = async (req, res) => {
   try {
@@ -518,8 +518,9 @@ const otpBasedLogin = async (req, res) => {
     // Validate login_via
     if (!["email", "phone"].includes(login_via)) {
       return res.status(400).json({
-        success: false,
-        message: "Invalid login_via. Must be 'email' or 'phone'",
+        status: false,
+        error_type: "other",
+        message: ERROR_MESSAGES.INVALID_PARAMETER,
       });
     }
 
@@ -532,17 +533,28 @@ const otpBasedLogin = async (req, res) => {
     });
 
     if (!user) {
-      return res.status(404).json({
-        success: false,
-        message: "User not found with this email/phone",
-      });
+      // Check which field was used for login to provide specific error
+      if (login_via === "email") {
+        return res.status(404).json({
+          status: false,
+          error_type: "email",
+          message: ERROR_MESSAGES.EMAIL_NOT_REGISTERED_OTP,
+        });
+      } else {
+        return res.status(404).json({
+          status: false,
+          error_type: "phone",
+          message: ERROR_MESSAGES.PHONE_NOT_REGISTERED_OTP,
+        });
+      }
     }
 
     // Check if account is active
     if (!user.is_active) {
       return res.status(401).json({
-        success: false,
-        message: "Account is deactivated. Please contact support.",
+        status: false,
+        error_type: "other",
+        message: ERROR_MESSAGES.ACCOUNT_DEACTIVATED,
       });
     }
 
@@ -550,8 +562,9 @@ const otpBasedLogin = async (req, res) => {
     const hasReachedLimit = await OTP.hasReachedDailyLimit(value);
     if (hasReachedLimit) {
       return res.status(429).json({
-        success: false,
-        message: "OTP limit reached for today. Try again tomorrow.",
+        status: false,
+        error_type: "other",
+        message: ERROR_MESSAGES.OTP_LIMIT_REACHED,
       });
     }
 
@@ -567,8 +580,9 @@ const otpBasedLogin = async (req, res) => {
 
     if (!otpSent) {
       return res.status(500).json({
-        success: false,
-        message: "Failed to send OTP. Please try again.",
+        status: false,
+        error_type: "other",
+        message: ERROR_MESSAGES.OTP_SEND_FAILED,
       });
     }
 
@@ -589,8 +603,9 @@ const otpBasedLogin = async (req, res) => {
   } catch (error) {
     console.error("OTP based login error:", error);
     res.status(500).json({
-      success: false,
-      message: "Internal server error",
+      status: false,
+      error_type: "other",
+      message: ERROR_MESSAGES.INTERNAL_SERVER_ERROR,
     });
   }
 };
@@ -606,8 +621,9 @@ const verifyLoginOtp = async (req, res) => {
     // Validate login_via
     if (!["email", "phone"].includes(login_via)) {
       return res.status(400).json({
-        status: "error",
-        message: "Invalid login_via. Must be 'email' or 'phone'",
+        status: false,
+        error_type: "other",
+        message: ERROR_MESSAGES.INVALID_PARAMETER,
       });
     }
 
@@ -621,16 +637,18 @@ const verifyLoginOtp = async (req, res) => {
 
     if (!user) {
       return res.status(404).json({
-        status: "error",
-        message: "User not found with this email/phone",
+        status: false,
+        error_type: "other",
+        message: ERROR_MESSAGES.USER_NOT_FOUND,
       });
     }
 
     // Check if account is active
     if (!user.is_active) {
       return res.status(401).json({
-        status: "error",
-        message: "Account is deactivated. Please contact support.",
+        status: false,
+        error_type: "other",
+        message: ERROR_MESSAGES.ACCOUNT_DEACTIVATED,
       });
     }
 
@@ -642,10 +660,33 @@ const verifyLoginOtp = async (req, res) => {
     });
 
     if (!otpRecord) {
-      return res.status(400).json({
-        status: "error",
-        message: "Invalid or expired OTP",
+      // Check if OTP exists but is expired
+      const expiredOtp = await OTP.findOne({
+        contact: value,
+        otp_code: otp,
+        expires_at: { $lte: new Date() },
       });
+
+      if (expiredOtp) {
+        return res.status(400).json({
+          status: false,
+          error_type: "OTP",
+          message: ERROR_MESSAGES.OTP_EXPIRED_VERIFY,
+        });
+      } else {
+        return res.status(400).json({
+          status: false,
+          error_type: "OTP",
+          message: ERROR_MESSAGES.OTP_INVALID,
+        });
+      }
+    }
+
+    // Update verification status based on login channel
+    if (login_via === "email") {
+      user.basic_details.is_email_verified = true;
+    } else if (login_via === "phone") {
+      user.basic_details.phone_number_verified = true;
     }
 
     // Update login status
@@ -658,45 +699,51 @@ const verifyLoginOtp = async (req, res) => {
     // Delete used OTP
     await OTP.findByIdAndDelete(otpRecord._id);
 
-    // Prepare user response (without sensitive data)
+    // Prepare comprehensive user response as per specification
     const userResponse = {
       basic_details: {
-        profile_pic_url: user.basic_details.profile_pic_url,
-        first_name: user.basic_details.first_name,
-        last_name: user.basic_details.last_name,
-        phone_number: user.basic_details.phone_number,
-        phone_number_verified: user.basic_details.phone_number_verified,
-        is_phone_number_primary: user.basic_details.is_phone_number_primary,
-        email: user.basic_details.email,
-        is_email_verified: user.basic_details.is_email_verified,
-        is_email_primary: user.basic_details.is_email_primary,
+        profile_pic_url: user.basic_details.profile_pic_url || "",
+        first_name: user.basic_details.first_name || "",
+        last_name: user.basic_details.last_name || "",
+        phone_number: user.basic_details.phone_number || "",
+        phone_number_verified: user.basic_details.phone_number_verified || false,
+        is_phone_number_primary: user.basic_details.is_phone_number_primary || false,
+        email: user.basic_details.email || "",
+        is_email_verified: user.basic_details.is_email_verified || false,
+        is_email_primary: user.basic_details.is_email_primary || false,
         password: "", // Never send password
-        occupation: user.basic_details.occupation,
-        profile_completion_percent:
-          user.basic_details.profile_completion_percent,
+        occupation: user.basic_details.occupation || "",
+        profile_completion_percent: user.basic_details.profile_completion_percent || 0,
       },
-      public_details: user.public_details,
-      old_passwords: user.old_passwords,
-      live_tracking: user.live_tracking,
-      notifications: user.notifications || [],
-      my_orders: user.my_orders || [],
+      public_details: {
+        nick_name: user.public_details?.nick_name || "",
+        address: user.public_details?.address || "",
+        age: user.public_details?.age || 0,
+        gender: user.public_details?.gender || "",
+      },
+      live_tracking: {
+        is_tracking_on: user.live_tracking?.is_tracking_on || false,
+      },
       address_book: user.address_book || [],
       chat_box: user.chat_box || [],
       emergency_contacts: user.emergency_contacts || [],
-      garage: user.garage || { security_code: "", vehicles: [] },
+      garage: {
+        security_code: user.garage?.security_code || "",
+        vehicles: user.garage?.vehicles || [],
+      },
     };
 
     res.status(200).json({
       status: "success",
-      message: "OTP verified successfully",
+      message: ERROR_MESSAGES.OTP_VERIFIED_SUCCESS,
       user: userResponse,
-      token: token,
     });
   } catch (error) {
     console.error("Verify login OTP error:", error);
     res.status(500).json({
-      status: "error",
-      message: "Internal server error",
+      status: false,
+      error_type: "other",
+      message: ERROR_MESSAGES.INTERNAL_SERVER_ERROR,
     });
   }
 };

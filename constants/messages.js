@@ -62,6 +62,11 @@ const ERROR_MESSAGES = {
   EMAIL_VERIFY_REQUIRED: "Please verify your email before login",
   PHONE_VERIFY_REQUIRED: "Please verify your phone number before login",
   TOO_MANY_LOGIN_ATTEMPTS: "Too many login attempts. Please try again later.",
+  EMAIL_NOT_REGISTERED_OTP: "Entered email not registered",
+  PHONE_NOT_REGISTERED_OTP: "Entered phone number not registered",
+  OTP_VERIFIED_SUCCESS: "OTP verified successfully",
+  OTP_INVALID: "You have entered invalid OTP",
+  OTP_EXPIRED_VERIFY: "The OTP you have entered is expired.",
 
   // OTP errors
   OTP_LIMIT_REACHED: "OTP limit reached for today. Try again tomorrow.",
