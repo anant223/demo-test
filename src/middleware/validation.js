@@ -356,6 +356,34 @@ const commonValidations = {
         return true;
       });
   },
+
+  // Verify to validation (email or phone)
+  verifyTo: (field = "verify_to") => {
+    const { body } = require("express-validator");
+    return body(field)
+      .notEmpty()
+      .withMessage(
+        VALIDATION_MESSAGES.REQUIRED_FIELD.replace("{field}", "verify_to")
+      )
+      .custom((value, { req }) => {
+        // Check if it's an email or phone based on the request body
+        const otpChannel = req.body.otp_channel;
+
+        if (otpChannel === "email") {
+          const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+          if (!emailRegex.test(value)) {
+            throw new Error(VALIDATION_MESSAGES.EMAIL_INVALID);
+          }
+        } else if (otpChannel === "phone") {
+          const phoneRegex = /^[0-9]{10}$/;
+          if (!phoneRegex.test(value)) {
+            throw new Error(VALIDATION_MESSAGES.PHONE_LENGTH);
+          }
+        }
+
+        return true;
+      });
+  },
 };
 
 module.exports = {

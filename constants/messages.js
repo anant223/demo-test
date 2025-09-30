@@ -74,6 +74,8 @@ const ERROR_MESSAGES = {
   PASSWORD_USED_PREVIOUSLY:
     "Password is used previously please use new password",
   PASSWORD_RESET_SUCCESS: "Password reset successful",
+  EMAIL_VERIFIED_SUCCESS: "email verified successfully",
+  PHONE_VERIFIED_SUCCESS: "Phone number verified successfully",
 
   // OTP errors
   OTP_LIMIT_REACHED: "OTP limit reached for today. Try again tomorrow.",
