@@ -119,7 +119,7 @@ http://localhost:3000
   "message": "OTP sent successfully",
   "otp_valid_till": "2025-08-06T18:35:00Z",
   "attempts_left": 2,
-  "verify_otp_url": "/api/v1/auth/verify-login-otp"
+  "verify_otp_url": "/api/auth/verify-login-otp"
 }
 ```
 
@@ -241,7 +241,7 @@ http://localhost:3000
   "message": "OTP sent successfully",
   "otp_valid_till": "2025-08-06T18:35:00Z",
   "attempts_left": 2,
-  "verify_otp_url": "/api/v1/auth/verify-reset-otp"
+  "verify_otp_url": "/api/auth/verify-reset-otp"
 }
 ```
 
@@ -375,9 +375,12 @@ http://localhost:3000
   "email": "mustafa@email.com",
   "phone": "9876543210",
   "password": "StrongPass123",
-  "otp_channel": "phone"
+  "otp_channel": "phone",
+  "api_hit_type": "check_user_exists"
 }
 ```
+
+**Note:** `api_hit_type` is optional. When set to "check_user_exists", the API will only check if user exists without proceeding with registration.
 
 **Note:** `otp_channel` accepts both "email"/"EMAIL" and "phone"/"PHONE" (case-insensitive).
 
@@ -391,6 +394,15 @@ http://localhost:3000
   "attempts_today": 1,
   "otp_verify_endpoint": "/api/auth/register/verify-otp",
   "temp_user_id": "abc123xyz"
+}
+```
+
+**Response (Error - User Already Exists):**
+
+```json
+{
+  "status": false,
+  "message": "User already exists with this email or phone number"
 }
 ```
 
@@ -503,6 +515,91 @@ http://localhost:3000
 }
 ```
 
+### 7. User Verification Request
+
+**Endpoint:** `POST /api/auth/user/verify/request`
+
+**Description:** Send OTP for user verification (email or phone verification).
+
+**Request Body:**
+
+```json
+{
+  "medium": "email",
+  "value": "abc@gmail.com"
+}
+```
+
+**Response (Success):**
+
+```json
+{
+  "message": "OTP sent successfully",
+  "otp_verification_endpoint": "https://digivahan.in/api/auth/user/verify/confirm/abc123xyz",
+  "otp_valid_till": "2025-08-06T18:35:00Z"
+}
+```
+
+**Response (Error - User Not Found):**
+
+```json
+{
+  "message": "User not found with this email/phone",
+  "error": "VERIFY_404"
+}
+```
+
+**Response (Error - Already Verified):**
+
+```json
+{
+  "message": "Email is already verified",
+  "error": "VERIFY_400"
+}
+```
+
+**Response (Error - Daily Limit Reached):**
+
+```json
+{
+  "message": "OTP limit reached for today. Try again tomorrow.",
+  "error": "VERIFY_429"
+}
+```
+
+### 8. User Verification Confirm
+
+**Endpoint:** `POST /api/auth/user/verify/confirm/:verificationId`
+
+**Description:** Verify OTP for user verification.
+
+**Request Body:**
+
+```json
+{
+  "otp": "123456"
+}
+```
+
+**Response (Success):**
+
+```json
+{
+  "message": "Email verified successfully",
+  "verified_medium": "email",
+  "timestamp": "2025-08-06T18:35:00Z"
+}
+```
+
+**Response (Error - Invalid OTP):**
+
+```json
+{
+  "message": "OTP is incorrect or expired",
+  "error": "OTP_INVALID"
+}
+```
+
 ## Other Endpoints
 
 ### Health Check
@@ -563,12 +660,34 @@ All endpoints return consistent error responses:
 - **last_name**: 2-50 characters, letters and spaces only
 - **email**: Valid email format
 - **phone**: Valid mobile phone number
-- **password**: Minimum 8 characters, must contain uppercase, lowercase, and number
-- **otp_channel**: Must be "EMAIL" or "PHONE"
+- **password**: Minimum 6 characters, must contain uppercase, lowercase, and number
+- **otp_channel**: Must be "EMAIL" or "PHONE" (case-insensitive)
+- **api_hit_type**: Optional, when set to "check_user_exists" only checks user existence
 
 ### OTP Verification
 
 - **temp_user_id**: 10-50 characters, required
+- **otp**: 4-8 numeric characters
+
+### Login
+
+- **login_type**: Must be "email" or "phone"
+- **login_value**: Valid email or phone number
+- **password**: Minimum 6 characters
+- **login_via**: Must be "email" or "phone"
+- **value**: Valid email or phone number
+
+### Password Reset
+
+- **identifier**: Valid email or phone number
+- **otp_channel**: Must be "email" or "phone" (case-insensitive)
+- **new_password**: Minimum 6 characters, must contain uppercase, lowercase, and number
+
+### User Verification
+
+- **medium**: Must be "email" or "phone"
+- **value**: Valid email or phone number
+- **verificationId**: 6-20 characters (URL parameter)
 - **otp**: 4-8 numeric characters
 
 ## Security Features
@@ -620,10 +739,32 @@ OTP tracking and rate limiting:
 Create a `.env` file with:
 
 ```env
+# Database Configuration
 DB_URL=mongodb://localhost:27017/digivahan
+
+# JWT Configuration
 JWT_SECRET=your-super-secret-jwt-key-here
+
+# Server Configuration
 PORT=3000
 NODE_ENV=development
+
+# Vercel Configuration (for deployment)
+VERCEL=0
+
+# Email Configuration (for OTP sending)
+EMAIL_HOST=smtp.gmail.com
+EMAIL_PORT=587
+EMAIL_USER=your-email@gmail.com
+EMAIL_PASS=your-app-password
+
+# SMS Configuration (for OTP sending)
+TWILIO_ACCOUNT_SID=your-twilio-account-sid
+TWILIO_AUTH_TOKEN=your-twilio-auth-token
+TWILIO_PHONE_NUMBER=your-twilio-phone-number
+
+# Redis Configuration (optional, for caching)
+REDIS_URL=redis://localhost:6379
 ```
 
 ## Getting Started
@@ -666,10 +807,79 @@ curl -X POST http://localhost:3000/api/auth/register/init \
   }'
 ```
 
+## Deployment
+
+### Vercel Deployment
+
+This project is configured for Vercel serverless deployment:
+
+1. **Install Vercel CLI:**
+   ```bash
+   npm i -g vercel
+   ```
+
+2. **Deploy to Vercel:**
+   ```bash
+   vercel
+   ```
+
+3. **Environment Variables:**
+   Set the following environment variables in your Vercel dashboard:
+   - `DB_URL`: Your MongoDB connection string
+   - `JWT_SECRET`: Your JWT secret key
+   - `EMAIL_HOST`, `EMAIL_USER`, `EMAIL_PASS`: Email configuration
+   - `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_PHONE_NUMBER`: SMS configuration
+
+4. **Production URL:**
+   Your API will be available at: `https://your-project.vercel.app`
+
+### Local Development vs Production
+
+- **Local**: Uses `npm run dev` with nodemon for auto-restart
+- **Production**: Uses `npm start` with Node.js
+- **Vercel**: Automatically detects and uses the serverless function format
+
+## Dependencies
+
+The project uses the following key dependencies:
+
+```json
+{
+  "dependencies": {
+    "axios": "^1.12.2",
+    "bcryptjs": "^3.0.2",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.2",
+    "express": "^5.1.0",
+    "express-validator": "^7.2.1",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.18.1",
+    "nodemailer": "^7.0.6",
+    "nodemon": "^3.1.10",
+    "redis": "^5.8.2",
+    "twilio": "^5.10.0"
+  }
+}
+```
+
+### Key Features
+
+- **Express.js**: Web framework for Node.js
+- **Mongoose**: MongoDB object modeling
+- **JWT**: JSON Web Token authentication
+- **bcryptjs**: Password hashing
+- **express-validator**: Input validation middleware
+- **nodemailer**: Email sending capabilities
+- **twilio**: SMS sending capabilities
+- **redis**: Caching and session storage
+- **cors**: Cross-origin resource sharing
+
 ## Notes
 
 - OTPs are currently logged to console (mock implementation)
-- In production, integrate with actual SMS/Email services
+- In production, integrate with actual SMS/Email services using Twilio and Nodemailer
 - All timestamps are in ISO format
 - User passwords are never returned in API responses
 - JWT tokens expire after 7 days
+- The application supports both local development and Vercel serverless deployment
+- Database connection is handled gracefully for serverless environments
