@@ -375,7 +375,7 @@ const resendOtp = async (req, res) => {
 
 /**
  * Sign In - Authenticate user with email/phone and password
- * POST /api/auth/sign_In
+ * POST /api/auth/sign-in
  */
 const signIn = async (req, res) => {
   try {
@@ -385,7 +385,8 @@ const signIn = async (req, res) => {
     if (!["email", "phone"].includes(login_type)) {
       return res.status(400).json({
         status: false,
-        message: "Invalid login_type. Must be 'email' or 'phone'",
+        error_type: "Invalid parameter",
+        message: ERROR_MESSAGES.INVALID_PARAMETER,
       });
     }
 
@@ -398,17 +399,28 @@ const signIn = async (req, res) => {
     });
 
     if (!user) {
-      return res.status(401).json({
-        status: false,
-        message: "Invalid email/phone or password",
-      });
+      // Check which field was used for login to provide specific error
+      if (login_type === "email") {
+        return res.status(401).json({
+          status: false,
+          error_type: "email",
+          message: ERROR_MESSAGES.EMAIL_NOT_REGISTERED,
+        });
+      } else {
+        return res.status(401).json({
+          status: false,
+          error_type: "phone",
+          message: ERROR_MESSAGES.PHONE_NOT_REGISTERED,
+        });
+      }
     }
 
     // Check if account is active
     if (!user.is_active) {
       return res.status(401).json({
         status: false,
-        message: "Account is deactivated. Please contact support.",
+        error_type: "other",
+        message: ERROR_MESSAGES.ACCOUNT_DEACTIVATED,
       });
     }
 
@@ -417,7 +429,8 @@ const signIn = async (req, res) => {
     if (!isPasswordValid) {
       return res.status(401).json({
         status: false,
-        message: "Invalid email/phone or password",
+        error_type: "password",
+        message: ERROR_MESSAGES.INVALID_PASSWORD,
       });
     }
 
@@ -425,14 +438,16 @@ const signIn = async (req, res) => {
     if (login_type === "email" && !user.basic_details.is_email_verified) {
       return res.status(401).json({
         status: false,
-        message: "Please verify your account before login",
+        error_type: "email_verify",
+        message: ERROR_MESSAGES.EMAIL_VERIFY_REQUIRED,
       });
     }
 
     if (login_type === "phone" && !user.basic_details.phone_number_verified) {
       return res.status(401).json({
         status: false,
-        message: "Please verify your account before login",
+        error_type: "phone_verify",
+        message: ERROR_MESSAGES.PHONE_VERIFY_REQUIRED,
       });
     }
 
@@ -443,45 +458,51 @@ const signIn = async (req, res) => {
     // Generate JWT token
     const token = user.generateAuthToken();
 
-    // Prepare user response (without sensitive data)
+    // Prepare comprehensive user response as per specification
     const userResponse = {
       basic_details: {
-        profile_pic_url: user.basic_details.profile_pic_url,
-        first_name: user.basic_details.first_name,
-        last_name: user.basic_details.last_name,
-        phone_number: user.basic_details.phone_number,
-        phone_number_verified: user.basic_details.phone_number_verified,
-        is_phone_number_primary: user.basic_details.is_phone_number_primary,
-        email: user.basic_details.email,
-        is_email_verified: user.basic_details.is_email_verified,
-        is_email_primary: user.basic_details.is_email_primary,
+        profile_pic_url: user.basic_details.profile_pic_url || "",
+        first_name: user.basic_details.first_name || "",
+        last_name: user.basic_details.last_name || "",
+        phone_number: user.basic_details.phone_number || "",
+        phone_number_verified:
+          user.basic_details.phone_number_verified || false,
+        is_phone_number_primary:
+          user.basic_details.is_phone_number_primary || false,
+        email: user.basic_details.email || "",
+        is_email_verified: user.basic_details.is_email_verified || false,
+        is_email_primary: user.basic_details.is_email_primary || false,
         password: "", // Never send password
-        occupation: user.basic_details.occupation,
+        occupation: user.basic_details.occupation || "",
         profile_completion_percent:
-          user.basic_details.profile_completion_percent,
+          user.basic_details.profile_completion_percent || 0,
       },
-      public_details: user.public_details,
-      old_passwords: user.old_passwords,
-      live_tracking: user.live_tracking,
-      notifications: user.notifications || [],
-      my_orders: user.my_orders || [],
+      public_details: {
+        nick_name: user.public_details?.nick_name || "",
+        address: user.public_details?.address || "",
+        age: user.public_details?.age || 0,
+        gender: user.public_details?.gender || "",
+      },
       address_book: user.address_book || [],
       chat_box: user.chat_box || [],
       emergency_contacts: user.emergency_contacts || [],
-      garage: user.garage || { security_code: "", vehicles: [] },
+      garage: {
+        security_code: user.garage?.security_code || "",
+        vehicles: user.garage?.vehicles || [],
+      },
     };
 
     res.status(200).json({
       status: true,
       message: "Login successful",
       user: userResponse,
-      token: token,
     });
   } catch (error) {
     console.error("Sign in error:", error);
     res.status(500).json({
       status: false,
-      message: "Internal server error",
+      error_type: "other",
+      message: ERROR_MESSAGES.INTERNAL_SERVER_ERROR,
     });
   }
 };

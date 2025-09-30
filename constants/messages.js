@@ -56,6 +56,12 @@ const ERROR_MESSAGES = {
   EMAIL_ALREADY_REGISTERED: "This email is already registered",
   PHONE_ALREADY_REGISTERED: "This phone number is already registered",
   USER_DOES_NOT_EXIST: "User does not exist",
+  EMAIL_NOT_REGISTERED: "email not registered",
+  PHONE_NOT_REGISTERED: "phone number not registered",
+  INVALID_PASSWORD: "Invalid password",
+  EMAIL_VERIFY_REQUIRED: "Please verify your email before login",
+  PHONE_VERIFY_REQUIRED: "Please verify your phone number before login",
+  TOO_MANY_LOGIN_ATTEMPTS: "Too many login attempts. Please try again later.",
 
   // OTP errors
   OTP_LIMIT_REACHED: "OTP limit reached for today. Try again tomorrow.",
