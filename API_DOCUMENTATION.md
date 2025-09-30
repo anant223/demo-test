@@ -600,6 +600,149 @@ http://localhost:3000
 }
 ```
 
+## Device Management APIs
+
+### 1. App Keys
+
+**Endpoint:** `POST /api/device/app_keys`
+
+**Description:** Get or update app configuration data including OneSignal ID and app version.
+
+**Authentication:** No Authentication Required
+
+**Request Body (Server hitting):**
+
+```json
+{
+  "hit_by": "server",
+  "one_signal_id": "sdsdscdsdcccsdce",
+  "app_version": "1.0.1"
+}
+```
+
+**Request Body (User hitting):**
+
+```json
+{
+  "hit_by": "user"
+}
+```
+
+**Response (Success - Server):**
+
+```json
+{
+  "status": true,
+  "success_type": "server",
+  "message": "keys updated success fully"
+}
+```
+
+**Response (Success - User):**
+
+```json
+{
+  "status": true,
+  "success_type": "user",
+  "data": {
+    "one_signal_id": "sdsdscdsdcccsdce",
+    "app_version": "1.0.1",
+    "last_updated": "12/08/2025"
+  }
+}
+```
+
+**Response (Error - Data Not Found):**
+
+```json
+{
+  "status": false,
+  "error_type": "user",
+  "message": "Data Not found"
+}
+```
+
+**Response (Error - Data Not Updated):**
+
+```json
+{
+  "status": false,
+  "error_type": "server",
+  "message": "Data not updated."
+}
+```
+
+### 2. Device Data
+
+**Endpoint:** `POST /api/device/device_data`
+
+**Description:** Add or remove user device information for better user experience.
+
+**Authentication:** No Authentication Required
+
+**Request Body (Add Device):**
+
+```json
+{
+  "hit_type": "add",
+  "user_id": "sddfdsds",
+  "device_name": "Oppo",
+  "device_version": "Android 14",
+  "device_model": "OPPO F1 S",
+  "app_version": "0.1",
+  "player_id": "StrongPass123",
+  "uuid": "dffdssdcdsdfdscs"
+}
+```
+
+**Request Body (Remove Device):**
+
+```json
+{
+  "hit_type": "remove",
+  "user_id": "sddfdsds",
+  "uuid": "dffdssdcdsdfdscs"
+}
+```
+
+**Response (Success - Add Device):**
+
+```json
+{
+  "status": true,
+  "message": "Device is add in the device list"
+}
+```
+
+**Response (Success - Remove Device):**
+
+```json
+{
+  "status": true,
+  "message": "Device is removed from the device list"
+}
+```
+
+**Response (Error - UUID Not Found):**
+
+```json
+{
+  "status": false,
+  "error_type": "other",
+  "message": "uudi not found in the list"
+}
+```
+
+**Response (Error - Invalid Parameter):**
+
+```json
+{
+  "status": false,
+  "error_type": "other",
+  "message": "You have entered invalid parameter"
+}
+```
+
 ## Other Endpoints
 
 ### Health Check
@@ -690,6 +833,23 @@ All endpoints return consistent error responses:
 - **verificationId**: 6-20 characters (URL parameter)
 - **otp**: 4-8 numeric characters
 
+### App Keys
+
+- **hit_by**: Must be "user" or "server"
+- **one_signal_id**: 1-100 characters (optional for server)
+- **app_version**: 1-20 characters (optional for server)
+
+### Device Data
+
+- **hit_type**: Must be "add" or "remove"
+- **user_id**: 1-100 characters, required
+- **uuid**: 10-100 characters, required
+- **device_name**: 1-100 characters (optional for add)
+- **device_version**: 1-50 characters (optional for add)
+- **device_model**: 1-100 characters (optional for add)
+- **app_version**: 1-20 characters (optional for add)
+- **player_id**: 1-100 characters (optional for add)
+
 ## Security Features
 
 1. **Password Hashing**: All passwords are hashed using bcrypt
@@ -733,6 +893,25 @@ OTP tracking and rate limiting:
 - Attempt counting
 - Daily limits
 - Expiry management
+
+### AppKeys Model
+
+App configuration data:
+
+- OneSignal ID for push notifications
+- App version information
+- Last updated timestamp
+- Automatic timestamp management
+
+### DeviceData Model
+
+User device information:
+
+- User ID association
+- Device details (name, version, model)
+- App version and player ID
+- Unique device UUID
+- Timestamp tracking
 
 ## Environment Variables
 
@@ -814,17 +993,20 @@ curl -X POST http://localhost:3000/api/auth/register/init \
 This project is configured for Vercel serverless deployment:
 
 1. **Install Vercel CLI:**
+
    ```bash
    npm i -g vercel
    ```
 
 2. **Deploy to Vercel:**
+
    ```bash
    vercel
    ```
 
 3. **Environment Variables:**
    Set the following environment variables in your Vercel dashboard:
+
    - `DB_URL`: Your MongoDB connection string
    - `JWT_SECRET`: Your JWT secret key
    - `EMAIL_HOST`, `EMAIL_USER`, `EMAIL_PASS`: Email configuration

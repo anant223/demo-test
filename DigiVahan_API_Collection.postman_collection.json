@@ -1,0 +1,915 @@
+{
+  "info": {
+    "name": "DigiVahan Backend API Collection",
+    "description": "Complete API collection for DigiVahan vehicle management system",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": "1.0.0"
+  },
+  "item": [
+    {
+      "name": "Health & Status",
+      "item": [
+        {
+          "name": "API Status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/",
+              "host": ["{{base_url}}"],
+              "path": [""]
+            },
+            "description": "Get API status and information"
+          },
+          "response": []
+        },
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/health",
+              "host": ["{{base_url}}"],
+              "path": ["health"]
+            },
+            "description": "Check if server is running and database is connected"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Authentication APIs",
+      "item": [
+        {
+          "name": "Registration Init - Check User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"first_name\": \"John\",\n  \"last_name\": \"Doe\",\n  \"email\": \"john.doe@example.com\",\n  \"phone\": \"9876543210\",\n  \"password\": \"StrongPass123\",\n  \"otp_channel\": \"phone\",\n  \"hit_type\": \"check\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/register/init",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "register", "init"]
+            },
+            "description": "Check if user already exists"
+          },
+          "response": []
+        },
+        {
+          "name": "Registration Init - Register User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"first_name\": \"John\",\n  \"last_name\": \"Doe\",\n  \"email\": \"john.doe@example.com\",\n  \"phone\": \"9876543210\",\n  \"password\": \"StrongPass123\",\n  \"otp_channel\": \"phone\",\n  \"hit_type\": \"register\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/register/init",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "register", "init"]
+            },
+            "description": "Start user registration process and send OTP"
+          },
+          "response": []
+        },
+        {
+          "name": "Verify OTP",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_register_id\": \"{{temp_user_id}}\",\n  \"otp\": \"123456\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/register/verify-otp",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "register", "verify-otp"]
+            },
+            "description": "Verify OTP and create user account"
+          },
+          "response": []
+        },
+        {
+          "name": "Resend OTP",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_register_id\": \"{{temp_user_id}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/register/resend-otp",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "register", "resend-otp"]
+            },
+            "description": "Resend OTP to user"
+          },
+          "response": []
+        },
+        {
+          "name": "Sign In - Email",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"login_type\": \"email\",\n  \"login_value\": \"john.doe@example.com\",\n  \"password\": \"StrongPass123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/sign-in",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "sign-in"]
+            },
+            "description": "Sign in with email and password"
+          },
+          "response": []
+        },
+        {
+          "name": "Sign In - Phone",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"login_type\": \"phone\",\n  \"login_value\": \"9876543210\",\n  \"password\": \"StrongPass123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/sign-in",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "sign-in"]
+            },
+            "description": "Sign in with phone and password"
+          },
+          "response": []
+        },
+        {
+          "name": "OTP Based Login - Email",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"login_via\": \"email\",\n  \"value\": \"john.doe@example.com\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/otp-based-login",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "otp-based-login"]
+            },
+            "description": "Send OTP for login via email"
+          },
+          "response": []
+        },
+        {
+          "name": "OTP Based Login - Phone",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"login_via\": \"phone\",\n  \"value\": \"9876543210\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/otp-based-login",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "otp-based-login"]
+            },
+            "description": "Send OTP for login via phone"
+          },
+          "response": []
+        },
+        {
+          "name": "Verify Login OTP - Email",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"login_via\": \"email\",\n  \"value\": \"john.doe@example.com\",\n  \"otp\": \"123456\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/verify-login-otp",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "verify-login-otp"]
+            },
+            "description": "Verify OTP for login via email"
+          },
+          "response": []
+        },
+        {
+          "name": "Verify Login OTP - Phone",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"login_via\": \"phone\",\n  \"value\": \"9876543210\",\n  \"otp\": \"123456\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/verify-login-otp",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "verify-login-otp"]
+            },
+            "description": "Verify OTP for login via phone"
+          },
+          "response": []
+        },
+        {
+          "name": "Request Reset Password - Email",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"forget_with\": \"john.doe@example.com\",\n  \"otp_channel\": \"email\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/request-reset-password",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "request-reset-password"]
+            },
+            "description": "Request password reset via email"
+          },
+          "response": []
+        },
+        {
+          "name": "Request Reset Password - Phone",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"forget_with\": \"9876543210\",\n  \"otp_channel\": \"phone\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/request-reset-password",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "request-reset-password"]
+            },
+            "description": "Request password reset via phone"
+          },
+          "response": []
+        },
+        {
+          "name": "Verify Reset OTP - Email",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"forget_with\": \"john.doe@example.com\",\n  \"otp_channel\": \"email\",\n  \"otp\": \"123456\",\n  \"new_password\": \"NewPassword123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/verify-reset-otp",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "verify-reset-otp"]
+            },
+            "description": "Verify OTP and reset password via email"
+          },
+          "response": []
+        },
+        {
+          "name": "Verify Reset OTP - Phone",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"forget_with\": \"9876543210\",\n  \"otp_channel\": \"phone\",\n  \"otp\": \"123456\",\n  \"new_password\": \"NewPassword123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/verify-reset-otp",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "verify-reset-otp"]
+            },
+            "description": "Verify OTP and reset password via phone"
+          },
+          "response": []
+        },
+        {
+          "name": "User Verification Request - Email",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"otp_channel\": \"email\",\n  \"verify_to\": \"john.doe@example.com\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/user/verify/request",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "user", "verify", "request"]
+            },
+            "description": "Request email verification"
+          },
+          "response": []
+        },
+        {
+          "name": "User Verification Request - Phone",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"otp_channel\": \"phone\",\n  \"verify_to\": \"9876543210\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/user/verify/request",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "user", "verify", "request"]
+            },
+            "description": "Request phone verification"
+          },
+          "response": []
+        },
+        {
+          "name": "User Verification Confirm - Email",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"verify_to\": \"john.doe@example.com\",\n  \"otp_channel\": \"email\",\n  \"otp\": \"123456\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/user/verify/confirm/{{verification_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "user", "verify", "confirm", "{{verification_id}}"]
+            },
+            "description": "Confirm email verification with OTP"
+          },
+          "response": []
+        },
+        {
+          "name": "User Verification Confirm - Phone",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"verify_to\": \"9876543210\",\n  \"otp_channel\": \"phone\",\n  \"otp\": \"123456\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/user/verify/confirm/{{verification_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "user", "verify", "confirm", "{{verification_id}}"]
+            },
+            "description": "Confirm phone verification with OTP"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Device Management APIs",
+      "item": [
+        {
+          "name": "App Keys - Server Update",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"hit_by\": \"server\",\n  \"one_signal_id\": \"sdsdscdsdcccsdce\",\n  \"app_version\": \"1.0.1\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/device/app_keys",
+              "host": ["{{base_url}}"],
+              "path": ["api", "device", "app_keys"]
+            },
+            "description": "Update app configuration data (server hitting)"
+          },
+          "response": []
+        },
+        {
+          "name": "App Keys - User Get",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"hit_by\": \"user\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/device/app_keys",
+              "host": ["{{base_url}}"],
+              "path": ["api", "device", "app_keys"]
+            },
+            "description": "Get app configuration data (user hitting)"
+          },
+          "response": []
+        },
+        {
+          "name": "Device Data - Add Device",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"hit_type\": \"add\",\n  \"user_id\": \"{{user_id}}\",\n  \"device_name\": \"iPhone 15 Pro\",\n  \"device_version\": \"iOS 17.2\",\n  \"device_model\": \"iPhone 15 Pro\",\n  \"app_version\": \"1.0.1\",\n  \"player_id\": \"player123456\",\n  \"uuid\": \"unique-device-uuid-12345\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/device/device_data",
+              "host": ["{{base_url}}"],
+              "path": ["api", "device", "device_data"]
+            },
+            "description": "Add user device information"
+          },
+          "response": []
+        },
+        {
+          "name": "Device Data - Add Android Device",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"hit_type\": \"add\",\n  \"user_id\": \"{{user_id}}\",\n  \"device_name\": \"Samsung Galaxy S24\",\n  \"device_version\": \"Android 14\",\n  \"device_model\": \"SM-S921B\",\n  \"app_version\": \"1.0.1\",\n  \"player_id\": \"player789012\",\n  \"uuid\": \"android-device-uuid-67890\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/device/device_data",
+              "host": ["{{base_url}}"],
+              "path": ["api", "device", "device_data"]
+            },
+            "description": "Add Android device information"
+          },
+          "response": []
+        },
+        {
+          "name": "Device Data - Remove Device",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"hit_type\": \"remove\",\n  \"user_id\": \"{{user_id}}\",\n  \"uuid\": \"unique-device-uuid-12345\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/device/device_data",
+              "host": ["{{base_url}}"],
+              "path": ["api", "device", "device_data"]
+            },
+            "description": "Remove device from user's device list"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Test Scenarios",
+      "item": [
+        {
+          "name": "Complete Registration Flow",
+          "item": [
+            {
+              "name": "1. Check User Exists",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"first_name\": \"Test\",\n  \"last_name\": \"User\",\n  \"email\": \"test@example.com\",\n  \"phone\": \"9876543210\",\n  \"password\": \"TestPass123\",\n  \"otp_channel\": \"phone\",\n  \"hit_type\": \"check\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/auth/register/init",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "auth", "register", "init"]
+                }
+              }
+            },
+            {
+              "name": "2. Register User",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"first_name\": \"Test\",\n  \"last_name\": \"User\",\n  \"email\": \"test@example.com\",\n  \"phone\": \"9876543210\",\n  \"password\": \"TestPass123\",\n  \"otp_channel\": \"phone\",\n  \"hit_type\": \"register\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/auth/register/init",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "auth", "register", "init"]
+                }
+              }
+            },
+            {
+              "name": "3. Verify OTP",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"user_register_id\": \"{{temp_user_id}}\",\n  \"otp\": \"123456\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/auth/register/verify-otp",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "auth", "register", "verify-otp"]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Complete Login Flow",
+          "item": [
+            {
+              "name": "1. OTP Based Login",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"login_via\": \"phone\",\n  \"value\": \"9876543210\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/auth/otp-based-login",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "auth", "otp-based-login"]
+                }
+              }
+            },
+            {
+              "name": "2. Verify Login OTP",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"login_via\": \"phone\",\n  \"value\": \"9876543210\",\n  \"otp\": \"123456\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/auth/verify-login-otp",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "auth", "verify-login-otp"]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Complete Password Reset Flow",
+          "item": [
+            {
+              "name": "1. Request Reset Password",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"forget_with\": \"test@example.com\",\n  \"otp_channel\": \"email\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/auth/request-reset-password",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "auth", "request-reset-password"]
+                }
+              }
+            },
+            {
+              "name": "2. Verify Reset OTP",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"forget_with\": \"test@example.com\",\n  \"otp_channel\": \"email\",\n  \"otp\": \"123456\",\n  \"new_password\": \"NewTestPass123\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/auth/verify-reset-otp",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "auth", "verify-reset-otp"]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Complete Device Management Flow",
+          "item": [
+            {
+              "name": "1. Update App Keys (Server)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"hit_by\": \"server\",\n  \"one_signal_id\": \"test-onesignal-id-123\",\n  \"app_version\": \"1.0.0\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/device/app_keys",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "device", "app_keys"]
+                }
+              }
+            },
+            {
+              "name": "2. Get App Keys (User)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"hit_by\": \"user\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/device/app_keys",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "device", "app_keys"]
+                }
+              }
+            },
+            {
+              "name": "3. Add Device",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"hit_type\": \"add\",\n  \"user_id\": \"{{user_id}}\",\n  \"device_name\": \"Test Device\",\n  \"device_version\": \"Test OS 1.0\",\n  \"device_model\": \"Test Model\",\n  \"app_version\": \"1.0.0\",\n  \"player_id\": \"test-player-123\",\n  \"uuid\": \"test-uuid-12345\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/device/device_data",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "device", "device_data"]
+                }
+              }
+            },
+            {
+              "name": "4. Remove Device",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"hit_type\": \"remove\",\n  \"user_id\": \"{{user_id}}\",\n  \"uuid\": \"test-uuid-12345\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/device/device_data",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "device", "device_data"]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Auto-generate test data if needed",
+          "if (!pm.environment.get('user_id')) {",
+          "    pm.environment.set('user_id', 'test-user-' + Date.now());",
+          "}",
+          "",
+          "if (!pm.environment.get('temp_user_id')) {",
+          "    pm.environment.set('temp_user_id', 'temp-' + Date.now());",
+          "}",
+          "",
+          "if (!pm.environment.get('verification_id')) {",
+          "    pm.environment.set('verification_id', 'verify-' + Date.now());",
+          "}"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Auto-extract variables from responses",
+          "if (pm.response.code === 200) {",
+          "    try {",
+          "        const responseJson = pm.response.json();",
+          "        ",
+          "        // Extract temp_user_id from registration init response",
+          "        if (responseJson.user_register_id) {",
+          "            pm.environment.set('temp_user_id', responseJson.user_register_id);",
+          "        }",
+          "        ",
+          "        // Extract verification_id from verification request response",
+          "        if (responseJson.otp_verification_endpoint) {",
+          "            const urlParts = responseJson.otp_verification_endpoint.split('/');",
+          "            const verificationId = urlParts[urlParts.length - 1];",
+          "            pm.environment.set('verification_id', verificationId);",
+          "        }",
+          "        ",
+          "        // Extract user_id from successful registration/login",
+          "        if (responseJson.user && responseJson.user.basic_details) {",
+          "            pm.environment.set('user_id', responseJson.user._id || 'extracted-user-id');",
+          "        }",
+          "    } catch (e) {",
+          "        console.log('Error parsing response:', e);",
+          "    }",
+          "}"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "user_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "temp_user_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "verification_id",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}

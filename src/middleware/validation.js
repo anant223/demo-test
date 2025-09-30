@@ -319,6 +319,105 @@ const commonValidations = {
       .withMessage(VALIDATION_MESSAGES.INVALID_HIT_TYPE);
   },
 
+  // Hit by validation
+  hitBy: (field = "hit_by") => {
+    const { body } = require("express-validator");
+    return body(field)
+      .isIn(["user", "server"])
+      .withMessage(VALIDATION_MESSAGES.HIT_BY_INVALID);
+  },
+
+  // Device hit type validation
+  deviceHitType: (field = "hit_type") => {
+    const { body } = require("express-validator");
+    return body(field)
+      .isIn(["add", "remove"])
+      .withMessage(VALIDATION_MESSAGES.DEVICE_HIT_TYPE_INVALID);
+  },
+
+  // User ID validation
+  userId: (field = "user_id") => {
+    const { body } = require("express-validator");
+    return body(field)
+      .notEmpty()
+      .withMessage(VALIDATION_MESSAGES.USER_ID_REQUIRED)
+      .isLength({ min: 1, max: 100 })
+      .withMessage(VALIDATION_MESSAGES.USER_ID_LENGTH);
+  },
+
+  // UUID validation
+  uuid: (field = "uuid") => {
+    const { body } = require("express-validator");
+    return body(field)
+      .notEmpty()
+      .withMessage(VALIDATION_MESSAGES.UUID_REQUIRED)
+      .isLength({ min: 10, max: 100 })
+      .withMessage(VALIDATION_MESSAGES.UUID_LENGTH);
+  },
+
+  // Device name validation
+  deviceName: (field = "device_name") => {
+    const { body } = require("express-validator");
+    return body(field)
+      .optional()
+      .isLength({ min: 1, max: 100 })
+      .withMessage(VALIDATION_MESSAGES.DEVICE_NAME_LENGTH);
+  },
+
+  // Device version validation
+  deviceVersion: (field = "device_version") => {
+    const { body } = require("express-validator");
+    return body(field)
+      .optional()
+      .isLength({ min: 1, max: 50 })
+      .withMessage(VALIDATION_MESSAGES.DEVICE_VERSION_LENGTH);
+  },
+
+  // Device model validation
+  deviceModel: (field = "device_model") => {
+    const { body } = require("express-validator");
+    return body(field)
+      .optional()
+      .isLength({ min: 1, max: 100 })
+      .withMessage(VALIDATION_MESSAGES.DEVICE_MODEL_LENGTH);
+  },
+
+  // App version validation (for device data)
+  deviceAppVersion: (field = "app_version") => {
+    const { body } = require("express-validator");
+    return body(field)
+      .optional()
+      .isLength({ min: 1, max: 20 })
+      .withMessage(VALIDATION_MESSAGES.APP_VERSION_LENGTH);
+  },
+
+  // Player ID validation
+  playerId: (field = "player_id") => {
+    const { body } = require("express-validator");
+    return body(field)
+      .optional()
+      .isLength({ min: 1, max: 100 })
+      .withMessage(VALIDATION_MESSAGES.PLAYER_ID_LENGTH);
+  },
+
+  // One Signal ID validation
+  oneSignalId: (field = "one_signal_id") => {
+    const { body } = require("express-validator");
+    return body(field)
+      .optional()
+      .isLength({ min: 1, max: 100 })
+      .withMessage(VALIDATION_MESSAGES.ONE_SIGNAL_ID_LENGTH);
+  },
+
+  // App version validation (for app keys)
+  appKeysAppVersion: (field = "app_version") => {
+    const { body } = require("express-validator");
+    return body(field)
+      .optional()
+      .isLength({ min: 1, max: 20 })
+      .withMessage(VALIDATION_MESSAGES.APP_VERSION_LENGTH);
+  },
+
   // User register ID validation
   userRegisterId: (field = "user_register_id") => {
     const { body } = require("express-validator");

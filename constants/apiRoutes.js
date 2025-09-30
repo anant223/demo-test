@@ -38,6 +38,13 @@ const API_ROUTES = {
       CONFIRM: "/user/verify/confirm",
     },
   },
+
+  // Device routes
+  DEVICE: {
+    BASE: "/api/device",
+    APP_KEYS: "/app_keys",
+    DEVICE_DATA: "/device_data",
+  },
 };
 
 // Full route paths
@@ -75,6 +82,13 @@ const FULL_ROUTES = {
       REQUEST: `${API_ROUTES.AUTH.BASE}${API_ROUTES.AUTH.USER_VERIFY.REQUEST}`,
       CONFIRM: `${API_ROUTES.AUTH.BASE}${API_ROUTES.AUTH.USER_VERIFY.CONFIRM}`,
     },
+  },
+
+  // Device routes
+  DEVICE: {
+    BASE: API_ROUTES.DEVICE.BASE,
+    APP_KEYS: `${API_ROUTES.DEVICE.BASE}${API_ROUTES.DEVICE.APP_KEYS}`,
+    DEVICE_DATA: `${API_ROUTES.DEVICE.BASE}${API_ROUTES.DEVICE.DEVICE_DATA}`,
   },
 };
 

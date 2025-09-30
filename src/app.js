@@ -6,6 +6,7 @@ const { API_ROUTES, INFO_MESSAGES } = require("../constants");
 // Import routes
 const indexRoutes = require("./routes/index.route.js");
 const authRoutes = require("./routes/auth.route.js");
+const deviceRoutes = require("./routes/device.route.js");
 
 const app = express();
 
@@ -32,6 +33,7 @@ app.use(async (req, res, next) => {
 // Use routes
 app.use(API_ROUTES.BASE, indexRoutes);
 app.use(API_ROUTES.AUTH.BASE, authRoutes);
+app.use(API_ROUTES.DEVICE.BASE, deviceRoutes);
 
 // For Vercel serverless functions
 if (process.env.VERCEL === "1") {

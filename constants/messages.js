@@ -28,6 +28,16 @@ const SUCCESS_MESSAGES = {
   SERVER_RUNNING: "Server is running",
   DATABASE_CONNECTED: "Connected",
   HEALTH_OK: "OK",
+
+  // App Keys messages
+  KEYS_UPDATED_SUCCESSFULLY: "keys updated success fully",
+  DATA_NOT_FOUND: "Data Not found",
+  DATA_NOT_UPDATED: "Data not updated.",
+
+  // Device Data messages
+  DEVICE_ADDED_SUCCESSFULLY: "Device is add in the device list",
+  DEVICE_REMOVED_SUCCESSFULLY: "Device is removed from the device list",
+  UUID_NOT_FOUND: "uudi not found in the list",
 };
 
 const ERROR_MESSAGES = {
@@ -165,6 +175,24 @@ const VALIDATION_MESSAGES = {
   FIELD_NUMERIC_MIN: "{field} must be at least {min}",
   FIELD_NUMERIC_MAX: "{field} must not exceed {max}",
   FIELD_BOOLEAN: "{field} must be a boolean value",
+
+  // App Keys validation messages
+  HIT_BY_REQUIRED: "hit_by is required",
+  HIT_BY_INVALID: "hit_by must be either 'user' or 'server'",
+  ONE_SIGNAL_ID_LENGTH: "one_signal_id must be between 1 and 100 characters",
+  APP_VERSION_LENGTH: "app_version must be between 1 and 20 characters",
+
+  // Device Data validation messages
+  DEVICE_HIT_TYPE_REQUIRED: "hit_type is required",
+  DEVICE_HIT_TYPE_INVALID: "hit_type must be either 'add' or 'remove'",
+  USER_ID_REQUIRED: "user_id is required",
+  USER_ID_LENGTH: "user_id must be between 1 and 100 characters",
+  UUID_REQUIRED: "uuid is required",
+  UUID_LENGTH: "uuid must be between 10 and 100 characters",
+  DEVICE_NAME_LENGTH: "device_name must be between 1 and 100 characters",
+  DEVICE_VERSION_LENGTH: "device_version must be between 1 and 50 characters",
+  DEVICE_MODEL_LENGTH: "device_model must be between 1 and 100 characters",
+  PLAYER_ID_LENGTH: "player_id must be between 1 and 100 characters",
 };
 
 module.exports = {

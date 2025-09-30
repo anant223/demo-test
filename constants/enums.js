@@ -127,6 +127,16 @@ const JWT_CONFIG = {
   ALGORITHM: "HS256",
 };
 
+const HIT_BY = {
+  USER: "user",
+  SERVER: "server",
+};
+
+const DEVICE_HIT_TYPE = {
+  ADD: "add",
+  REMOVE: "remove",
+};
+
 const VALIDATION_RULES = {
   NAME: {
     MIN_LENGTH: 2,
@@ -149,6 +159,38 @@ const VALIDATION_RULES = {
     MIN_LENGTH: 10,
     MAX_LENGTH: 50,
   },
+  USER_ID: {
+    MIN_LENGTH: 1,
+    MAX_LENGTH: 100,
+  },
+  UUID: {
+    MIN_LENGTH: 10,
+    MAX_LENGTH: 100,
+  },
+  DEVICE_NAME: {
+    MIN_LENGTH: 1,
+    MAX_LENGTH: 100,
+  },
+  DEVICE_VERSION: {
+    MIN_LENGTH: 1,
+    MAX_LENGTH: 50,
+  },
+  DEVICE_MODEL: {
+    MIN_LENGTH: 1,
+    MAX_LENGTH: 100,
+  },
+  APP_VERSION: {
+    MIN_LENGTH: 1,
+    MAX_LENGTH: 20,
+  },
+  PLAYER_ID: {
+    MIN_LENGTH: 1,
+    MAX_LENGTH: 100,
+  },
+  ONE_SIGNAL_ID: {
+    MIN_LENGTH: 1,
+    MAX_LENGTH: 100,
+  },
 };
 
 module.exports = {
@@ -170,5 +212,7 @@ module.exports = {
   OTP_CONFIG,
   PASSWORD_CONFIG,
   JWT_CONFIG,
+  HIT_BY,
+  DEVICE_HIT_TYPE,
   VALIDATION_RULES,
 };

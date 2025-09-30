@@ -2,6 +2,8 @@
 const User = require("../src/models/User");
 const TempUser = require("../src/models/TempUser");
 const OTP = require("../src/models/OTP");
+const AppKeys = require("../src/models/AppKeys");
+const DeviceData = require("../src/models/DeviceData");
 
 // Optional: Create some initial data or perform setup tasks
 const initializeModels = async () => {
@@ -11,6 +13,8 @@ const initializeModels = async () => {
     console.log("  - User (users collection)");
     console.log("  - TempUser (tempusers collection)");
     console.log("  - OTP (otps collection)");
+    console.log("  - AppKeys (appkeys collection)");
+    console.log("  - DeviceData (devicedatas collection)");
 
     // Optional: Check if collections exist and log their status
     const db = require("mongoose").connection.db;
