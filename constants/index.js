@@ -6,6 +6,7 @@
 const { API_ROUTES, FULL_ROUTES } = require("./apiRoutes");
 const {
   OTP_CHANNEL,
+  HIT_TYPE,
   LOGIN_TYPE,
   LOGIN_VIA,
   GENDER,
@@ -22,6 +23,8 @@ const {
   OTP_CONFIG,
   PASSWORD_CONFIG,
   JWT_CONFIG,
+  HIT_BY,
+  DEVICE_HIT_TYPE,
   VALIDATION_RULES,
 } = require("./enums");
 const {
@@ -38,6 +41,7 @@ module.exports = {
 
   // Enums
   OTP_CHANNEL,
+  HIT_TYPE,
   LOGIN_TYPE,
   LOGIN_VIA,
   GENDER,
@@ -54,6 +58,8 @@ module.exports = {
   OTP_CONFIG,
   PASSWORD_CONFIG,
   JWT_CONFIG,
+  HIT_BY,
+  DEVICE_HIT_TYPE,
   VALIDATION_RULES,
 
   // Messages
