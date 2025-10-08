@@ -392,7 +392,7 @@ http://localhost:3000
   "message": "OTP sent via phone.",
   "valid_until": "2025-08-06T17:21:00Z",
   "attempts_today": 1,
-  "otp_verify_endpoint": "/api/auth/register/verify-otp",
+  "otp_verify_endpoint": "auth/register/verify-otp",
   "temp_user_id": "abc123xyz"
 }
 ```
