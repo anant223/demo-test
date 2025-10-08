@@ -143,7 +143,7 @@ const registerInit = async (req, res) => {
         message: `OTP sent via ${otp_channel.toLowerCase()}.`,
         valid_until: validUntil.toISOString(),
         attempts_today: attemptsToday,
-        otp_verify_endpoint: "/register/verify-otp",
+        otp_verify_endpoint: "auth/register/verify-otp",
         user_register_id: userRegisterId,
       });
     } else {
@@ -361,7 +361,7 @@ const resendOtp = async (req, res) => {
       message: `OTP resent via ${tempUser.otp_channel.toLowerCase()}.`,
       valid_until: validUntil.toISOString(),
       attempts_today: attemptsToday,
-      otp_verify_endpoint: "/register/verify-otp",
+      otp_verify_endpoint: "auth/register/verify-otp",
     });
   } catch (error) {
     console.error("Resend OTP error:", error);
@@ -594,11 +594,11 @@ const otpBasedLogin = async (req, res) => {
     const validUntil = new Date(Date.now() + 10 * 60 * 1000);
 
     res.status(200).json({
-      success: true,
+      status: true,
       message: "OTP sent successfully",
       otp_valid_till: validUntil.toISOString(),
       attempts_left: attemptsLeft,
-      verify_otp_url: "/api/v1/auth/verify-login-otp",
+      verify_otp_url: "auth/verify-login-otp",
     });
   } catch (error) {
     console.error("OTP based login error:", error);
@@ -859,7 +859,7 @@ const requestResetPassword = async (req, res) => {
       message: "OTP sent successfully",
       otp_valid_till: validUntil.toISOString(),
       attempts_left: attemptsLeft,
-      verify_otp_url: "/api/v1/auth/verify-reset-otp",
+      verify_otp_url: "auth/verify-reset-otp",
     });
   } catch (error) {
     console.error("Request reset password error:", error);

@@ -16,7 +16,7 @@ const handleValidationErrors = (req, res, next) => {
 
   if (!errors.isEmpty()) {
     return res.status(HTTP_STATUS.BAD_REQUEST).json({
-      success: RESPONSE_STATUS.FALSE,
+      status: RESPONSE_STATUS.FALSE,
       message: VALIDATION_MESSAGES.VALIDATION_FAILED,
       errors: errors.array().map((error) => ({
         field: error.path,
@@ -41,15 +41,13 @@ const commonValidations = {
   },
 
   // Password validation
-  password: (field = "password", minLength = 6) => {
+  password: (field = "password") => {
     const { body } = require("express-validator");
     return body(field)
-      .isLength({ min: minLength })
+      .notEmpty()
       .withMessage(
-        VALIDATION_MESSAGES.PASSWORD_LENGTH.replace("{min}", minLength)
-      )
-      .matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/)
-      .withMessage(VALIDATION_MESSAGES.PASSWORD_PATTERN);
+        VALIDATION_MESSAGES.REQUIRED_FIELD.replace("{field}", field)
+      );
   },
 
   // Name validation
