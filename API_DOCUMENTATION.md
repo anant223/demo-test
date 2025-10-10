@@ -430,7 +430,7 @@ http://localhost:3000
 }
 ```
 
-**Response (Success):**
+**Response (Success):** 
 
 ```json
 {
