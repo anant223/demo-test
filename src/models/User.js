@@ -121,7 +121,7 @@ const vehicleInfoSchema = new mongoose.Schema({
     type: String,
     required: true,
     trim: true,
-    unique: true,
+    // unique: true,
   },
   vehicle_name: {
     type: String,
@@ -180,7 +180,7 @@ const vehicleInfoSchema = new mongoose.Schema({
     type: String,
     required: true,
     trim: true,
-    unique: true,
+    // unique: true,
   },
   insurer_name: {
     type: String,
@@ -243,7 +243,7 @@ const vehicleSchema = new mongoose.Schema({
   vehicle_id: {
     type: String,
     required: true,
-    unique: true,
+    // unique: true,
   },
   vehicle_info: vehicleInfoSchema,
   vehicle_documents: vehicleDocumentSchema,
@@ -261,7 +261,7 @@ const notificationSchema = new mongoose.Schema({
   notification_id: {
     type: String,
     required: true,
-    unique: true,
+    // unique: true,
   },
   sender_id: {
     type: String,
