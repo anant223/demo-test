@@ -833,6 +833,565 @@
           ]
         }
       ]
+    },
+    {
+      "name": "User Management APIs",
+      "item": [
+        {
+          "name": "Suspend User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": \"507f1f77bcf86cd799439011\",\n  \"suspend_until\": \"2025-08-20T12:00:00Z\",\n  \"reason\": \"Violation of terms and conditions\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/suspend-user",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "suspend-user"]
+            },
+            "description": "Suspend a user for a specific time period"
+          },
+          "response": []
+        },
+        {
+          "name": "Remove User Suspension",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": \"507f1f77bcf86cd799439011\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/remove-suspension",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "remove-suspension"]
+            },
+            "description": "Remove suspension from a user"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Email Management APIs",
+      "item": [
+        {
+          "name": "Send Email - Termination",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sender\": \"hr@digivahan.in\",\n  \"to\": \"zaid@example.com\",\n  \"subject\": \"Termination of Employment – Digivahan Digital India Pvt. Ltd.\",\n  \"body\": \"termination\",\n  \"signature\": {\n    \"employee_name\": \"John Doe\",\n    \"termination_date\": \"2025-01-31\"\n  },\n  \"attachments\": [\n    {\n      \"filename\": \"termination-letter.pdf\",\n      \"content\": \"base64-encoded-content\",\n      \"encoding\": \"base64\"\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/email/send",
+              "host": ["{{base_url}}"],
+              "path": ["api", "email", "send"]
+            },
+            "description": "Send termination email with template"
+          },
+          "response": []
+        },
+        {
+          "name": "Send Email - Welcome",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sender\": \"hr@digivahan.in\",\n  \"to\": \"newemployee@example.com\",\n  \"subject\": \"Welcome to Digivahan Digital India Pvt. Ltd.\",\n  \"body\": \"welcome\",\n  \"signature\": {\n    \"employee_name\": \"Jane Smith\",\n    \"position\": \"Software Developer\",\n    \"start_date\": \"2025-02-01\",\n    \"manager_name\": \"John Manager\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/email/send",
+              "host": ["{{base_url}}"],
+              "path": ["api", "email", "send"]
+            },
+            "description": "Send welcome email with template"
+          },
+          "response": []
+        },
+        {
+          "name": "Send Email - OTP",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sender\": \"noreply@digivahan.in\",\n  \"to\": \"user@example.com\",\n  \"subject\": \"Verification Code - Digivahan Digital India Pvt. Ltd.\",\n  \"body\": \"otp\",\n  \"signature\": {\n    \"user_name\": \"John Doe\",\n    \"purpose\": \"account verification\",\n    \"otp_code\": \"123456\",\n    \"expiry_minutes\": \"10\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/email/send",
+              "host": ["{{base_url}}"],
+              "path": ["api", "email", "send"]
+            },
+            "description": "Send OTP verification email"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Available Templates",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/email/templates",
+              "host": ["{{base_url}}"],
+              "path": ["api", "email", "templates"]
+            },
+            "description": "Get list of available email templates"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Available Senders",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/email/senders",
+              "host": ["{{base_url}}"],
+              "path": ["api", "email", "senders"]
+            },
+            "description": "Get list of available sender emails"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Admin Management APIs",
+      "item": [
+        {
+          "name": "Get Policies",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/admin/get-policies",
+              "host": ["{{base_url}}"],
+              "path": ["api", "admin", "get-policies"]
+            },
+            "description": "Fetch the latest policies and company details pages"
+          },
+          "response": []
+        },
+        {
+          "name": "Update Policy Status",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"policy_name\": \"privacy_policy\",\n  \"status\": \"Live\",\n  \"url\": \"https://www.digivahan.in/privacy-policy\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/admin/update-policy",
+              "host": ["{{base_url}}"],
+              "path": ["api", "admin", "update-policy"]
+            },
+            "description": "Update the status of a specific policy"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Policy Status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/admin/policy/privacy_policy",
+              "host": ["{{base_url}}"],
+              "path": ["api", "admin", "policy", "privacy_policy"]
+            },
+            "description": "Get the status of a specific policy"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "QR Code Management APIs",
+      "item": [
+        {
+          "name": "Generate QR Code",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"generer_id\": \"user_12345\",\n  \"qr_unit\": \"3\",\n  \"genreated_by\": \"admin\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/generate-qr",
+              "host": ["{{base_url}}"],
+              "path": ["api", "generate-qr"]
+            },
+            "description": "Generate QR codes based on provided parameters"
+          },
+          "response": []
+        },
+        {
+          "name": "Get QR Code Details",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/qr/4rtrtde43",
+              "host": ["{{base_url}}"],
+              "path": ["api", "qr", "4rtrtde43"]
+            },
+            "description": "Get details of a specific QR code"
+          },
+          "response": []
+        },
+        {
+          "name": "Validate QR Code",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"qr_data\": \"https://digivahan.in/api/send-notification-page/qr_id-4rtrtde43\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/validate-qr",
+              "host": ["{{base_url}}"],
+              "path": ["api", "validate-qr"]
+            },
+            "description": "Validate a QR code and return its data"
+          },
+          "response": []
+        },
+        {
+          "name": "Assign QR Code to Vehicle - User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"qr_id\": \"QR00178\",\n  \"vehicle_id\": \"MH12AB1234\",\n  \"assigend_by\": \"user\",\n  \"user_id\": \"507f1f77bcf86cd799439011\",\n  \"sales_id\": \"\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/assign-qr",
+              "host": ["{{base_url}}"],
+              "path": ["api", "assign-qr"]
+            },
+            "description": "Assign QR code to vehicle by user"
+          },
+          "response": []
+        },
+        {
+          "name": "Assign QR Code to Vehicle - Sales",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"qr_id\": \"QR00179\",\n  \"vehicle_id\": \"MH12AB5678\",\n  \"assigend_by\": \"sales\",\n  \"user_id\": \"\",\n  \"sales_id\": \"SALES001\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/assign-qr",
+              "host": ["{{base_url}}"],
+              "path": ["api", "assign-qr"]
+            },
+            "description": "Assign QR code to vehicle by sales person"
+          },
+          "response": []
+        },
+        {
+          "name": "Get QR Assignment Details",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/qr-assignment/QR00178",
+              "host": ["{{base_url}}"],
+              "path": ["api", "qr-assignment", "QR00178"]
+            },
+            "description": "Get details of a QR assignment"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Vehicle QR Assignment",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/vehicle-qr/MH12AB1234",
+              "host": ["{{base_url}}"],
+              "path": ["api", "vehicle-qr", "MH12AB1234"]
+            },
+            "description": "Get QR assignment for a specific vehicle"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "New API Test Scenarios",
+      "item": [
+        {
+          "name": "Complete User Suspension Flow",
+          "item": [
+            {
+              "name": "1. Suspend User",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"user_id\": \"{{user_id}}\",\n  \"suspend_until\": \"2025-08-20T12:00:00Z\",\n  \"reason\": \"Test suspension for API validation\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/auth/suspend-user",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "auth", "suspend-user"]
+                }
+              }
+            },
+            {
+              "name": "2. Remove User Suspension",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"user_id\": \"{{user_id}}\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/auth/remove-suspension",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "auth", "remove-suspension"]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Complete Email Flow",
+          "item": [
+            {
+              "name": "1. Get Available Templates",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/email/templates",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "email", "templates"]
+                }
+              }
+            },
+            {
+              "name": "2. Get Available Senders",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/email/senders",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "email", "senders"]
+                }
+              }
+            },
+            {
+              "name": "3. Send Termination Email",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"sender\": \"hr@digivahan.in\",\n  \"to\": \"test@example.com\",\n  \"subject\": \"Test Termination Email\",\n  \"body\": \"termination\",\n  \"signature\": {\n    \"employee_name\": \"Test Employee\",\n    \"termination_date\": \"2025-01-31\"\n  }\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/email/send",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "email", "send"]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Complete QR Code Flow",
+          "item": [
+            {
+              "name": "1. Generate QR Code",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"generer_id\": \"test_user_123\",\n  \"qr_unit\": \"2\",\n  \"genreated_by\": \"admin\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/generate-qr",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "generate-qr"]
+                }
+              }
+            },
+            {
+              "name": "2. Assign QR to Vehicle",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"qr_id\": \"test-qr-123\",\n  \"vehicle_id\": \"TEST123\",\n  \"assigend_by\": \"user\",\n  \"user_id\": \"{{user_id}}\",\n  \"sales_id\": \"\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/assign-qr",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "assign-qr"]
+                }
+              }
+            },
+            {
+              "name": "3. Get QR Assignment Details",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/qr-assignment/test-qr-123",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "qr-assignment", "test-qr-123"]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Complete Admin Flow",
+          "item": [
+            {
+              "name": "1. Get All Policies",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/admin/get-policies",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "admin", "get-policies"]
+                }
+              }
+            },
+            {
+              "name": "2. Update Policy Status",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"policy_name\": \"privacy_policy\",\n  \"status\": \"Under_Maintenance\",\n  \"url\": \"https://www.digivahan.in/privacy-policy\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/admin/update-policy",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "admin", "update-policy"]
+                }
+              }
+            },
+            {
+              "name": "3. Get Specific Policy",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/admin/policy/privacy_policy",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "admin", "policy", "privacy_policy"]
+                }
+              }
+            }
+          ]
+        }
+      ]
     }
   ],
   "event": [
