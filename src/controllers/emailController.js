@@ -7,7 +7,7 @@ const { SUCCESS_MESSAGES, ERROR_MESSAGES } = require("../../constants");
 const sendersConfig = require("../../config/senders.json");
 
 // Configure email transport (using existing SES configuration)
-const transporter = nodemailer.createTransporter({
+const transporter = nodemailer.createTransport({
   host: process.env.SES_SMTP_HOST || "email-smtp.us-east-1.amazonaws.com",
   port: process.env.SES_SMTP_PORT || 587,
   secure: false, // use STARTTLS
