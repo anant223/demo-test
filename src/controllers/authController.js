@@ -424,6 +424,20 @@ const signIn = async (req, res) => {
       });
     }
 
+    // Check if user is suspended
+    if (user.isSuspended()) {
+      const suspensionStatus = user.getSuspensionStatus();
+      return res.status(403).json({
+        status: false,
+        error_type: "suspended",
+        message: ERROR_MESSAGES.USER_SUSPENDED,
+        data: {
+          suspended_until: suspensionStatus.suspendedUntil,
+          reason: suspensionStatus.reason,
+        },
+      });
+    }
+
     // Verify password
     const isPasswordValid = await user.comparePassword(password);
     if (!isPasswordValid) {
@@ -558,6 +572,20 @@ const otpBasedLogin = async (req, res) => {
       });
     }
 
+    // Check if user is suspended
+    if (user.isSuspended()) {
+      const suspensionStatus = user.getSuspensionStatus();
+      return res.status(403).json({
+        status: false,
+        error_type: "suspended",
+        message: ERROR_MESSAGES.USER_SUSPENDED,
+        data: {
+          suspended_until: suspensionStatus.suspendedUntil,
+          reason: suspensionStatus.reason,
+        },
+      });
+    }
+
     // Check if contact has reached daily OTP limit
     const hasReachedLimit = await OTP.hasReachedDailyLimit(value);
     if (hasReachedLimit) {
@@ -649,6 +677,20 @@ const verifyLoginOtp = async (req, res) => {
         status: false,
         error_type: "other",
         message: ERROR_MESSAGES.ACCOUNT_DEACTIVATED,
+      });
+    }
+
+    // Check if user is suspended
+    if (user.isSuspended()) {
+      const suspensionStatus = user.getSuspensionStatus();
+      return res.status(403).json({
+        status: false,
+        error_type: "suspended",
+        message: ERROR_MESSAGES.USER_SUSPENDED,
+        data: {
+          suspended_until: suspensionStatus.suspendedUntil,
+          reason: suspensionStatus.reason,
+        },
       });
     }
 
@@ -1250,6 +1292,105 @@ const verifyConfirm = async (req, res) => {
   }
 };
 
+/**
+ * Suspend User - Suspend a user for a specific time period
+ * POST /api/auth/suspend-user
+ */
+const suspendUser = async (req, res) => {
+  try {
+    const { user_id, suspend_until, reason } = req.body;
+
+    // Find user by ID
+    const user = await User.findById(user_id);
+
+    if (!user) {
+      return res.status(404).json({
+        status: false,
+        message: ERROR_MESSAGES.USER_NOT_FOUND,
+      });
+    }
+
+    // Check if user is already suspended
+    if (user.isSuspended()) {
+      return res.status(400).json({
+        status: false,
+        message: SUCCESS_MESSAGES.USER_ALREADY_SUSPENDED,
+        data: {
+          user_id: user._id,
+          suspended_till: user.suspended_until,
+          reason: user.suspension_reason,
+        },
+      });
+    }
+
+    // Update user suspension details
+    user.suspended_until = new Date(suspend_until);
+    user.suspension_reason = reason;
+    user.is_logged_in = false; // Log out the user immediately
+    await user.save();
+
+    res.status(200).json({
+      status: true,
+      message: SUCCESS_MESSAGES.USER_SUSPENDED_SUCCESSFULLY,
+      data: {
+        user_id: user._id,
+        suspended_till: user.suspended_until,
+        reason: user.suspension_reason,
+      },
+    });
+  } catch (error) {
+    console.error("Suspend user error:", error);
+    res.status(500).json({
+      status: false,
+      message: ERROR_MESSAGES.INTERNAL_SERVER_ERROR,
+    });
+  }
+};
+
+/**
+ * Remove User Suspension - Remove suspension from a user
+ * POST /api/auth/remove-suspension
+ */
+const removeUserSuspension = async (req, res) => {
+  try {
+    const { user_id } = req.body;
+
+    // Find user by ID
+    const user = await User.findById(user_id);
+
+    if (!user) {
+      return res.status(404).json({
+        status: false,
+        message: ERROR_MESSAGES.USER_NOT_FOUND_OR_NOT_SUSPENDED,
+      });
+    }
+
+    // Check if user is actually suspended
+    if (!user.suspended_until) {
+      return res.status(400).json({
+        status: false,
+        message: ERROR_MESSAGES.USER_NOT_FOUND_OR_NOT_SUSPENDED,
+      });
+    }
+
+    // Remove suspension
+    user.suspended_until = null;
+    user.suspension_reason = "";
+    await user.save();
+
+    res.status(200).json({
+      status: true,
+      message: SUCCESS_MESSAGES.USER_ACTIVATED_SUCCESSFULLY,
+    });
+  } catch (error) {
+    console.error("Remove user suspension error:", error);
+    res.status(500).json({
+      status: false,
+      message: ERROR_MESSAGES.SERVER_ISSUE,
+    });
+  }
+};
+
 module.exports = {
   registerInit,
   verifyOtp,
@@ -1261,4 +1402,6 @@ module.exports = {
   verifyResetOtp,
   verifyRequest,
   verifyConfirm,
+  suspendUser,
+  removeUserSuspension,
 };

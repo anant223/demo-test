@@ -38,6 +38,22 @@ const SUCCESS_MESSAGES = {
   DEVICE_ADDED_SUCCESSFULLY: "Device is add in the device list",
   DEVICE_REMOVED_SUCCESSFULLY: "Device is removed from the device list",
   UUID_NOT_FOUND: "uudi not found in the list",
+
+  // User suspension messages
+  USER_SUSPENDED_SUCCESSFULLY: "User suspended successfully",
+  USER_ALREADY_SUSPENDED: "User is already suspended",
+  USER_NOT_SUSPENDED: "User is not suspended",
+  USER_SUSPENDED_UNTIL: "User is suspended until",
+  SUSPENSION_EXPIRED: "Suspension has expired",
+  USER_ACTIVATED_SUCCESSFULLY: "User activated successfully",
+
+  // Email messages
+  EMAIL_SENT_SUCCESSFULLY: "Email sent successfully.",
+  EMAIL_TEMPLATE_NOT_FOUND: "Email template not found",
+  EMAIL_SENDER_NOT_FOUND: "Invalid sender email or missing template",
+
+  // Policies messages
+  POLICIES_RETRIEVED_SUCCESSFULLY: "Policies retrieved successfully",
 };
 
 const ERROR_MESSAGES = {
@@ -103,6 +119,27 @@ const ERROR_MESSAGES = {
   INTERNAL_SERVER_ERROR: "Internal server error",
   DATABASE_ERROR: "Database connection error",
   SERVICE_UNAVAILABLE: "Service temporarily unavailable",
+
+  // User suspension errors
+  USER_SUSPENDED: "User is suspended",
+  SUSPENSION_ACTIVE: "Account is suspended",
+  INVALID_SUSPENSION_DATE: "Invalid suspension date",
+  SUSPENSION_DATE_PAST: "Suspension date cannot be in the past",
+  USER_ID_INVALID: "User ID is invalid",
+  USER_NOT_FOUND_OR_NOT_SUSPENDED: "User not found or not suspended",
+  SERVER_ISSUE: "Server Issue",
+
+  // Email errors
+  EMAIL_SEND_FAILED: "Failed to send email",
+  INVALID_EMAIL_ADDRESS: "Invalid email address",
+  INVALID_SENDER_EMAIL: "Invalid sender email",
+  INVALID_RECIPIENT_EMAIL: "Invalid recipient email",
+  EMAIL_TEMPLATE_ERROR: "Email template error",
+  EMAIL_ATTACHMENT_ERROR: "Email attachment error",
+
+  // Policies errors
+  POLICIES_RETRIEVAL_FAILED: "Failed to retrieve policies",
+  SERVER_ERROR: "Server Error",
 };
 
 const INFO_MESSAGES = {
@@ -193,6 +230,26 @@ const VALIDATION_MESSAGES = {
   DEVICE_VERSION_LENGTH: "device_version must be between 1 and 50 characters",
   DEVICE_MODEL_LENGTH: "device_model must be between 1 and 100 characters",
   PLAYER_ID_LENGTH: "player_id must be between 1 and 100 characters",
+
+  // User suspension validation messages
+  USER_ID_REQUIRED_SUSPEND: "user_id is required for suspension",
+  SUSPEND_UNTIL_REQUIRED: "suspend_until is required",
+  SUSPEND_UNTIL_INVALID: "suspend_until must be a valid future date",
+  REASON_REQUIRED: "reason is required",
+  REASON_LENGTH: "reason must be between 5 and 500 characters",
+
+  // Email validation messages
+  SENDER_REQUIRED: "sender is required",
+  SENDER_INVALID: "sender must be a valid registered email address",
+  TO_REQUIRED: "to is required",
+  TO_INVALID: "to must be a valid email address",
+  SUBJECT_REQUIRED: "subject is required",
+  SUBJECT_LENGTH: "subject must be between 1 and 200 characters",
+  BODY_REQUIRED: "body is required",
+  BODY_INVALID: "body must be a valid template identifier",
+  SIGNATURE_REQUIRED: "signature is required",
+  SIGNATURE_INVALID: "signature must be an object",
+  ATTACHMENTS_INVALID: "attachments must be an array",
 };
 
 module.exports = {

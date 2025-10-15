@@ -7,6 +7,8 @@ const { API_ROUTES, INFO_MESSAGES } = require("../constants");
 const indexRoutes = require("./routes/index.route.js");
 const authRoutes = require("./routes/auth.route.js");
 const deviceRoutes = require("./routes/device.route.js");
+const emailRoutes = require("./routes/email.route.js");
+const policiesRoutes = require("./routes/policies.route.js");
 
 const app = express();
 
@@ -34,6 +36,8 @@ app.use(async (req, res, next) => {
 app.use(API_ROUTES.BASE, indexRoutes);
 app.use(API_ROUTES.AUTH.BASE, authRoutes);
 app.use(API_ROUTES.DEVICE.BASE, deviceRoutes);
+app.use("/api/email", emailRoutes);
+app.use("/api/admin", policiesRoutes);
 
 // For Vercel serverless functions
 if (process.env.VERCEL === "1") {

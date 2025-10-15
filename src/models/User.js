@@ -425,6 +425,14 @@ const userSchema = new mongoose.Schema({
     type: Boolean,
     default: false,
   },
+  suspended_until: {
+    type: Date,
+    default: null,
+  },
+  suspension_reason: {
+    type: String,
+    default: "",
+  },
   created_at: {
     type: Date,
     default: Date.now,
@@ -476,6 +484,32 @@ userSchema.methods.generateAuthToken = function () {
     process.env.JWT_SECRET || "your-secret-key",
     { expiresIn: "7d" }
   );
+};
+
+// Check if user is suspended
+userSchema.methods.isSuspended = function () {
+  if (!this.suspended_until) {
+    return false;
+  }
+  return new Date() < this.suspended_until;
+};
+
+// Get suspension status
+userSchema.methods.getSuspensionStatus = function () {
+  if (!this.suspended_until) {
+    return {
+      isSuspended: false,
+      suspendedUntil: null,
+      reason: null,
+    };
+  }
+  
+  const isSuspended = new Date() < this.suspended_until;
+  return {
+    isSuspended,
+    suspendedUntil: this.suspended_until,
+    reason: this.suspension_reason,
+  };
 };
 
 module.exports = mongoose.model("User", userSchema);

@@ -15,6 +15,8 @@ const {
   verifyResetOtp,
   verifyRequest,
   verifyConfirm,
+  suspendUser,
+  removeUserSuspension,
 } = require("../controllers/authController.js");
 const { API_ROUTES } = require("../../constants/apiRoutes.js");
 
@@ -136,6 +138,28 @@ router.post(
     handleValidationErrors,
   ],
   verifyConfirm
+);
+
+// Suspend User - Suspend a user for a specific time period
+router.post(
+  API_ROUTES.AUTH.USER_MANAGEMENT.SUSPEND,
+  [
+    commonValidations.userIdForSuspension("user_id"),
+    commonValidations.suspendUntil("suspend_until"),
+    commonValidations.suspensionReason("reason"),
+    handleValidationErrors,
+  ],
+  suspendUser
+);
+
+// Remove User Suspension - Remove suspension from a user
+router.post(
+  API_ROUTES.AUTH.USER_MANAGEMENT.REMOVE_SUSPENSION,
+  [
+    commonValidations.userIdForRemoveSuspension("user_id"),
+    handleValidationErrors,
+  ],
+  removeUserSuspension
 );
 
 module.exports = router;

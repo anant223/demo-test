@@ -430,7 +430,7 @@ http://localhost:3000
 }
 ```
 
-**Response (Success):** 
+**Response (Success):**
 
 ```json
 {
@@ -597,6 +597,344 @@ http://localhost:3000
 {
   "message": "OTP is incorrect or expired",
   "error": "OTP_INVALID"
+}
+```
+
+## User Management APIs
+
+### 1. Suspend User
+
+**Endpoint:** `POST /api/auth/suspend-user`
+
+**Description:** Suspend a user for a specific time period. Suspended users cannot login or access protected services until the suspension period expires.
+
+**Authentication:** No Authentication Required
+
+**Request Body:**
+
+```json
+{
+  "user_id": "66b29a5f89d3a9c5cabc1234",
+  "suspend_until": "2025-08-20T12:00:00Z",
+  "reason": "Violation of terms and conditions"
+}
+```
+
+**Response (Success):**
+
+```json
+{
+  "status": true,
+  "message": "User suspended successfully",
+  "data": {
+    "user_id": "66b29a5f89d3a9c5cabc1234",
+    "suspended_till": "2025-08-20T12:00:00Z",
+    "reason": "Violation of terms and conditions"
+  }
+}
+```
+
+**Response (Error - User Not Found):**
+
+```json
+{
+  "status": false,
+  "message": "User not found"
+}
+```
+
+**Response (Error - User Already Suspended):**
+
+```json
+{
+  "status": false,
+  "message": "User is already suspended",
+  "data": {
+    "user_id": "66b29a5f89d3a9c5cabc1234",
+    "suspended_till": "2025-08-20T12:00:00Z",
+    "reason": "Previous violation"
+  }
+}
+```
+
+**Response (Error - Invalid Date):**
+
+```json
+{
+  "status": false,
+  "message": "Validation failed",
+  "errors": [
+    {
+      "field": "suspend_until",
+      "message": "Suspension date cannot be in the past",
+      "value": "2024-01-01T00:00:00Z"
+    }
+  ]
+}
+```
+
+### 2. Remove User Suspension
+
+**Endpoint:** `POST /api/auth/remove-suspension`
+
+**Description:** Remove suspension from a user so they can access the system again.
+
+**Authentication:** No Authentication Required
+
+**Request Body:**
+
+```json
+{
+  "user_id": "64e6b58a2d834e001f0a1234"
+}
+```
+
+**Response (Success):**
+
+```json
+{
+  "status": true,
+  "message": "User activated successfully"
+}
+```
+
+**Response (Error - User ID Invalid):**
+
+```json
+{
+  "status": false,
+  "message": "User ID is invalid"
+}
+```
+
+**Response (Error - User Not Found or Not Suspended):**
+
+```json
+{
+  "status": false,
+  "message": "User not found or not suspended"
+}
+```
+
+**Response (Error - Server Issue):**
+
+```json
+{
+  "status": false,
+  "message": "Server Issue"
+}
+```
+
+## Email Management APIs
+
+### 1. Send Email
+
+**Endpoint:** `POST /api/email/send`
+
+**Description:** Send custom HTML-styled email with attachments and dynamic digital signature based on sender identity.
+
+**Authentication:** No Authentication Required
+
+**Request Body:**
+
+```json
+{
+  "sender": "hr@digivahan.in",
+  "to": "zaid@example.com",
+  "subject": "Termination of Employment – Digivahan Digital India Pvt. Ltd.",
+  "body": "termination",
+  "signature": {
+    "employee_name": "John Doe",
+    "termination_date": "2025-01-31"
+  },
+  "attachments": [
+    {
+      "filename": "termination-letter.pdf",
+      "content": "base64-encoded-content",
+      "encoding": "base64"
+    }
+  ]
+}
+```
+
+**Response (Success):**
+
+```json
+{
+  "status": true,
+  "message": "Email sent successfully.",
+  "from": "hr@digivahan.in",
+  "to": "zaid@example.com",
+  "subject": "Termination of Employment – Digivahan Digital India Pvt. Ltd."
+}
+```
+
+**Response (Error - Invalid Sender):**
+
+```json
+{
+  "status": false,
+  "message": "Invalid sender email or missing template"
+}
+```
+
+**Response (Error - Template Not Found):**
+
+```json
+{
+  "status": false,
+  "message": "Email template not found"
+}
+```
+
+### 2. Get Available Templates
+
+**Endpoint:** `GET /api/email/templates`
+
+**Description:** Get list of available email templates.
+
+**Authentication:** No Authentication Required
+
+**Response (Success):**
+
+```json
+{
+  "status": true,
+  "message": "Available templates retrieved successfully",
+  "templates": ["termination", "welcome", "otp"]
+}
+```
+
+### 3. Get Available Senders
+
+**Endpoint:** `GET /api/email/senders`
+
+**Description:** Get list of available sender emails with their configuration.
+
+**Authentication:** No Authentication Required
+
+**Response (Success):**
+
+```json
+{
+  "status": true,
+  "message": "Available senders retrieved successfully",
+  "senders": [
+    {
+      "email": "hr@digivahan.in",
+      "name": "HR Team",
+      "role": "Human Resource Department"
+    },
+    {
+      "email": "info@digivahan.in",
+      "name": "Digivahan Info Team",
+      "role": "Information Desk"
+    }
+  ]
+}
+```
+
+## Admin Management APIs
+
+### 1. Get Policies
+
+**Endpoint:** `GET /api/admin/get-policies`
+
+**Description:** Fetch the latest policies and company details pages.
+
+**Authentication:** No Authentication Required
+
+**Request Parameters:** None
+
+**Response (Success):**
+
+```json
+{
+  "status": true,
+  "about_us": {
+    "status": "Live",
+    "url": "https://www.digivahan.in/about-us"
+  },
+  "privacy_policy": {
+    "status": "Under_Maintenance",
+    "url": "https://www.digivahan.in/privacy-policy"
+  },
+  "data_protection_policy": {
+    "status": "Live",
+    "url": "https://www.digivahan.in/data-protection-policy"
+  },
+  "terms_conditions": {
+    "status": "Live",
+    "url": "https://www.digivahan.in/terms-conditions"
+  },
+  "refund_policy": {
+    "status": "Under_Maintenance",
+    "url": "https://www.digivahan.in/refund-policy"
+  }
+}
+```
+
+**Response (Error):**
+
+```json
+{
+  "status": false,
+  "error_type": "other",
+  "message": "Server Error"
+}
+```
+
+### 2. Update Policy Status
+
+**Endpoint:** `PUT /api/admin/update-policy`
+
+**Description:** Update the status of a specific policy (Admin only).
+
+**Authentication:** No Authentication Required
+
+**Request Body:**
+
+```json
+{
+  "policy_name": "privacy_policy",
+  "status": "Live",
+  "url": "https://www.digivahan.in/privacy-policy"
+}
+```
+
+**Response (Success):**
+
+```json
+{
+  "status": true,
+  "message": "Policy updated successfully",
+  "policy": {
+    "status": "Live",
+    "url": "https://www.digivahan.in/privacy-policy"
+  }
+}
+```
+
+### 3. Get Policy Status
+
+**Endpoint:** `GET /api/admin/policy/:policyName`
+
+**Description:** Get the status of a specific policy.
+
+**Authentication:** No Authentication Required
+
+**URL Parameters:**
+
+- **policyName**: Name of the policy (about_us, privacy_policy, data_protection_policy, terms_conditions, refund_policy)
+
+**Response (Success):**
+
+```json
+{
+  "status": true,
+  "policy_name": "privacy_policy",
+  "status": "Live",
+  "url": "https://www.digivahan.in/privacy-policy"
 }
 ```
 
@@ -833,6 +1171,31 @@ All endpoints return consistent error responses:
 - **verificationId**: 6-20 characters (URL parameter)
 - **otp**: 4-8 numeric characters
 
+### User Suspension
+
+- **user_id**: Valid MongoDB ObjectId format
+- **suspend_until**: Valid ISO 8601 date format, must be in the future
+- **reason**: 5-500 characters, required
+
+### Remove User Suspension
+
+- **user_id**: Valid MongoDB ObjectId format, required
+
+### Email Management
+
+- **sender**: Valid registered email address (hr@digivahan.in, info@digivahan.in, etc.), required
+- **to**: Valid email address, required
+- **subject**: 1-200 characters, required
+- **body**: Valid template identifier (termination, welcome, otp), required
+- **signature**: Object with dynamic data for template, required
+- **attachments**: Array of attachment objects (optional)
+
+### Admin Management
+
+- **policy_name**: Valid policy name (about_us, privacy_policy, data_protection_policy, terms_conditions, refund_policy), required
+- **status**: Must be "Live" or "Under_Maintenance", required
+- **url**: Valid URL format, optional
+
 ### App Keys
 
 - **hit_by**: Must be "user" or "server"
@@ -858,6 +1221,9 @@ All endpoints return consistent error responses:
 4. **JWT Tokens**: Secure authentication tokens
 5. **Input Validation**: Comprehensive validation on all inputs
 6. **Data Sanitization**: All inputs are trimmed and sanitized
+7. **User Suspension**: Time-based user suspension with automatic expiry
+8. **Suspension Checks**: All authentication endpoints check for active suspensions
+9. **Email Security**: Registered sender validation and template-based email system
 
 ## Database Models
 
@@ -874,6 +1240,7 @@ Complete user profile with:
 - Address book
 - Emergency contacts
 - Garage with vehicles
+- Suspension management (suspended_until, suspension_reason)
 
 ### TempUser Model
 
@@ -913,6 +1280,67 @@ User device information:
 - Unique device UUID
 - Timestamp tracking
 
+## Email Templates
+
+### Available Templates
+
+1. **termination.html**: Employee termination letter template
+
+   - Variables: `{{employee_name}}`, `{{termination_date}}`
+   - Sender info: `{{sender_name}}`, `{{sender_role}}`, `{{sender_email}}`, `{{digital_signature_url}}`
+
+2. **welcome.html**: Employee welcome letter template
+
+   - Variables: `{{employee_name}}`, `{{position}}`, `{{start_date}}`, `{{manager_name}}`
+   - Sender info: `{{sender_name}}`, `{{sender_role}}`, `{{sender_email}}`, `{{digital_signature_url}}`
+
+3. **otp.html**: OTP verification email template
+   - Variables: `{{user_name}}`, `{{purpose}}`, `{{otp_code}}`, `{{expiry_minutes}}`
+   - Sender info: `{{sender_name}}`, `{{sender_role}}`, `{{sender_email}}`, `{{digital_signature_url}}`
+
+### Sender Configuration
+
+Registered sender emails with their configurations:
+
+- **hr@digivahan.in**: HR Team - Human Resource Department
+- **info@digivahan.in**: Digivahan Info Team - Information Desk
+- **noreply@digivahan.in**: Automated Mailer - System Notifications
+- **support@digivahan.in**: Support Team - Customer Support
+- **admin@digivahan.in**: Administration - System Administration
+
+## Policies Configuration
+
+### Available Policies
+
+1. **about_us**: Company information and about us page
+
+   - Status: Live/Under_Maintenance
+   - URL: Company about page URL
+
+2. **privacy_policy**: Privacy policy and data handling information
+
+   - Status: Live/Under_Maintenance
+   - URL: Privacy policy page URL
+
+3. **data_protection_policy**: Data protection and GDPR compliance information
+
+   - Status: Live/Under_Maintenance
+   - URL: Data protection policy page URL
+
+4. **terms_conditions**: Terms and conditions of service
+
+   - Status: Live/Under_Maintenance
+   - URL: Terms and conditions page URL
+
+5. **refund_policy**: Refund and cancellation policy
+   - Status: Live/Under_Maintenance
+   - URL: Refund policy page URL
+
+### Policy Statuses
+
+- **Live**: Policy is active and accessible
+- **Under_Maintenance**: Policy is temporarily unavailable for updates
+
 ## Environment Variables
 
 Create a `.env` file with:
@@ -930,6 +1358,12 @@ NODE_ENV=development
 
 # Vercel Configuration (for deployment)
 VERCEL=0
+
+# Email Configuration (AWS SES)
+SES_SMTP_HOST=email-smtp.us-east-1.amazonaws.com
+SES_SMTP_PORT=587
+SES_SMTP_USER=your-ses-smtp-username
+SES_SMTP_PASS=your-ses-smtp-password
 
 # Email Configuration (for OTP sending)
 EMAIL_HOST=smtp.gmail.com

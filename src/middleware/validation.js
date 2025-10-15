@@ -487,6 +487,133 @@ const commonValidations = {
         return true;
       });
   },
+
+  // User ID validation for suspension
+  userIdForSuspension: (field = "user_id") => {
+    const { body } = require("express-validator");
+    return body(field)
+      .notEmpty()
+      .withMessage(VALIDATION_MESSAGES.USER_ID_REQUIRED_SUSPEND)
+      .isMongoId()
+      .withMessage("Invalid user ID format");
+  },
+
+  // Suspend until validation
+  suspendUntil: (field = "suspend_until") => {
+    const { body } = require("express-validator");
+    return body(field)
+      .notEmpty()
+      .withMessage(VALIDATION_MESSAGES.SUSPEND_UNTIL_REQUIRED)
+      .isISO8601()
+      .withMessage(VALIDATION_MESSAGES.SUSPEND_UNTIL_INVALID)
+      .custom((value) => {
+        const suspendDate = new Date(value);
+        const now = new Date();
+        
+        if (suspendDate <= now) {
+          throw new Error(VALIDATION_MESSAGES.SUSPENSION_DATE_PAST);
+        }
+        
+        return true;
+      });
+  },
+
+  // Reason validation
+  suspensionReason: (field = "reason") => {
+    const { body } = require("express-validator");
+    return body(field)
+      .notEmpty()
+      .withMessage(VALIDATION_MESSAGES.REASON_REQUIRED)
+      .isLength({ min: 5, max: 500 })
+      .withMessage(VALIDATION_MESSAGES.REASON_LENGTH)
+      .trim();
+  },
+
+  // User ID validation for removing suspension
+  userIdForRemoveSuspension: (field = "user_id") => {
+    const { body } = require("express-validator");
+    return body(field)
+      .notEmpty()
+      .withMessage(VALIDATION_MESSAGES.USER_ID_REQUIRED_SUSPEND)
+      .isMongoId()
+      .withMessage("Invalid user ID format");
+  },
+
+  // Email sender validation
+  emailSender: (field = "sender") => {
+    const { body } = require("express-validator");
+    return body(field)
+      .notEmpty()
+      .withMessage(VALIDATION_MESSAGES.SENDER_REQUIRED)
+      .isEmail()
+      .withMessage(VALIDATION_MESSAGES.SENDER_INVALID)
+      .custom((value) => {
+        // Check if sender is in the registered senders list
+        const senders = require("../../config/senders.json");
+        if (!senders[value]) {
+          throw new Error(VALIDATION_MESSAGES.SENDER_INVALID);
+        }
+        return true;
+      });
+  },
+
+  // Email recipient validation
+  emailRecipient: (field = "to") => {
+    const { body } = require("express-validator");
+    return body(field)
+      .notEmpty()
+      .withMessage(VALIDATION_MESSAGES.TO_REQUIRED)
+      .isEmail()
+      .withMessage(VALIDATION_MESSAGES.TO_INVALID);
+  },
+
+  // Email subject validation
+  emailSubject: (field = "subject") => {
+    const { body } = require("express-validator");
+    return body(field)
+      .notEmpty()
+      .withMessage(VALIDATION_MESSAGES.SUBJECT_REQUIRED)
+      .isLength({ min: 1, max: 200 })
+      .withMessage(VALIDATION_MESSAGES.SUBJECT_LENGTH)
+      .trim();
+  },
+
+  // Email body (template) validation
+  emailBody: (field = "body") => {
+    const { body } = require("express-validator");
+    return body(field)
+      .notEmpty()
+      .withMessage(VALIDATION_MESSAGES.BODY_REQUIRED)
+      .custom((value) => {
+        // Check if template exists
+        const fs = require("fs");
+        const path = require("path");
+        const templatePath = path.join(__dirname, "../templates", `${value}.html`);
+        if (!fs.existsSync(templatePath)) {
+          throw new Error(VALIDATION_MESSAGES.BODY_INVALID);
+        }
+        return true;
+      });
+  },
+
+  // Email signature validation
+  emailSignature: (field = "signature") => {
+    const { body } = require("express-validator");
+    return body(field)
+      .notEmpty()
+      .withMessage(VALIDATION_MESSAGES.SIGNATURE_REQUIRED)
+      .isObject()
+      .withMessage(VALIDATION_MESSAGES.SIGNATURE_INVALID);
+  },
+
+  // Email attachments validation
+  emailAttachments: (field = "attachments") => {
+    const { body } = require("express-validator");
+    return body(field)
+      .optional()
+      .isArray()
+      .withMessage(VALIDATION_MESSAGES.ATTACHMENTS_INVALID);
+  },
 };
 
 module.exports = {

@@ -37,6 +37,12 @@ const API_ROUTES = {
       REQUEST: "/user/verify/request",
       CONFIRM: "/user/verify/confirm",
     },
+
+    // User management routes
+    USER_MANAGEMENT: {
+      SUSPEND: "/suspend-user",
+      REMOVE_SUSPENSION: "/remove-suspension",
+    },
   },
 
   // Device routes
@@ -81,6 +87,12 @@ const FULL_ROUTES = {
     USER_VERIFY: {
       REQUEST: `${API_ROUTES.AUTH.BASE}${API_ROUTES.AUTH.USER_VERIFY.REQUEST}`,
       CONFIRM: `${API_ROUTES.AUTH.BASE}${API_ROUTES.AUTH.USER_VERIFY.CONFIRM}`,
+    },
+
+    // User management routes
+    USER_MANAGEMENT: {
+      SUSPEND: `${API_ROUTES.AUTH.BASE}${API_ROUTES.AUTH.USER_MANAGEMENT.SUSPEND}`,
+      REMOVE_SUSPENSION: `${API_ROUTES.AUTH.BASE}${API_ROUTES.AUTH.USER_MANAGEMENT.REMOVE_SUSPENSION}`,
     },
   },
 
