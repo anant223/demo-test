@@ -614,6 +614,45 @@ const commonValidations = {
       .isArray()
       .withMessage(VALIDATION_MESSAGES.ATTACHMENTS_INVALID);
   },
+
+  // QR Code generer_id validation
+  qrGenererId: (field = "generer_id") => {
+    const { body } = require("express-validator");
+    return body(field)
+      .notEmpty()
+      .withMessage(VALIDATION_MESSAGES.GENERER_ID_REQUIRED)
+      .isLength({ min: 1, max: 100 })
+      .withMessage(VALIDATION_MESSAGES.GENERER_ID_LENGTH)
+      .trim();
+  },
+
+  // QR Code qr_unit validation
+  qrUnit: (field = "qr_unit") => {
+    const { body } = require("express-validator");
+    return body(field)
+      .notEmpty()
+      .withMessage(VALIDATION_MESSAGES.QR_UNIT_REQUIRED)
+      .isNumeric()
+      .withMessage(VALIDATION_MESSAGES.QR_UNIT_INVALID)
+      .custom((value) => {
+        const num = parseInt(value);
+        if (num <= 0 || num > 100) {
+          throw new Error("qr_unit must be between 1 and 100");
+        }
+        return true;
+      });
+  },
+
+  // QR Code generated_by validation
+  qrGeneratedBy: (field = "genreated_by") => {
+    const { body } = require("express-validator");
+    return body(field)
+      .notEmpty()
+      .withMessage(VALIDATION_MESSAGES.GENERATED_BY_REQUIRED)
+      .isLength({ min: 1, max: 50 })
+      .withMessage(VALIDATION_MESSAGES.GENERATED_BY_LENGTH)
+      .trim();
+  },
 };
 
 module.exports = {

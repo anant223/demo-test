@@ -54,6 +54,9 @@ const SUCCESS_MESSAGES = {
 
   // Policies messages
   POLICIES_RETRIEVED_SUCCESSFULLY: "Policies retrieved successfully",
+
+  // QR Code messages
+  QR_GENERATED_SUCCESSFULLY: "QR Generated Successfully",
 };
 
 const ERROR_MESSAGES = {
@@ -140,6 +143,10 @@ const ERROR_MESSAGES = {
   // Policies errors
   POLICIES_RETRIEVAL_FAILED: "Failed to retrieve policies",
   SERVER_ERROR: "Server Error",
+
+  // QR Code errors
+  QR_GENERATION_FAILED: "Failed to generate QR code",
+  INVALID_PARAMETER: "You have entered invalid parameter",
 };
 
 const INFO_MESSAGES = {
@@ -250,6 +257,14 @@ const VALIDATION_MESSAGES = {
   SIGNATURE_REQUIRED: "signature is required",
   SIGNATURE_INVALID: "signature must be an object",
   ATTACHMENTS_INVALID: "attachments must be an array",
+
+  // QR Code validation messages
+  GENERER_ID_REQUIRED: "generer_id is required",
+  GENERER_ID_LENGTH: "generer_id must be between 1 and 100 characters",
+  QR_UNIT_REQUIRED: "qr_unit is required",
+  QR_UNIT_INVALID: "qr_unit must be a valid number",
+  GENERATED_BY_REQUIRED: "genreated_by is required",
+  GENERATED_BY_LENGTH: "genreated_by must be between 1 and 50 characters",
 };
 
 module.exports = {

@@ -938,6 +938,123 @@ http://localhost:3000
 }
 ```
 
+## QR Code Management APIs
+
+### 1. Generate QR Code
+
+**Endpoint:** `POST /api/generate-qr`
+
+**Description:** Generate QR codes based on the provided parameters. Accepts a JSON payload containing user-specific information necessary for QR code generation.
+
+**Authentication:** No Authentication Required
+
+**Request Body:**
+
+```json
+{
+  "generer_id": "user_id",
+  "qr_unit": "3",
+  "genreated_by": "user"
+}
+```
+
+**Response (Success):**
+
+```json
+{
+  "status": true,
+  "message": "QR Generated Successfully",
+  "qr_list": [
+    {
+      "qr_image": "https://digivahan.in/api/Qr_cloud_storage/qr_id-4rtrtde43",
+      "qr_data": "https://digivahan.in/api/send-notification-page/qr_id-4rtrtde43"
+    },
+    {
+      "qr_image": "https://digivahan.in/api/Qr_cloud_storage/qr_id-4rtrtde43",
+      "qr_data": "https://digivahan.in/api/send-notification-page/qr_id-4rtrtde43"
+    },
+    {
+      "qr_image": "https://digivahan.in/api/Qr_cloud_storage/qr_id-4rtrtde43",
+      "qr_data": "https://digivahan.in/api/Qr_cloud_storage/qr_id-4rtrtde43"
+    }
+  ]
+}
+```
+
+**Response (Error - Invalid Parameter):**
+
+```json
+{
+  "status": false,
+  "error_type": "Invalid parameter",
+  "message": "You have entered invalid parameter"
+}
+```
+
+**Response (Error - Server Issue):**
+
+```json
+{
+  "status": false,
+  "error_type": "other",
+  "message": "Server Issue."
+}
+```
+
+### 2. Get QR Code Details
+
+**Endpoint:** `GET /api/qr/:qrId`
+
+**Description:** Get details of a specific QR code.
+
+**Authentication:** No Authentication Required
+
+**URL Parameters:**
+
+- **qrId**: The unique identifier of the QR code
+
+**Response (Success):**
+
+```json
+{
+  "status": true,
+  "message": "QR Code details retrieved successfully",
+  "qr_id": "4rtrtde43",
+  "qr_image": "https://digivahan.in/api/Qr_cloud_storage/qr_id-4rtrtde43",
+  "qr_data": "https://digivahan.in/api/send-notification-page/qr_id-4rtrtde43",
+  "status": "active",
+  "created_at": "2025-01-20T10:30:00.000Z"
+}
+```
+
+### 3. Validate QR Code
+
+**Endpoint:** `POST /api/validate-qr`
+
+**Description:** Validate a QR code and return its data.
+
+**Authentication:** No Authentication Required
+
+**Request Body:**
+
+```json
+{
+  "qr_data": "https://digivahan.in/api/send-notification-page/qr_id-4rtrtde43"
+}
+```
+
+**Response (Success):**
+
+```json
+{
+  "status": true,
+  "message": "QR Code validated successfully",
+  "qr_data": "https://digivahan.in/api/send-notification-page/qr_id-4rtrtde43",
+  "is_valid": true,
+  "validated_at": "2025-01-20T10:30:00.000Z"
+}
+```
+
 ## Device Management APIs
 
 ### 1. App Keys
@@ -1196,6 +1313,13 @@ All endpoints return consistent error responses:
 - **status**: Must be "Live" or "Under_Maintenance", required
 - **url**: Valid URL format, optional
 
+### QR Code Management
+
+- **generer_id**: 1-100 characters, required
+- **qr_unit**: Valid number between 1-100, required
+- **genreated_by**: 1-50 characters, required
+- **qr_data**: Valid QR data URL, required for validation
+
 ### App Keys
 
 - **hit_by**: Must be "user" or "server"
@@ -1340,6 +1464,32 @@ Registered sender emails with their configurations:
 
 - **Live**: Policy is active and accessible
 - **Under_Maintenance**: Policy is temporarily unavailable for updates
+
+## QR Code Generation
+
+### QR Code Features
+
+1. **Unique ID Generation**: Each QR code gets a unique hexadecimal identifier
+2. **Batch Generation**: Generate multiple QR codes in a single request
+3. **Data Encoding**: QR codes contain structured JSON data with metadata
+4. **Cloud Storage URLs**: Generated QR codes reference cloud storage locations
+5. **Validation Support**: Built-in QR code validation and verification
+
+### QR Code Data Structure
+
+Each generated QR code contains:
+
+- **qr_id**: Unique identifier for the QR code
+- **generer_id**: ID of the user requesting the QR code
+- **generated_by**: Identifier of the system/user generating the code
+- **timestamp**: ISO timestamp of generation
+- **unit_number**: Sequential number within the batch
+- **total_units**: Total number of QR codes in the batch
+
+### QR Code URLs
+
+- **Image URL**: `https://digivahan.in/api/Qr_cloud_storage/qr_id-{unique_id}`
+- **Data URL**: `https://digivahan.in/api/send-notification-page/qr_id-{unique_id}`
 
 ## Environment Variables
 
