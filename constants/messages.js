@@ -57,6 +57,7 @@ const SUCCESS_MESSAGES = {
 
   // QR Code messages
   QR_GENERATED_SUCCESSFULLY: "QR Generated Successfully",
+  QR_ASSIGNED_SUCCESSFULLY: "QR assigned successfully",
 };
 
 const ERROR_MESSAGES = {
@@ -147,6 +148,10 @@ const ERROR_MESSAGES = {
   // QR Code errors
   QR_GENERATION_FAILED: "Failed to generate QR code",
   INVALID_PARAMETER: "You have entered invalid parameter",
+  INVALID_QR_ID: "Invalid QR ID",
+  QR_ALREADY_ASSIGNED: "QR Already Assigend",
+  QR_DAMAGED: "QR is vertually damaged",
+  VEHICLE_ALREADY_ASSIGNED: "Vehicle is already connect to a qr code.",
 };
 
 const INFO_MESSAGES = {
@@ -265,6 +270,16 @@ const VALIDATION_MESSAGES = {
   QR_UNIT_INVALID: "qr_unit must be a valid number",
   GENERATED_BY_REQUIRED: "genreated_by is required",
   GENERATED_BY_LENGTH: "genreated_by must be between 1 and 50 characters",
+
+  // QR Assignment validation messages
+  QR_ID_REQUIRED: "qr_id is required",
+  QR_ID_LENGTH: "qr_id must be between 1 and 100 characters",
+  VEHICLE_ID_REQUIRED: "vehicle_id is required",
+  VEHICLE_ID_LENGTH: "vehicle_id must be between 1 and 50 characters",
+  ASSIGNED_BY_REQUIRED: "assigend_by is required",
+  ASSIGNED_BY_INVALID: "assigend_by must be either 'user' or 'sales'",
+  USER_ID_REQUIRED_ASSIGN: "user_id is required when assigned_by is 'user'",
+  SALES_ID_REQUIRED: "sales_id is required when assigned_by is 'sales'",
 };
 
 module.exports = {

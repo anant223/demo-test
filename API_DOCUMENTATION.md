@@ -1055,6 +1055,146 @@ http://localhost:3000
 }
 ```
 
+### 4. Assign QR Code to Vehicle
+
+**Endpoint:** `POST /api/assign-qr`
+
+**Description:** Assign a QR code to a specific vehicle by providing the necessary details about the vehicle and its owner.
+
+**Authentication:** No Authentication Required
+
+**Request Body:**
+
+```json
+{
+  "qr_id": "QR00178",
+  "vehicle_id": "MH12AB1234",
+  "assigend_by": "user",
+  "user_id": "507f1f77bcf86cd799439011",
+  "sales_id": ""
+}
+```
+
+**Response (Success):**
+
+```json
+{
+  "status": true,
+  "message": "QR assigned successfully",
+  "assigned_qr_id": "QR00178"
+}
+```
+
+**Response (Error - Invalid QR ID):**
+
+```json
+{
+  "status": false,
+  "error_type": "Invalid id",
+  "message": "Invalid QR ID"
+}
+```
+
+**Response (Error - QR Already Assigned):**
+
+```json
+{
+  "status": false,
+  "error_type": "already_assigned",
+  "message": "QR Already Assigend"
+}
+```
+
+**Response (Error - QR Damaged):**
+
+```json
+{
+  "status": false,
+  "error_type": "damaged",
+  "message": "QR is vertually damaged"
+}
+```
+
+**Response (Error - Vehicle Already Assigned):**
+
+```json
+{
+  "status": false,
+  "error_type": "vehicle_assigned",
+  "message": "Vehicle is already connect to a qr code."
+}
+```
+
+**Response (Error - Invalid Parameter):**
+
+```json
+{
+  "status": false,
+  "error_type": "Invalid parameter",
+  "message": "You have entered invalid parameter"
+}
+```
+
+### 5. Get QR Assignment Details
+
+**Endpoint:** `GET /api/qr-assignment/:qrId`
+
+**Description:** Get details of a QR assignment.
+
+**Authentication:** No Authentication Required
+
+**URL Parameters:**
+
+- **qrId**: The unique identifier of the QR code
+
+**Response (Success):**
+
+```json
+{
+  "status": true,
+  "message": "QR assignment details retrieved successfully",
+  "assignment": {
+    "qr_id": "QR00178",
+    "vehicle_id": "MH12AB1234",
+    "assigned_by": "user",
+    "user_id": "507f1f77bcf86cd799439011",
+    "sales_id": null,
+    "status": "active",
+    "assigned_at": "2025-01-20T10:30:00.000Z"
+  }
+}
+```
+
+### 6. Get Vehicle QR Assignment
+
+**Endpoint:** `GET /api/vehicle-qr/:vehicleId`
+
+**Description:** Get QR assignment for a specific vehicle.
+
+**Authentication:** No Authentication Required
+
+**URL Parameters:**
+
+- **vehicleId**: The vehicle number/ID
+
+**Response (Success):**
+
+```json
+{
+  "status": true,
+  "message": "Vehicle QR assignment retrieved successfully",
+  "assignment": {
+    "qr_id": "QR00178",
+    "vehicle_id": "MH12AB1234",
+    "assigned_by": "user",
+    "user_id": "507f1f77bcf86cd799439011",
+    "sales_id": null,
+    "status": "active",
+    "assigned_at": "2025-01-20T10:30:00.000Z"
+  }
+}
+```
+
 ## Device Management APIs
 
 ### 1. App Keys
@@ -1320,6 +1460,14 @@ All endpoints return consistent error responses:
 - **genreated_by**: 1-50 characters, required
 - **qr_data**: Valid QR data URL, required for validation
 
+### QR Assignment Management
+
+- **qr_id**: 1-100 characters, required
+- **vehicle_id**: 1-50 characters, required
+- **assigend_by**: Must be "user" or "sales", required
+- **user_id**: Required when assigned_by is "user"
+- **sales_id**: Required when assigned_by is "sales"
+
 ### App Keys
 
 - **hit_by**: Must be "user" or "server"
@@ -1490,6 +1638,48 @@ Each generated QR code contains:
 
 - **Image URL**: `https://digivahan.in/api/Qr_cloud_storage/qr_id-{unique_id}`
 - **Data URL**: `https://digivahan.in/api/send-notification-page/qr_id-{unique_id}`
+
+## QR Assignment System
+
+### Assignment Process
+
+1. **QR Validation**: Check if QR ID is valid and not already assigned
+2. **Structure Validation**: Verify QR has proper structure (not damaged)
+3. **Vehicle Check**: Ensure vehicle is not already connected to another QR
+4. **User/Sales Validation**: Validate user_id or sales_id based on assignment type
+5. **Assignment Creation**: Create QR assignment record
+6. **Vehicle Update**: Update vehicle details in user's garage (if user assignment)
+
+### Assignment Types
+
+- **User Assignment**: User assigns QR to their own vehicle
+
+  - Requires: `user_id` and valid user account
+  - Updates: User's garage vehicle with QR details
+
+- **Sales Assignment**: Sales person assigns QR to customer's vehicle
+  - Requires: `sales_id` for tracking
+  - Updates: QR assignment record only
+
+### Assignment Status
+
+- **active**: QR is properly assigned and functional
+- **damaged**: QR is virtually damaged (structure issues)
+- **inactive**: QR assignment is deactivated
+
+### Database Models
+
+#### QRAssignment Model
+
+- **qr_id**: Unique QR identifier
+- **vehicle_id**: Vehicle number/ID
+- **assigned_by**: Assignment type (user/sales)
+- **user_id**: User ID (if user assignment)
+- **sales_id**: Sales ID (if sales assignment)
+- **status**: Assignment status
+- **assigned_at**: Assignment timestamp
+- **vehicle_details**: Vehicle information
+- **qr_details**: QR code information
 
 ## Environment Variables
 

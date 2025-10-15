@@ -653,6 +653,72 @@ const commonValidations = {
       .withMessage(VALIDATION_MESSAGES.GENERATED_BY_LENGTH)
       .trim();
   },
+
+  // QR Assignment qr_id validation
+  qrAssignmentId: (field = "qr_id") => {
+    const { body } = require("express-validator");
+    return body(field)
+      .notEmpty()
+      .withMessage(VALIDATION_MESSAGES.QR_ID_REQUIRED)
+      .isLength({ min: 1, max: 100 })
+      .withMessage(VALIDATION_MESSAGES.QR_ID_LENGTH)
+      .trim();
+  },
+
+  // QR Assignment vehicle_id validation
+  qrVehicleId: (field = "vehicle_id") => {
+    const { body } = require("express-validator");
+    return body(field)
+      .notEmpty()
+      .withMessage(VALIDATION_MESSAGES.VEHICLE_ID_REQUIRED)
+      .isLength({ min: 1, max: 50 })
+      .withMessage(VALIDATION_MESSAGES.VEHICLE_ID_LENGTH)
+      .trim();
+  },
+
+  // QR Assignment assigned_by validation
+  qrAssignedBy: (field = "assigend_by") => {
+    const { body } = require("express-validator");
+    return body(field)
+      .notEmpty()
+      .withMessage(VALIDATION_MESSAGES.ASSIGNED_BY_REQUIRED)
+      .isIn(["user", "sales"])
+      .withMessage(VALIDATION_MESSAGES.ASSIGNED_BY_INVALID);
+  },
+
+  // QR Assignment user_id validation (conditional)
+  qrUserId: (field = "user_id") => {
+    const { body } = require("express-validator");
+    return body(field)
+      .custom((value, { req }) => {
+        if (req.body.assigend_by === "user" && !value) {
+          throw new Error(VALIDATION_MESSAGES.USER_ID_REQUIRED_ASSIGN);
+        }
+        if (value && typeof value !== "string") {
+          throw new Error("user_id must be a string");
+        }
+        return true;
+      })
+      .optional()
+      .trim();
+  },
+
+  // QR Assignment sales_id validation (conditional)
+  qrSalesId: (field = "sales_id") => {
+    const { body } = require("express-validator");
+    return body(field)
+      .custom((value, { req }) => {
+        if (req.body.assigend_by === "sales" && !value) {
+          throw new Error(VALIDATION_MESSAGES.SALES_ID_REQUIRED);
+        }
+        if (value && typeof value !== "string") {
+          throw new Error("sales_id must be a string");
+        }
+        return true;
+      })
+      .optional()
+      .trim();
+  },
 };
 
 module.exports = {
