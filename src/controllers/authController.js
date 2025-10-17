@@ -1300,8 +1300,13 @@ const suspendUser = async (req, res) => {
   try {
     const { user_id, suspend_until, reason } = req.body;
 
-    // Find user by ID
-    const user = await User.findById(user_id);
+    // Find user by email or phone number
+    const user = await User.findOne({
+      $or: [
+        { "basic_details.email": user_id },
+        { "basic_details.phone_number": user_id },
+      ],
+    });
 
     if (!user) {
       return res.status(404).json({
@@ -1355,8 +1360,13 @@ const removeUserSuspension = async (req, res) => {
   try {
     const { user_id } = req.body;
 
-    // Find user by ID
-    const user = await User.findById(user_id);
+    // Find user by email or phone number
+    const user = await User.findOne({
+      $or: [
+        { "basic_details.email": user_id },
+        { "basic_details.phone_number": user_id },
+      ],
+    });
 
     if (!user) {
       return res.status(404).json({

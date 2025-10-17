@@ -488,14 +488,22 @@ const commonValidations = {
       });
   },
 
-  // User ID validation for suspension
+  // User ID validation for suspension (email or phone)
   userIdForSuspension: (field = "user_id") => {
     const { body } = require("express-validator");
     return body(field)
       .notEmpty()
       .withMessage(VALIDATION_MESSAGES.USER_ID_REQUIRED_SUSPEND)
-      .isMongoId()
-      .withMessage("Invalid user ID format");
+      .custom((value) => {
+        // Check if it's an email or phone number
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        const phoneRegex = /^[0-9]{10}$/;
+        
+        if (!emailRegex.test(value) && !phoneRegex.test(value)) {
+          throw new Error("user_id must be a valid email address or 10-digit phone number");
+        }
+        return true;
+      });
   },
 
   // Suspend until validation
@@ -529,14 +537,22 @@ const commonValidations = {
       .trim();
   },
 
-  // User ID validation for removing suspension
+  // User ID validation for removing suspension (email or phone)
   userIdForRemoveSuspension: (field = "user_id") => {
     const { body } = require("express-validator");
     return body(field)
       .notEmpty()
       .withMessage(VALIDATION_MESSAGES.USER_ID_REQUIRED_SUSPEND)
-      .isMongoId()
-      .withMessage("Invalid user ID format");
+      .custom((value) => {
+        // Check if it's an email or phone number
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        const phoneRegex = /^[0-9]{10}$/;
+        
+        if (!emailRegex.test(value) && !phoneRegex.test(value)) {
+          throw new Error("user_id must be a valid email address or 10-digit phone number");
+        }
+        return true;
+      });
   },
 
   // Email sender validation
