@@ -9,7 +9,7 @@ const {
   sendOTP,
   formatContactForDisplay,
 } = require("../utils/otpUtils");
-const { ERROR_MESSAGES } = require("../../constants");
+const { ERROR_MESSAGES, SUCCESS_MESSAGES } = require("../../constants");
 
 /**
  * Register Init - Step 1: Check user existence or collect user details and send OTP
