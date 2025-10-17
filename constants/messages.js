@@ -58,6 +58,12 @@ const SUCCESS_MESSAGES = {
   // QR Code messages
   QR_GENERATED_SUCCESSFULLY: "QR Generated Successfully",
   QR_ASSIGNED_SUCCESSFULLY: "QR assigned successfully",
+
+  // Fuel Price messages
+  FUEL_PRICE_UPDATED: "Fuel price has been updated for the selected state",
+  FUEL_PRICE_RETRIEVED: "Fuel price retrieved successfully",
+  FUEL_PRICE_LIST_RETRIEVED: "Here is the complete node of fuels list",
+  NO_FUEL_PRICE_DATA: "No fuel price data available",
 };
 
 const ERROR_MESSAGES = {
@@ -152,6 +158,11 @@ const ERROR_MESSAGES = {
   QR_ALREADY_ASSIGNED: "QR Already Assigend",
   QR_DAMAGED: "QR is vertually damaged",
   VEHICLE_ALREADY_ASSIGNED: "Vehicle is already connect to a qr code.",
+
+  // Fuel Price errors
+  STATE_NOT_FOUND: "State not found",
+  FUEL_PRICE_UPDATE_FAILED: "Failed to update fuel price",
+  FUEL_PRICE_RETRIEVAL_FAILED: "Failed to retrieve fuel price",
 };
 
 const INFO_MESSAGES = {
@@ -280,6 +291,20 @@ const VALIDATION_MESSAGES = {
   ASSIGNED_BY_INVALID: "assigend_by must be either 'user' or 'sales'",
   USER_ID_REQUIRED_ASSIGN: "user_id is required when assigned_by is 'user'",
   SALES_ID_REQUIRED: "sales_id is required when assigned_by is 'sales'",
+
+  // Fuel Price validation messages
+  STATE_REQUIRED: "state is required",
+  STATE_LENGTH: "state must be between 2 and 50 characters",
+  STATE_FORMAT: "state must contain only uppercase letters and underscores",
+  PETROL_PRICE_INVALID: "petrol_price must be a valid number",
+  PETROL_PRICE_NEGATIVE: "petrol_price cannot be negative",
+  PETROL_PRICE_TOO_HIGH: "petrol_price cannot exceed 1000",
+  DIESEL_PRICE_INVALID: "diesel_price must be a valid number",
+  DIESEL_PRICE_NEGATIVE: "diesel_price cannot be negative",
+  DIESEL_PRICE_TOO_HIGH: "diesel_price cannot exceed 1000",
+  CNG_PRICE_INVALID: "cng_price must be a valid number",
+  CNG_PRICE_NEGATIVE: "cng_price cannot be negative",
+  CNG_PRICE_TOO_HIGH: "cng_price cannot exceed 1000",
 };
 
 module.exports = {

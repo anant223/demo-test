@@ -719,6 +719,98 @@ const commonValidations = {
       .optional()
       .trim();
   },
+
+  // Fuel Price state validation
+  fuelState: (field = "state") => {
+    const { body } = require("express-validator");
+    return body(field)
+      .notEmpty()
+      .withMessage(VALIDATION_MESSAGES.STATE_REQUIRED)
+      .isLength({ min: 2, max: 50 })
+      .withMessage(VALIDATION_MESSAGES.STATE_LENGTH)
+      .matches(/^[A-Z_]+$/)
+      .withMessage(VALIDATION_MESSAGES.STATE_FORMAT)
+      .trim();
+  },
+
+  // Fuel Price state parameter validation (for URL params)
+  fuelStateParam: (field = "state") => {
+    const { param } = require("express-validator");
+    return param(field)
+      .notEmpty()
+      .withMessage(VALIDATION_MESSAGES.STATE_REQUIRED)
+      .isLength({ min: 2, max: 50 })
+      .withMessage(VALIDATION_MESSAGES.STATE_LENGTH)
+      .matches(/^[A-Z_]+$/)
+      .withMessage(VALIDATION_MESSAGES.STATE_FORMAT)
+      .trim();
+  },
+
+  // Fuel Price petrol price validation
+  fuelPetrolPrice: (field = "petrol_price") => {
+    const { body } = require("express-validator");
+    return body(field)
+      .optional()
+      .custom((value) => {
+        if (value !== undefined && value !== null && value !== "") {
+          const numValue = parseFloat(value);
+          if (isNaN(numValue)) {
+            throw new Error(VALIDATION_MESSAGES.PETROL_PRICE_INVALID);
+          }
+          if (numValue < 0) {
+            throw new Error(VALIDATION_MESSAGES.PETROL_PRICE_NEGATIVE);
+          }
+          if (numValue > 1000) {
+            throw new Error(VALIDATION_MESSAGES.PETROL_PRICE_TOO_HIGH);
+          }
+        }
+        return true;
+      });
+  },
+
+  // Fuel Price diesel price validation
+  fuelDieselPrice: (field = "diesel_price") => {
+    const { body } = require("express-validator");
+    return body(field)
+      .optional()
+      .custom((value) => {
+        if (value !== undefined && value !== null && value !== "") {
+          const numValue = parseFloat(value);
+          if (isNaN(numValue)) {
+            throw new Error(VALIDATION_MESSAGES.DIESEL_PRICE_INVALID);
+          }
+          if (numValue < 0) {
+            throw new Error(VALIDATION_MESSAGES.DIESEL_PRICE_NEGATIVE);
+          }
+          if (numValue > 1000) {
+            throw new Error(VALIDATION_MESSAGES.DIESEL_PRICE_TOO_HIGH);
+          }
+        }
+        return true;
+      });
+  },
+
+  // Fuel Price CNG price validation
+  fuelCngPrice: (field = "cng_price") => {
+    const { body } = require("express-validator");
+    return body(field)
+      .optional()
+      .custom((value) => {
+        if (value !== undefined && value !== null && value !== "") {
+          const numValue = parseFloat(value);
+          if (isNaN(numValue)) {
+            throw new Error(VALIDATION_MESSAGES.CNG_PRICE_INVALID);
+          }
+          if (numValue < 0) {
+            throw new Error(VALIDATION_MESSAGES.CNG_PRICE_NEGATIVE);
+          }
+          if (numValue > 1000) {
+            throw new Error(VALIDATION_MESSAGES.CNG_PRICE_TOO_HIGH);
+          }
+        }
+        return true;
+      });
+  },
 };
 
 module.exports = {

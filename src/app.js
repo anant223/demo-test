@@ -10,6 +10,7 @@ const deviceRoutes = require("./routes/device.route.js");
 const emailRoutes = require("./routes/email.route.js");
 const policiesRoutes = require("./routes/policies.route.js");
 const qrRoutes = require("./routes/qr.route.js");
+const fuelRoutes = require("./routes/fuel.route.js");
 
 const app = express();
 
@@ -40,6 +41,7 @@ app.use(API_ROUTES.DEVICE.BASE, deviceRoutes);
 app.use("/api/email", emailRoutes);
 app.use("/api/admin", policiesRoutes);
 app.use("/api", qrRoutes);
+app.use("/api", fuelRoutes);
 
 // For Vercel serverless functions
 if (process.env.VERCEL === "1") {
