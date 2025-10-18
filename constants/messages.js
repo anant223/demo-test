@@ -64,6 +64,47 @@ const SUCCESS_MESSAGES = {
   FUEL_PRICE_RETRIEVED: "Fuel price retrieved successfully",
   FUEL_PRICE_LIST_RETRIEVED: "Here is the complete node of fuels list",
   NO_FUEL_PRICE_DATA: "No fuel price data available",
+
+  // Garage messages
+  VEHICLE_ADDED_SUCCESSFULLY: "Vehicle added to garage successfully.",
+  VEHICLE_REMOVED_SUCCESSFULLY: "Vehicle removed from garage successfully.",
+  VEHICLE_REMOVED_FROM_GARAGE: "Vehicle successfully removed from your garage.",
+  GARAGE_RETRIEVED_SUCCESSFULLY: "Garage data retrieved successfully",
+
+  // Trending Cars messages
+  TRENDING_CARS_ADDED_SUCCESSFULLY: "Trending cars added successfully",
+  TRENDING_CARS_DELETED_SUCCESSFULLY: "Trending cars Deleted successfully",
+  TRENDING_CARS_FETCHED_SUCCESSFULLY: "Trending cars fetched successfully",
+  TRENDING_CAR_FETCHED_SUCCESSFULLY: "Trending car fetched successfully",
+
+  // Vehicle Comparison messages
+  COMPARISON_DATA_ADDED_SUCCESSFULLY: "Comparison data added successfully",
+  COMPARISONS_FETCHED_SUCCESSFULLY: "Comparisons fetched successfully",
+  COMPARISON_FETCHED_SUCCESSFULLY: "Comparison fetched successfully",
+  COMPARISON_DELETED_SUCCESSFULLY: "Comparison deleted successfully",
+
+  // Tips and Tricks messages
+  TIPS_TRICKS_ADDED_SUCCESSFULLY: "Tips and Tricks added successfully.",
+  TIPS_TRICKS_UPDATED_SUCCESSFULLY: "Tips and Tricks updated successfully.",
+  TIPS_TRICKS_FETCHED_SUCCESSFULLY: "Tips and Tricks fetched successfully",
+  TIP_FETCHED_SUCCESSFULLY: "Tip fetched successfully",
+  TIP_DELETED_SUCCESSFULLY: "Tip deleted successfully",
+  DATA_FETCHED_SUCCESSFULLY: "data fetched successfully.",
+
+  // News messages
+  NEWS_POSTED_SUCCESSFULLY: "News posted successfully.",
+  NEWS_UPDATED_SUCCESSFULLY: "News updated successfully",
+  NEWS_FETCHED_SUCCESSFULLY: "News fetched successfully",
+  NEWS_DELETED_SUCCESSFULLY: "News deleted successfully",
+  NEWS_LIST_FETCHED_SUCCESSFULLY: "News list fetched successfully.",
+
+  // QR Videos messages
+  USER_TUTORIAL_VIDEO_ADDED_SUCCESSFULLY: "User tutorial_video added successfully",
+  USER_TUTORIAL_VIDEO_UPDATED_SUCCESSFULLY: "User tutorial_video updated successfully",
+  USER_TUTORIAL_VIDEO_DELETED_SUCCESSFULLY: "User tutorial_video deleted successfully",
+  QR_VIDEOS_FETCHED_SUCCESSFULLY: "QR videos fetched successfully",
+  QR_VIDEO_FETCHED_SUCCESSFULLY: "QR video fetched successfully",
+  VIDEOS_FETCHED_SUCCESSFULLY: "Videos fetched successfully",
 };
 
 const ERROR_MESSAGES = {
@@ -163,6 +204,46 @@ const ERROR_MESSAGES = {
   STATE_NOT_FOUND: "State not found",
   FUEL_PRICE_UPDATE_FAILED: "Failed to update fuel price",
   FUEL_PRICE_RETRIEVAL_FAILED: "Failed to retrieve fuel price",
+
+  // Garage errors
+  VEHICLE_ALREADY_EXISTS: "Vehicle already exists in your garage.",
+  RTO_API_FAILED: "Unable to fetch data from RTO. Please try again later.",
+  INVALID_VEHICLE_NUMBER: "The vehicle number you have entered is invalid",
+  VEHICLE_NOT_FOUND: "Vehicle not found in your garage",
+  VEHICLE_NOT_FOUND_IN_GARAGE: "No such vehicle found in user garage.",
+  GARAGE_NOT_FOUND: "Garage not found",
+
+  // Trending Cars errors
+  CAR_ID_DOES_NOT_EXIST: "car id does not exist",
+  SERVER_NOT_WORKING: "server not working.",
+  INVALID_HIT_TYPE: "Invalid hit_type. Must be 'add', 'delete', or 'fetch'",
+
+  // Vehicle Comparison errors
+  COMPARISON_ID_DOES_NOT_EXIST: "comparison id does not exist",
+  COMPARISON_NOT_FOUND: "comparison not found",
+  SAME_CAR_COMPARISON: "Cannot compare a car with itself",
+
+  // Tips and Tricks errors
+  TIP_ID_DOES_NOT_EXIST: "tip id does not exist",
+  TIP_NOT_FOUND: "tip not found",
+  NO_TIPS_FOUND: "No tips found.",
+  SERVER_ISSUE: "Server issue",
+
+  // News errors
+  FAILED_TO_POST_NEWS: "Failed to post news.",
+  FAILED_TO_FETCH_NEWS: "Failed to fetch news",
+  FAILED_TO_UPDATE_NEWS: "Failed to update news",
+  FAILED_TO_DELETE_NEWS: "Failed to delete news",
+  NEWS_NOT_FOUND: "News not found",
+  INVALID_NEWS_TYPE: "Invalid news type",
+
+  // QR Videos errors
+  VIDEO_NOT_FOUND: "Video not found",
+  FAILED_TO_ADD_VIDEO: "Failed to add video",
+  FAILED_TO_UPDATE_VIDEO: "Failed to update video",
+  FAILED_TO_DELETE_VIDEO: "Failed to delete video",
+  FAILED_TO_FETCH_VIDEOS: "Failed to fetch videos",
+  SERVER_ERROR_WHILE_FETCHING_VIDEOS: "Server error while fetching videos",
 };
 
 const INFO_MESSAGES = {
@@ -305,6 +386,48 @@ const VALIDATION_MESSAGES = {
   CNG_PRICE_INVALID: "cng_price must be a valid number",
   CNG_PRICE_NEGATIVE: "cng_price cannot be negative",
   CNG_PRICE_TOO_HIGH: "cng_price cannot exceed 1000",
+
+  // Garage validation messages
+  VEHICLE_NUMBER_REQUIRED: "vehicle_number is required",
+  VEHICLE_NUMBER_INVALID: "vehicle_number must be in valid format (e.g., UP32AB1234)",
+
+  // Trending Cars validation messages
+  HIT_TYPE_REQUIRED: "hit_type is required",
+  HIT_TYPE_INVALID: "hit_type must be 'add', 'delete', or 'fetch'",
+  CAR_ID_REQUIRED: "car_id is required",
+  CAR_ID_LENGTH: "car_id must be between 1 and 50 characters",
+
+  // Vehicle Comparison validation messages
+  COMPARISON_ID_REQUIRED: "comparison_id is required",
+  COMPARISON_ID_LENGTH: "comparison_id must be between 1 and 50 characters",
+
+  // Tips and Tricks validation messages
+  TIP_ID_REQUIRED: "tip_id is required",
+  TIP_ID_LENGTH: "tip_id must be between 1 and 50 characters",
+
+  // News validation messages
+  NEWS_BANNER_REQUIRED: "banner is required",
+  NEWS_BANNER_LENGTH: "banner must be between 1 and 500 characters",
+  NEWS_TYPE_REQUIRED: "news_type is required",
+  NEWS_TYPE_INVALID: "news_type must be one of: automotive, technology, safety, environment, business, government, general, breaking, featured",
+  NEWS_HEADING_REQUIRED: "heading is required",
+  NEWS_HEADING_LENGTH: "heading must be between 1 and 200 characters",
+  NEWS_CONTENT_REQUIRED: "news content is required",
+  NEWS_CONTENT_LENGTH: "news content must be between 1 and 10000 characters",
+  NEWS_ID_REQUIRED: "news_id is required",
+  NEWS_ID_LENGTH: "news_id must be between 1 and 50 characters",
+
+  // Pagination validation messages
+  LIMIT_INVALID: "limit must be a number between 1 and 100",
+  PAGE_INVALID: "page must be a positive number",
+  SKIP_INVALID: "skip must be a non-negative number",
+
+  // QR Videos validation messages
+  TUTORIAL_VIDEO_ID_REQUIRED: "tutorial_video_id is required",
+  TUTORIAL_VIDEO_ID_LENGTH: "tutorial_video_id must be between 1 and 50 characters",
+  VIDEO_TITLE_LENGTH: "title must be between 1 and 200 characters",
+  TUTORIAL_VIDEO_LENGTH: "tutorial_video must be between 1 and 500 characters",
+  TUTORIAL_THUMBNAIL_LENGTH: "tutorial_thumbnail must be between 1 and 500 characters",
 };
 
 module.exports = {

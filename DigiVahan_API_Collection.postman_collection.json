@@ -838,7 +838,7 @@
       "name": "User Management APIs",
       "item": [
         {
-          "name": "Suspend User",
+          "name": "Suspend User - Email",
           "request": {
             "method": "POST",
             "header": [
@@ -849,19 +849,19 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"user_id\": \"507f1f77bcf86cd799439011\",\n  \"suspend_until\": \"2025-08-20T12:00:00Z\",\n  \"reason\": \"Violation of terms and conditions\"\n}"
+              "raw": "{\n  \"user_id\": \"sumitsaini576@gmail.com\",\n  \"suspend_until\": \"2025-08-20T12:00:00Z\",\n  \"reason\": \"Violation of terms and conditions\"\n}"
             },
             "url": {
               "raw": "{{base_url}}/api/auth/suspend-user",
               "host": ["{{base_url}}"],
               "path": ["api", "auth", "suspend-user"]
             },
-            "description": "Suspend a user for a specific time period"
+            "description": "Suspend a user for a specific time period using email"
           },
           "response": []
         },
         {
-          "name": "Remove User Suspension",
+          "name": "Suspend User - Phone",
           "request": {
             "method": "POST",
             "header": [
@@ -872,14 +872,208 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"user_id\": \"507f1f77bcf86cd799439011\"\n}"
+              "raw": "{\n  \"user_id\": \"9876543210\",\n  \"suspend_until\": \"2025-08-20T12:00:00Z\",\n  \"reason\": \"Violation of terms and conditions\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/suspend-user",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "suspend-user"]
+            },
+            "description": "Suspend a user for a specific time period using phone number"
+          },
+          "response": []
+        },
+        {
+          "name": "Remove User Suspension - Email",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": \"sumitsaini576@gmail.com\"\n}"
             },
             "url": {
               "raw": "{{base_url}}/api/auth/remove-suspension",
               "host": ["{{base_url}}"],
               "path": ["api", "auth", "remove-suspension"]
             },
-            "description": "Remove suspension from a user"
+            "description": "Remove suspension from a user using email"
+          },
+          "response": []
+        },
+        {
+          "name": "Remove User Suspension - Phone",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": \"9876543210\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/remove-suspension",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "remove-suspension"]
+            },
+            "description": "Remove suspension from a user using phone number"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Fuel Price Management APIs",
+      "item": [
+        {
+          "name": "Fuel Price - Get All Prices",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/fuel-price",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "fuel-price"]
+            },
+            "description": "Get all fuel prices across all states"
+          },
+          "response": []
+        },
+        {
+          "name": "Fuel Price - Get by State",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"state\": \"UTTAR_PRADESH\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/fuel-price",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "fuel-price"]
+            },
+            "description": "Get fuel price for a specific state"
+          },
+          "response": []
+        },
+        {
+          "name": "Fuel Price - Update State Prices",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"state\": \"UTTAR_PRADESH\",\n  \"petrol_price\": 97.45,\n  \"diesel_price\": 89.75,\n  \"cng_price\": 74.00\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/fuel-price",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "fuel-price"]
+            },
+            "description": "Update fuel prices for a specific state"
+          },
+          "response": []
+        },
+        {
+          "name": "Fuel Price - Update Delhi Prices",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"state\": \"DELHI\",\n  \"petrol_price\": 96.72,\n  \"diesel_price\": 89.62,\n  \"cng_price\": 73.59\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/fuel-price",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "fuel-price"]
+            },
+            "description": "Update fuel prices for Delhi"
+          },
+          "response": []
+        },
+        {
+          "name": "Fuel Price - Update Maharashtra Prices",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"state\": \"MAHARASHTRA\",\n  \"petrol_price\": 106.31,\n  \"diesel_price\": 94.27,\n  \"cng_price\": 75.00\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/fuel-price",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "fuel-price"]
+            },
+            "description": "Update fuel prices for Maharashtra"
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Fuel Prices (Alternative Endpoint)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/fuel-price/all",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "fuel-price", "all"]
+            },
+            "description": "Get all fuel prices using GET endpoint"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Fuel Price by State (Alternative Endpoint)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/fuel-price/state/UTTAR_PRADESH",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "fuel-price", "state", "UTTAR_PRADESH"]
+            },
+            "description": "Get fuel price for specific state using GET endpoint"
           },
           "response": []
         }
@@ -1189,7 +1383,7 @@
           "name": "Complete User Suspension Flow",
           "item": [
             {
-              "name": "1. Suspend User",
+              "name": "1. Suspend User (Email)",
               "request": {
                 "method": "POST",
                 "header": [
@@ -1200,7 +1394,7 @@
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"user_id\": \"{{user_id}}\",\n  \"suspend_until\": \"2025-08-20T12:00:00Z\",\n  \"reason\": \"Test suspension for API validation\"\n}"
+                  "raw": "{\n  \"user_id\": \"test@example.com\",\n  \"suspend_until\": \"2025-08-20T12:00:00Z\",\n  \"reason\": \"Test suspension for API validation\"\n}"
                 },
                 "url": {
                   "raw": "{{base_url}}/api/auth/suspend-user",
@@ -1210,7 +1404,7 @@
               }
             },
             {
-              "name": "2. Remove User Suspension",
+              "name": "2. Remove User Suspension (Email)",
               "request": {
                 "method": "POST",
                 "header": [
@@ -1221,12 +1415,113 @@
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"user_id\": \"{{user_id}}\"\n}"
+                  "raw": "{\n  \"user_id\": \"test@example.com\"\n}"
                 },
                 "url": {
                   "raw": "{{base_url}}/api/auth/remove-suspension",
                   "host": ["{{base_url}}"],
                   "path": ["api", "auth", "remove-suspension"]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Complete Fuel Price Management Flow",
+          "item": [
+            {
+              "name": "1. Get All Fuel Prices",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/v1/fuel-price",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "v1", "fuel-price"]
+                }
+              }
+            },
+            {
+              "name": "2. Update Uttar Pradesh Fuel Prices",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"state\": \"UTTAR_PRADESH\",\n  \"petrol_price\": 97.45,\n  \"diesel_price\": 89.75,\n  \"cng_price\": 74.00\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/v1/fuel-price",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "v1", "fuel-price"]
+                }
+              }
+            },
+            {
+              "name": "3. Get Uttar Pradesh Fuel Price",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"state\": \"UTTAR_PRADESH\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/v1/fuel-price",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "v1", "fuel-price"]
+                }
+              }
+            },
+            {
+              "name": "4. Update Delhi Fuel Prices",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"state\": \"DELHI\",\n  \"petrol_price\": 96.72,\n  \"diesel_price\": 89.62,\n  \"cng_price\": 73.59\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/v1/fuel-price",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "v1", "fuel-price"]
+                }
+              }
+            },
+            {
+              "name": "5. Get All Updated Fuel Prices",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/fuel-price/all",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "v1", "fuel-price", "all"]
                 }
               }
             }
@@ -1392,6 +1687,740 @@
           ]
         }
       ]
+    },
+    {
+      "name": "Garage Management APIs",
+      "item": [
+        {
+          "name": "Add Vehicle to Garage",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": \"user_98765\",\n  \"vehicle_number\": \"UP32AB1234\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/garage/add-vehicle",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "garage", "add-vehicle"]
+            },
+            "description": "Add vehicle details from RTO to user's garage for tracking important dates"
+          },
+          "response": []
+        },
+        {
+          "name": "Remove Vehicle from Garage",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": \"user_98765\",\n  \"vehicle_number\": \"DL5CA1234\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/garage/remove-vehicle",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "garage", "remove-vehicle"]
+            },
+            "description": "Remove a vehicle from user's garage"
+          },
+          "response": []
+        },
+        {
+          "name": "Get User Garage",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/garage/{{user_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "garage", "{{user_id}}"]
+            },
+            "description": "Get all vehicles in user's garage"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Trending Cars APIs",
+      "item": [
+        {
+          "name": "Trending Cars - Add",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"hit_type\": \"add\",\n  \"brand_name\": \"Hyundai\",\n  \"model_name\": \"Tucson\",\n  \"type\": \"Premium Midsize SUV\",\n  \"price\": 2927000,\n  \"price_display\": \"₹29.27 Lakh onwards\",\n  \"mileage\": \"35 kmpl\",\n  \"top_speed\": \"212 km/h\",\n  \"image_url\": \"https://example.com/images/tucson_blue.png\",\n  \"specifications\": {\n    \"engine_capacity\": \"1997 cc\",\n    \"transmission\": \"Automatic (AMT)\",\n    \"fuel_tank_capacity\": \"37 Liters\",\n    \"seat_height\": \"450 mm\",\n    \"kerb_weight\": \"1750 kg\"\n  },\n  \"detailed_specifications\": {\n    \"max_power\": \"89 bhp\",\n    \"max_torque\": \"120 Nm\",\n    \"riding_mode\": \"Eco, Normal, Sport\",\n    \"gear_shifting_pattern\": \"6-speed automatic\"\n  },\n  \"dimensions\": {\n    \"bootspace\": \"420 Liters\",\n    \"ground_clearance\": \"163 mm\",\n    \"length\": \"3999 mm\",\n    \"width\": \"1735 mm\",\n    \"height\": \"1525 mm\"\n  },\n  \"features\": {\n    \"air_conditioner\": true,\n    \"central_locking\": \"Keyless\",\n    \"power_windows\": \"Front & Rear\",\n    \"headrest\": \"Front & Rear\",\n    \"parking_assist\": \"Reverse Camera with Guidance\",\n    \"cruise_control\": true,\n    \"music_system_count\": 1,\n    \"apple_carplay\": \"Wireless\",\n    \"android_auto\": \"Wireless\",\n    \"abs\": true,\n    \"sunroof\": false,\n    \"third_row_ac\": false,\n    \"airbags\": [\n      \"Driver\",\n      \"Front Passenger\",\n      \"Curtain\",\n      \"Side\",\n      \"Rear Passenger\"\n    ]\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/user/trending-cars",
+              "host": ["{{base_url}}"],
+              "path": ["api", "user", "trending-cars"]
+            },
+            "description": "Add a new car to the trending cars list"
+          },
+          "response": []
+        },
+        {
+          "name": "Trending Cars - Delete",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"hit_type\": \"delete\",\n  \"car_id\": \"car_001\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/user/trending-cars",
+              "host": ["{{base_url}}"],
+              "path": ["api", "user", "trending-cars"]
+            },
+            "description": "Delete a car from the trending cars list"
+          },
+          "response": []
+        },
+        {
+          "name": "Trending Cars - Fetch All",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"hit_type\": \"fetch\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/user/trending-cars",
+              "host": ["{{base_url}}"],
+              "path": ["api", "user", "trending-cars"]
+            },
+            "description": "Fetch all trending cars from the database"
+          },
+          "response": []
+        },
+        {
+          "name": "Fetch Top Trending Vehicles",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/add-vehicle-to-top_trending",
+              "host": ["{{base_url}}"],
+              "path": ["api", "add-vehicle-to-top_trending"]
+            },
+            "description": "Fetch top 4 trending vehicles from the database"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Vehicle Comparison APIs",
+      "item": [
+        {
+          "name": "Compare Vehicles - Create Comparison",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"car_1\": \"car_001\",\n  \"car_2\": \"car_002\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/vehicles/compare",
+              "host": ["{{base_url}}"],
+              "path": ["api", "vehicles", "compare"]
+            },
+            "description": "Create a new comparison between two vehicles"
+          },
+          "response": []
+        },
+        {
+          "name": "Compare Vehicles - Get All Comparisons",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/vehicles/compare",
+              "host": ["{{base_url}}"],
+              "path": ["api", "vehicles", "compare"]
+            },
+            "description": "Get all vehicle comparisons (no parameters)"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Tips & Tricks APIs",
+      "item": [
+        {
+          "name": "Tips & Tricks - Add New",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"banner_url\": \"https://yourcdn.com/images/tyre-check.jpg\",\n  \"title\": \"Tyre Maintenance Tips\",\n  \"summary\": \"Tyres play a major role in road safety. Here are some quick maintenance tips.\",\n  \"points\": [\n    {\n      \"icon\": \"https://yourcdn.com/icons/tyre-pressure.png\",\n      \"message\": \"Check tyre pressure weekly.\"\n    },\n    {\n      \"icon\": \"https://yourcdn.com/icons/tyre-rotation.png\",\n      \"message\": \"Rotate tyres every 10,000 km.\"\n    },\n    {\n      \"icon\": \"https://yourcdn.com/icons/overload.png\",\n      \"message\": \"Avoid overloading your car.\"\n    },\n    {\n      \"icon\": \"https://yourcdn.com/icons/tyre-wear.png\",\n      \"message\": \"Check for uneven wear patterns.\"\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/tips-tricks",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "tips-tricks"]
+            },
+            "description": "Add a new tip to the tips and tricks collection"
+          },
+          "response": []
+        },
+        {
+          "name": "Tips & Tricks - Update Existing",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tip_id\": \"tt_102\",\n  \"banner_url\": \"https://yourcdn.com/images/tyre-check.jpg\",\n  \"title\": \"Tyre Maintenance Tips\",\n  \"summary\": \"Tyres play a major role in road safety. Here are some quick maintenance tips.\",\n  \"points\": [\n    {\n      \"icon\": \"https://yourcdn.com/icons/tyre-pressure.png\",\n      \"message\": \"Check tyre pressure weekly.\"\n    },\n    {\n      \"icon\": \"https://yourcdn.com/icons/tyre-rotation.png\",\n      \"message\": \"Rotate tyres every 10,000 km.\"\n    },\n    {\n      \"icon\": \"https://yourcdn.com/icons/overload.png\",\n      \"message\": \"Avoid overloading your car.\"\n    },\n    {\n      \"icon\": \"https://yourcdn.com/icons/tyre-wear.png\",\n      \"message\": \"Check for uneven wear patterns.\"\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/tips-tricks",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "tips-tricks"]
+            },
+            "description": "Update an existing tip in the tips and tricks collection"
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Tips & Tricks",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/tips-tricks-list",
+              "host": ["{{base_url}}"],
+              "path": ["api", "tips-tricks-list"]
+            },
+            "description": "Get all vehicle tips and tricks sorted by creation date"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "News Management APIs",
+      "item": [
+        {
+          "name": "Post News",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"banner\": \"https://yourcdn.com/images/automotive-news-banner.jpg\",\n  \"news_type\": \"automotive\",\n  \"heading\": \"New Electric Vehicle Technology Revolutionizes Transportation\",\n  \"news\": \"<h2>Revolutionary EV Technology</h2><p>In a groundbreaking development, automotive manufacturers have unveiled new electric vehicle technology that promises to revolutionize transportation. The new system features:</p><ul><li>Extended battery life up to 500 miles</li><li>Fast charging in under 15 minutes</li><li>Advanced autonomous driving capabilities</li></ul><p>This technology is expected to be available in production vehicles by 2025.</p>\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/admin/news-post",
+              "host": ["{{base_url}}"],
+              "path": ["api", "admin", "news-post"]
+            },
+            "description": "Post new news article with banner, type, heading, and HTML content"
+          },
+          "response": []
+        },
+        {
+          "name": "Get News List",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/user/news/list?limit=10&page=1&news_type=automotive",
+              "host": ["{{base_url}}"],
+              "path": ["api", "user", "news", "list"],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "news_type",
+                  "value": "automotive"
+                }
+              ]
+            },
+            "description": "Get news list with pagination and optional filtering by news type"
+          },
+          "response": []
+        },
+        {
+          "name": "Get News by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/user/news/{{news_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "user", "news", "{{news_id}}"]
+            },
+            "description": "Get specific news article by ID"
+          },
+          "response": []
+        },
+        {
+          "name": "Update News",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"banner\": \"https://yourcdn.com/images/updated-banner.jpg\",\n  \"news_type\": \"technology\",\n  \"heading\": \"Updated News Title\",\n  \"news\": \"<p>Updated news content with new information.</p>\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/admin/news/{{news_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "admin", "news", "{{news_id}}"]
+            },
+            "description": "Update existing news article"
+          },
+          "response": []
+        },
+        {
+          "name": "Delete News",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/admin/news/{{news_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "admin", "news", "{{news_id}}"]
+            },
+            "description": "Delete news article by ID"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "QR Benefit Videos APIs",
+      "item": [
+        {
+          "name": "QR Videos - Add New Video",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"QR Code Benefits Explained\",\n  \"tutorial_video\": \"https://www.youtube.com/watch?v=abcd1234\",\n  \"tutorial_thumbnail\": \"https://yourcdn.com/images/qr-video-thumbnail.jpg\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/qr-benefit-videos",
+              "host": ["{{base_url}}"],
+              "path": ["api", "qr-benefit-videos"]
+            },
+            "description": "Add new QR benefit video to the collection"
+          },
+          "response": []
+        },
+        {
+          "name": "QR Videos - Update Video",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tutorial_video_id\": \"qr_video_001\",\n  \"title\": \"Updated QR Code Benefits Explained\",\n  \"tutorial_video\": \"https://www.youtube.com/watch?v=updated1234\",\n  \"tutorial_thumbnail\": \"https://yourcdn.com/images/updated-thumbnail.jpg\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/qr-benefit-videos",
+              "host": ["{{base_url}}"],
+              "path": ["api", "qr-benefit-videos"]
+            },
+            "description": "Update existing QR benefit video"
+          },
+          "response": []
+        },
+        {
+          "name": "QR Videos - Delete Video",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tutorial_video_id\": \"qr_video_001\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/qr-benefit-videos",
+              "host": ["{{base_url}}"],
+              "path": ["api", "qr-benefit-videos"]
+            },
+            "description": "Delete QR benefit video by ID"
+          },
+          "response": []
+        },
+        {
+          "name": "Get QR Benefit Videos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/qr-benefit-videos",
+              "host": ["{{base_url}}"],
+              "path": ["api", "qr-benefit-videos"]
+            },
+            "description": "Fetch all QR benefit videos with metadata"
+          },
+          "response": []
+        },
+        {
+          "name": "Get QR Video by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/qr-benefit-videos/{{tutorial_video_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "qr-benefit-videos", "{{tutorial_video_id}}"]
+            },
+            "description": "Get specific QR benefit video by ID"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "New API Test Scenarios",
+      "item": [
+        {
+          "name": "Complete Garage Management Flow",
+          "item": [
+            {
+              "name": "1. Add Vehicle to Garage",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"user_id\": \"{{user_id}}\",\n  \"vehicle_number\": \"TEST123\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/v1/garage/add-vehicle",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "v1", "garage", "add-vehicle"]
+                }
+              }
+            },
+            {
+              "name": "2. Get User Garage",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/garage/{{user_id}}",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "v1", "garage", "{{user_id}}"]
+                }
+              }
+            },
+            {
+              "name": "3. Remove Vehicle from Garage",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"user_id\": \"{{user_id}}\",\n  \"vehicle_number\": \"TEST123\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/v1/garage/remove-vehicle",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "v1", "garage", "remove-vehicle"]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Complete Trending Cars Flow",
+          "item": [
+            {
+              "name": "1. Add Trending Car",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"hit_type\": \"add\",\n  \"brand_name\": \"Test Brand\",\n  \"model_name\": \"Test Model\",\n  \"type\": \"Test Type\",\n  \"price\": 1000000,\n  \"price_display\": \"₹10 Lakh onwards\",\n  \"mileage\": \"20 kmpl\",\n  \"top_speed\": \"180 km/h\",\n  \"image_url\": \"https://example.com/test-image.png\",\n  \"specifications\": {\n    \"engine_capacity\": \"1500 cc\",\n    \"transmission\": \"Manual\",\n    \"fuel_tank_capacity\": \"40 Liters\"\n  },\n  \"detailed_specifications\": {\n    \"max_power\": \"100 bhp\",\n    \"max_torque\": \"150 Nm\"\n  },\n  \"dimensions\": {\n    \"length\": \"4000 mm\",\n    \"width\": \"1700 mm\",\n    \"height\": \"1500 mm\"\n  },\n  \"features\": {\n    \"air_conditioner\": true,\n    \"abs\": true,\n    \"airbags\": [\"Driver\", \"Front Passenger\"]\n  }\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/user/trending-cars",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "user", "trending-cars"]
+                }
+              }
+            },
+            {
+              "name": "2. Fetch All Trending Cars",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"hit_type\": \"fetch\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/user/trending-cars",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "user", "trending-cars"]
+                }
+              }
+            },
+            {
+              "name": "3. Get Top Trending Vehicles",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/add-vehicle-to-top_trending",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "add-vehicle-to-top_trending"]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Complete News Management Flow",
+          "item": [
+            {
+              "name": "1. Post News",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"banner\": \"https://yourcdn.com/images/test-news-banner.jpg\",\n  \"news_type\": \"automotive\",\n  \"heading\": \"Test News Article\",\n  \"news\": \"<h2>Test News</h2><p>This is a test news article for API validation.</p>\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/admin/news-post",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "admin", "news-post"]
+                }
+              }
+            },
+            {
+              "name": "2. Get News List",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/user/news/list",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "user", "news", "list"]
+                }
+              }
+            },
+            {
+              "name": "3. Get News by Type",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/user/news/list?news_type=automotive",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "user", "news", "list"],
+                  "query": [
+                    {
+                      "key": "news_type",
+                      "value": "automotive"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Complete QR Videos Flow",
+          "item": [
+            {
+              "name": "1. Add QR Video",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"Test QR Benefits Video\",\n  \"tutorial_video\": \"https://www.youtube.com/watch?v=test123\",\n  \"tutorial_thumbnail\": \"https://yourcdn.com/images/test-thumbnail.jpg\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/qr-benefit-videos",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "qr-benefit-videos"]
+                }
+              }
+            },
+            {
+              "name": "2. Get All QR Videos",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/qr-benefit-videos",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "qr-benefit-videos"]
+                }
+              }
+            },
+            {
+              "name": "3. Update QR Video",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"tutorial_video_id\": \"{{tutorial_video_id}}\",\n  \"title\": \"Updated Test QR Benefits Video\",\n  \"tutorial_video\": \"https://www.youtube.com/watch?v=updated123\",\n  \"tutorial_thumbnail\": \"https://yourcdn.com/images/updated-thumbnail.jpg\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/qr-benefit-videos",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "qr-benefit-videos"]
+                }
+              }
+            }
+          ]
+        }
+      ]
     }
   ],
   "event": [
@@ -1441,6 +2470,31 @@
           "        if (responseJson.user && responseJson.user.basic_details) {",
           "            pm.environment.set('user_id', responseJson.user._id || 'extracted-user-id');",
           "        }",
+          "        ",
+          "        // Extract news_id from news creation response",
+          "        if (responseJson.data && responseJson.data.news_id) {",
+          "            pm.environment.set('news_id', responseJson.data.news_id);",
+          "        }",
+          "        ",
+          "        // Extract tutorial_video_id from QR video creation response",
+          "        if (responseJson.data && responseJson.data.tutorial_video_id) {",
+          "            pm.environment.set('tutorial_video_id', responseJson.data.tutorial_video_id);",
+          "        }",
+          "        ",
+          "        // Extract car_id from trending cars response",
+          "        if (responseJson.data && responseJson.data.car_id) {",
+          "            pm.environment.set('car_id', responseJson.data.car_id);",
+          "        }",
+          "        ",
+          "        // Extract comparison_id from vehicle comparison response",
+          "        if (responseJson.data && responseJson.data.comparison_id) {",
+          "            pm.environment.set('comparison_id', responseJson.data.comparison_id);",
+          "        }",
+          "        ",
+          "        // Extract tip_id from tips and tricks response",
+          "        if (responseJson.data && responseJson.data.tip_id) {",
+          "            pm.environment.set('tip_id', responseJson.data.tip_id);",
+          "        }",
           "    } catch (e) {",
           "        console.log('Error parsing response:', e);",
           "    }",
@@ -1467,6 +2521,31 @@
     },
     {
       "key": "verification_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "news_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "tutorial_video_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "car_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "comparison_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "tip_id",
       "value": "",
       "type": "string"
     }

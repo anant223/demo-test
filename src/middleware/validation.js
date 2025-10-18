@@ -827,6 +827,271 @@ const commonValidations = {
         return true;
       });
   },
+
+  // Vehicle number validation
+  vehicleNumber: (field = "vehicle_number") => {
+    const { body } = require("express-validator");
+    return body(field)
+      .notEmpty()
+      .withMessage(VALIDATION_MESSAGES.VEHICLE_NUMBER_REQUIRED)
+      .matches(/^[A-Z]{2}[0-9]{2}[A-Z]{1,2}[0-9]{4}$/)
+      .withMessage(VALIDATION_MESSAGES.VEHICLE_NUMBER_INVALID)
+      .trim();
+  },
+
+  // User ID parameter validation (for URL params)
+  userIdParam: (field = "user_id") => {
+    const { param } = require("express-validator");
+    return param(field)
+      .notEmpty()
+      .withMessage(VALIDATION_MESSAGES.USER_ID_REQUIRED)
+      .isLength({ min: 1, max: 100 })
+      .withMessage(VALIDATION_MESSAGES.USER_ID_LENGTH);
+  },
+
+  // Hit type validation for trending cars
+  hitType: (field = "hit_type") => {
+    const { body } = require("express-validator");
+    return body(field)
+      .notEmpty()
+      .withMessage(VALIDATION_MESSAGES.HIT_TYPE_REQUIRED)
+      .isIn(["add", "delete", "fetch"])
+      .withMessage(VALIDATION_MESSAGES.HIT_TYPE_INVALID)
+      .trim();
+  },
+
+  // Car ID parameter validation (for URL params)
+  carIdParam: (field = "car_id") => {
+    const { param } = require("express-validator");
+    return param(field)
+      .notEmpty()
+      .withMessage(VALIDATION_MESSAGES.CAR_ID_REQUIRED)
+      .isLength({ min: 1, max: 50 })
+      .withMessage(VALIDATION_MESSAGES.CAR_ID_LENGTH);
+  },
+
+  // Car ID validation (for request body)
+  carId: (field = "car_id") => {
+    const { body } = require("express-validator");
+    return body(field)
+      .notEmpty()
+      .withMessage(VALIDATION_MESSAGES.CAR_ID_REQUIRED)
+      .isLength({ min: 1, max: 50 })
+      .withMessage(VALIDATION_MESSAGES.CAR_ID_LENGTH);
+  },
+
+  // Optional Car ID validation (for request body)
+  optionalCarId: (field = "car_id") => {
+    const { body } = require("express-validator");
+    return body(field)
+      .optional()
+      .isLength({ min: 1, max: 50 })
+      .withMessage(VALIDATION_MESSAGES.CAR_ID_LENGTH);
+  },
+
+  // Comparison ID parameter validation (for URL params)
+  comparisonIdParam: (field = "comparison_id") => {
+    const { param } = require("express-validator");
+    return param(field)
+      .notEmpty()
+      .withMessage(VALIDATION_MESSAGES.COMPARISON_ID_REQUIRED)
+      .isLength({ min: 1, max: 50 })
+      .withMessage(VALIDATION_MESSAGES.COMPARISON_ID_LENGTH);
+  },
+
+  // Tip ID parameter validation (for URL params)
+  tipIdParam: (field = "tip_id") => {
+    const { param } = require("express-validator");
+    return param(field)
+      .notEmpty()
+      .withMessage(VALIDATION_MESSAGES.TIP_ID_REQUIRED)
+      .isLength({ min: 1, max: 50 })
+      .withMessage(VALIDATION_MESSAGES.TIP_ID_LENGTH);
+  },
+
+  // Optional Tip ID validation (for request body)
+  optionalTipId: (field = "tip_id") => {
+    const { body } = require("express-validator");
+    return body(field)
+      .optional()
+      .isLength({ min: 1, max: 50 })
+      .withMessage(VALIDATION_MESSAGES.TIP_ID_LENGTH);
+  },
+
+  // News Banner validation
+  newsBanner: (field = "banner") => {
+    const { body } = require("express-validator");
+    return body(field)
+      .notEmpty()
+      .withMessage(VALIDATION_MESSAGES.NEWS_BANNER_REQUIRED)
+      .isLength({ min: 1, max: 500 })
+      .withMessage(VALIDATION_MESSAGES.NEWS_BANNER_LENGTH);
+  },
+
+  // Optional News Banner validation
+  optionalNewsBanner: (field = "banner") => {
+    const { body } = require("express-validator");
+    return body(field)
+      .optional()
+      .isLength({ min: 1, max: 500 })
+      .withMessage(VALIDATION_MESSAGES.NEWS_BANNER_LENGTH);
+  },
+
+  // News Type validation
+  newsType: (field = "news_type") => {
+    const { body } = require("express-validator");
+    return body(field)
+      .notEmpty()
+      .withMessage(VALIDATION_MESSAGES.NEWS_TYPE_REQUIRED)
+      .isIn(["automotive", "technology", "safety", "environment", "business", "government", "general", "breaking", "featured"])
+      .withMessage(VALIDATION_MESSAGES.NEWS_TYPE_INVALID);
+  },
+
+  // Optional News Type validation
+  optionalNewsType: (field = "news_type") => {
+    const { body, query } = require("express-validator");
+    return [
+      body(field)
+        .optional()
+        .isIn(["automotive", "technology", "safety", "environment", "business", "government", "general", "breaking", "featured"])
+        .withMessage(VALIDATION_MESSAGES.NEWS_TYPE_INVALID),
+      query(field)
+        .optional()
+        .isIn(["automotive", "technology", "safety", "environment", "business", "government", "general", "breaking", "featured"])
+        .withMessage(VALIDATION_MESSAGES.NEWS_TYPE_INVALID)
+    ];
+  },
+
+  // News Heading validation
+  newsHeading: (field = "heading") => {
+    const { body } = require("express-validator");
+    return body(field)
+      .notEmpty()
+      .withMessage(VALIDATION_MESSAGES.NEWS_HEADING_REQUIRED)
+      .isLength({ min: 1, max: 200 })
+      .withMessage(VALIDATION_MESSAGES.NEWS_HEADING_LENGTH);
+  },
+
+  // Optional News Heading validation
+  optionalNewsHeading: (field = "heading") => {
+    const { body } = require("express-validator");
+    return body(field)
+      .optional()
+      .isLength({ min: 1, max: 200 })
+      .withMessage(VALIDATION_MESSAGES.NEWS_HEADING_LENGTH);
+  },
+
+  // News Content validation
+  newsContent: (field = "news") => {
+    const { body } = require("express-validator");
+    return body(field)
+      .notEmpty()
+      .withMessage(VALIDATION_MESSAGES.NEWS_CONTENT_REQUIRED)
+      .isLength({ min: 1, max: 10000 })
+      .withMessage(VALIDATION_MESSAGES.NEWS_CONTENT_LENGTH);
+  },
+
+  // Optional News Content validation
+  optionalNewsContent: (field = "news") => {
+    const { body } = require("express-validator");
+    return body(field)
+      .optional()
+      .isLength({ min: 1, max: 10000 })
+      .withMessage(VALIDATION_MESSAGES.NEWS_CONTENT_LENGTH);
+  },
+
+  // News ID parameter validation (for URL params)
+  newsIdParam: (field = "news_id") => {
+    const { param } = require("express-validator");
+    return param(field)
+      .notEmpty()
+      .withMessage(VALIDATION_MESSAGES.NEWS_ID_REQUIRED)
+      .isLength({ min: 1, max: 50 })
+      .withMessage(VALIDATION_MESSAGES.NEWS_ID_LENGTH);
+  },
+
+  // News Type parameter validation (for URL params)
+  newsTypeParam: (field = "news_type") => {
+    const { param } = require("express-validator");
+    return param(field)
+      .notEmpty()
+      .withMessage(VALIDATION_MESSAGES.NEWS_TYPE_REQUIRED)
+      .isIn(["automotive", "technology", "safety", "environment", "business", "government", "general", "breaking", "featured"])
+      .withMessage(VALIDATION_MESSAGES.NEWS_TYPE_INVALID);
+  },
+
+  // Optional limit validation (for query params)
+  optionalLimit: (field = "limit") => {
+    const { query } = require("express-validator");
+    return query(field)
+      .optional()
+      .isInt({ min: 1, max: 100 })
+      .withMessage(VALIDATION_MESSAGES.LIMIT_INVALID);
+  },
+
+  // Optional page validation (for query params)
+  optionalPage: (field = "page") => {
+    const { query } = require("express-validator");
+    return query(field)
+      .optional()
+      .isInt({ min: 1 })
+      .withMessage(VALIDATION_MESSAGES.PAGE_INVALID);
+  },
+
+  // Tutorial Video ID validation (for request body)
+  optionalTutorialVideoId: (field = "tutorial_video_id") => {
+    const { body } = require("express-validator");
+    return body(field)
+      .optional()
+      .isLength({ min: 1, max: 50 })
+      .withMessage(VALIDATION_MESSAGES.TUTORIAL_VIDEO_ID_LENGTH);
+  },
+
+  // Tutorial Video ID parameter validation (for URL params)
+  tutorialVideoIdParam: (field = "tutorial_video_id") => {
+    const { param } = require("express-validator");
+    return param(field)
+      .notEmpty()
+      .withMessage(VALIDATION_MESSAGES.TUTORIAL_VIDEO_ID_REQUIRED)
+      .isLength({ min: 1, max: 50 })
+      .withMessage(VALIDATION_MESSAGES.TUTORIAL_VIDEO_ID_LENGTH);
+  },
+
+  // Video Title validation
+  optionalVideoTitle: (field = "title") => {
+    const { body } = require("express-validator");
+    return body(field)
+      .optional()
+      .isLength({ min: 1, max: 200 })
+      .withMessage(VALIDATION_MESSAGES.VIDEO_TITLE_LENGTH);
+  },
+
+  // Tutorial Video URL validation
+  optionalTutorialVideo: (field = "tutorial_video") => {
+    const { body } = require("express-validator");
+    return body(field)
+      .optional()
+      .isLength({ min: 1, max: 500 })
+      .withMessage(VALIDATION_MESSAGES.TUTORIAL_VIDEO_LENGTH);
+  },
+
+  // Tutorial Thumbnail validation
+  optionalTutorialThumbnail: (field = "tutorial_thumbnail") => {
+    const { body } = require("express-validator");
+    return body(field)
+      .optional()
+      .isLength({ min: 1, max: 500 })
+      .withMessage(VALIDATION_MESSAGES.TUTORIAL_THUMBNAIL_LENGTH);
+  },
+
+  // Optional skip validation (for query params)
+  optionalSkip: (field = "skip") => {
+    const { query } = require("express-validator");
+    return query(field)
+      .optional()
+      .isInt({ min: 0 })
+      .withMessage(VALIDATION_MESSAGES.SKIP_INVALID);
+  },
 };
 
 module.exports = {

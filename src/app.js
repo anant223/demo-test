@@ -11,6 +11,15 @@ const emailRoutes = require("./routes/email.route.js");
 const policiesRoutes = require("./routes/policies.route.js");
 const qrRoutes = require("./routes/qr.route.js");
 const fuelRoutes = require("./routes/fuel.route.js");
+const garageRoutes = require("./routes/garage.route.js");
+const trendingCarsRoutes = require("./routes/trendingCars.route.js");
+const fetchTrendingRoutes = require("./routes/fetchTrending.route.js");
+const vehicleComparisonRoutes = require("./routes/vehicleComparison.route.js");
+const tipsTricksRoutes = require("./routes/tipsTricks.route.js");
+const getTipsRoutes = require("./routes/getTips.route.js");
+const newsRoutes = require("./routes/news.route.js");
+const getNewsRoutes = require("./routes/getNews.route.js");
+const qrVideosRoutes = require("./routes/qrVideos.route.js");
 
 const app = express();
 
@@ -42,6 +51,15 @@ app.use("/api/email", emailRoutes);
 app.use("/api/admin", policiesRoutes);
 app.use("/api", qrRoutes);
 app.use("/api", fuelRoutes);
+app.use("/api", garageRoutes);
+app.use("/api", trendingCarsRoutes);
+app.use("/api", fetchTrendingRoutes);
+app.use("/api", vehicleComparisonRoutes);
+app.use("/api", tipsTricksRoutes);
+app.use("/api", getTipsRoutes);
+app.use("/api", newsRoutes);
+app.use("/api", getNewsRoutes);
+app.use("/api", qrVideosRoutes);
 
 // For Vercel serverless functions
 if (process.env.VERCEL === "1") {

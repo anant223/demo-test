@@ -6,6 +6,11 @@ const AppKeys = require("../src/models/AppKeys");
 const DeviceData = require("../src/models/DeviceData");
 const QRAssignment = require("../src/models/QRAssignment");
 const FuelPrice = require("../src/models/FuelPrice");
+const TrendingCars = require("../src/models/TrendingCars");
+const VehicleComparison = require("../src/models/VehicleComparison");
+const TipsTricks = require("../src/models/TipsTricks");
+const News = require("../src/models/News");
+const QRVideos = require("../src/models/QRVideos");
 
 // Optional: Create some initial data or perform setup tasks
 const initializeModels = async () => {
