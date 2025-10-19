@@ -27,8 +27,18 @@ const addVehicle = async (req, res) => {
       });
     }
 
-    // Find user by ID
-    const user = await User.findById(user_id);
+    // Find user by email or phone number
+    let user;
+    // Check if user_id is an email (contains @) or phone number
+    if (user_id.includes("@")) {
+      // Search by email
+      user = await User.findOne({
+        "basic_details.email": user_id.toLowerCase(),
+      });
+    } else {
+      // Search by phone number
+      user = await User.findOne({ "basic_details.phone_number": user_id });
+    }
     if (!user) {
       return res.status(404).json({
         status: false,
@@ -63,14 +73,17 @@ const addVehicle = async (req, res) => {
       rtoData = await fetchVehicleDataFromRTO(vehicle_number);
     } catch (rtoError) {
       console.error("RTO API Error:", rtoError);
-      return res.status(500).json({
+      return res.status(404).json({
         status: false,
         message: ERROR_MESSAGES.RTO_API_FAILED,
       });
     }
 
     // Transform RTO data to our vehicle schema
-    const vehicleData = transformRTODataToVehicleSchema(rtoData, vehicle_number);
+    const vehicleData = transformRTODataToVehicleSchema(
+      rtoData,
+      vehicle_number
+    );
 
     // Add vehicle to user's garage
     user.garage.vehicles.push(vehicleData);
@@ -94,101 +107,76 @@ const addVehicle = async (req, res) => {
 };
 
 /**
- * Fetch vehicle data from RTO API (Mock implementation)
- * In production, replace with actual RTO API integration
+ * Fetch vehicle data from RTO API
+ * Makes actual API call to RTO service
  */
 const fetchVehicleDataFromRTO = async (vehicleNumber) => {
   try {
-    // Mock RTO API response - Replace with actual API call
-    // const response = await axios.get(`https://rto-api.example.com/vehicle/${vehicleNumber}`);
-    
-    // For now, return mock data based on the provided example
-    const mockRTOData = {
-      registration: {
-        number: vehicleNumber,
-        authority: "RTO Hyderabad",
-        date: "08-May-2015",
-        expiryDate: "07-May-2030",
-        owner: {
-          name: "Rajesh Kumar",
-          fatherName: "Suresh Kumar",
-          mobileNumber: "9876543210",
-          presentAddress: "12-3-45, Banjara Hills, Hyderabad, Telangana, 500034",
-          permanentAddress: "45-6-789, MG Road, Vijayawada, Andhra Pradesh, 520001",
-        },
-        status: {
-          active: false,
-          updatedOn: "08-Apr-2025",
-        },
-        ownerCount: 1,
-      },
-      vehicle: {
-        class: "Car",
-        manufacturer: "Maruti Suzuki",
-        model: "Swift VXI",
-        color: "Red",
-        fuelType: "Petrol",
-        normsType: "BS4",
-        chassis: "MA3EXX12345678908",
-        engine: "K12MN1234560",
-        manufacturingYear: "2015",
-        cubicCapacity: "1197",
-        grossWeight: "1500",
-        unladenWeight: 960,
-        wheelbase: 2430,
-        cylinders: 4,
-        seatCapacity: 5,
-        bodyType: "Saloon Car",
-        vehicleSleeperCapacity: "0",
-        vehicleStandingCapacity: 0,
-        category: "LMV",
-        isCommercial: true,
-      },
-      insurance: {
-        company: "ICICI Lombard",
-        expiryDate: "05-May-2025",
-        policyNumber: "9123456789010",
-      },
-      pollutionControl: {
-        certificateNumber: "APPC1234567892",
-        validUpto: "06-Sep-2024",
-      },
-      permit: {
-        issuedDate: "10-May-2015",
-        number: "PERM123456",
-        type: "National",
-        validFrom: "10-May-2015",
-        validUpto: "09-May-2020",
-      },
-      blacklist: {
-        status: "Clear",
-        details: [],
-      },
-      nationalPermit: {
-        number: "NP987654321",
-        validUpto: "09-May-2025",
-        issuedBy: "RTO Hyderabad",
-      },
-      nonUseStatus: {
-        status: null,
-        from: null,
-        to: null,
-      },
-      finance: {
-        isFinanced: true,
-        rcFinancer: "HDFC Bank Ltd",
-      },
-      additionalFlags: {
-        partialData: false,
-        dbResult: false,
-        mmvResponse: null,
-      },
-    };
+    // Get environment variables
+    const rtoApiUrl = process.env.RTO_API_URL;
+    const rtoAccessToken = process.env.RTO_API_ACCESS_TOKEN;
 
-    return mockRTOData;
+    // Validate environment variables
+    if (!rtoApiUrl || !rtoAccessToken) {
+      throw new Error(
+        "RTO API configuration missing. Please check RTO_API_URL and RTO_API_ACCESS_TOKEN environment variables."
+      );
+    }
+
+    // Make API call to RTO service
+    const response = await axios.post(
+      rtoApiUrl,
+      {
+        rcNumber: vehicleNumber,
+      },
+      {
+        headers: {
+          accessToken: rtoAccessToken,
+          "Content-Type": "application/json",
+        },
+        timeout: 30000, // 30 seconds timeout
+      }
+    );
+
+    // Check if API call was successful
+    if (response.status === 200 && response.data.code === 200) {
+      return response.data.result;
+    } else if (response.data.code === 404) {
+      throw new Error("Vehicle data not found");
+    } else {
+      throw new Error(
+        `RTO API returned error: ${response.data.message || "Unknown error"}`
+      );
+    }
   } catch (error) {
     console.error("RTO API fetch error:", error);
-    throw new Error("Failed to fetch vehicle data from RTO");
+
+    // Handle specific error cases
+    if (error.response) {
+      // API responded with error status
+      const statusCode = error.response.status;
+      const errorData = error.response.data;
+
+      if (statusCode === 404 || errorData?.code === 404) {
+        throw new Error("Vehicle data not found");
+      } else if (statusCode === 401) {
+        throw new Error("Invalid RTO API access token");
+      } else if (statusCode === 429) {
+        throw new Error("RTO API rate limit exceeded");
+      } else {
+        throw new Error(
+          `RTO API error: ${errorData?.message || error.message}`
+        );
+      }
+    } else if (error.request) {
+      // Network error
+      throw new Error("Unable to connect to RTO API service");
+    } else {
+      // Other errors
+      throw new Error(
+        `Failed to fetch vehicle data from RTO: ${error.message}`
+      );
+    }
   }
 };
 
@@ -196,37 +184,77 @@ const fetchVehicleDataFromRTO = async (vehicleNumber) => {
  * Transform RTO data to our vehicle schema format
  */
 const transformRTODataToVehicleSchema = (rtoData, vehicleNumber) => {
-  const vehicleId = `vehicle_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+  const vehicleId = `vehicle_${Date.now()}_${Math.random()
+    .toString(36)
+    .substr(2, 9)}`;
+
+  // Helper function to safely parse dates
+  const parseDate = (dateString) => {
+    if (!dateString) return new Date();
+    try {
+      return new Date(dateString);
+    } catch (error) {
+      console.warn(`Failed to parse date: ${dateString}`);
+      return new Date();
+    }
+  };
+
+  // Helper function to safely parse year
+  const parseYear = (yearString) => {
+    if (!yearString) return new Date().getFullYear();
+    try {
+      // Handle formats like "4/2016" or "2015"
+      const year = yearString.includes("/")
+        ? yearString.split("/")[1]
+        : yearString;
+      return parseInt(year) || new Date().getFullYear();
+    } catch (error) {
+      console.warn(`Failed to parse year: ${yearString}`);
+      return new Date().getFullYear();
+    }
+  };
 
   return {
     vehicle_id: vehicleId,
     vehicle_info: {
-      owner_name: rtoData.registration.owner.name,
+      owner_name: rtoData.registration?.owner?.name || "N/A",
       vehicle_number: vehicleNumber,
-      vehicle_name: `${rtoData.vehicle.manufacturer} ${rtoData.vehicle.model}`,
-      registration_date: new Date(rtoData.registration.date),
-      ownership_details: rtoData.registration.ownerCount === 1 ? "First Owner" : `Owner ${rtoData.registration.ownerCount}`,
-      financer_name: rtoData.finance.isFinanced ? rtoData.finance.rcFinancer : "",
-      registered_rto: rtoData.registration.authority,
-      makers_model: rtoData.vehicle.model,
-      makers_name: rtoData.vehicle.manufacturer,
-      vehicle_class: rtoData.vehicle.class,
-      fuel_type: rtoData.vehicle.fuelType,
-      fuel_norms: rtoData.vehicle.normsType,
-      engine: rtoData.vehicle.engine,
-      chassis_number: rtoData.vehicle.chassis,
-      insurer_name: rtoData.insurance.company,
+      vehicle_name: `${rtoData.vehicle?.manufacturer || "Unknown"} ${
+        rtoData.vehicle?.model || "Model"
+      }`,
+      registration_date: parseDate(rtoData.registration?.date),
+      ownership_details:
+        rtoData.registration?.ownerCount === "1" ||
+        rtoData.registration?.ownerCount === 1
+          ? "First Owner"
+          : `Owner ${rtoData.registration?.ownerCount || "Unknown"}`,
+      financer_name: rtoData.finance?.isFinanced
+        ? rtoData.finance.rcFinancer || ""
+        : "",
+      registered_rto: rtoData.registration?.authority || "N/A",
+      makers_model: rtoData.vehicle?.model || "N/A",
+      makers_name: rtoData.vehicle?.manufacturer || "N/A",
+      vehicle_class: rtoData.vehicle?.class || "N/A",
+      fuel_type: rtoData.vehicle?.fuelType || "N/A",
+      fuel_norms: rtoData.vehicle?.normsType || "N/A",
+      engine: rtoData.vehicle?.engine || "N/A",
+      chassis_number: rtoData.vehicle?.chassis || "N/A",
+      insurer_name: rtoData.insurance?.company || "N/A",
       insurance_type: "Comprehensive", // Default, can be enhanced
-      insurance_expiry: new Date(rtoData.insurance.expiryDate),
-      insurance_renewed_date: new Date(rtoData.insurance.expiryDate), // Same as expiry for now
-      vehicle_age: new Date().getFullYear() - parseInt(rtoData.vehicle.manufacturingYear),
-      fitness_upto: new Date(rtoData.registration.expiryDate),
-      pollution_renew_date: new Date(rtoData.pollutionControl.validUpto),
-      pollution_expiry: new Date(rtoData.pollutionControl.validUpto),
-      color: rtoData.vehicle.color,
-      unloaded_weight: rtoData.vehicle.unladenWeight.toString(),
-      rc_status: rtoData.registration.status.active ? "Active" : "Inactive",
-      insurance_policy_number: rtoData.insurance.policyNumber,
+      insurance_expiry: parseDate(rtoData.insurance?.expiryDate),
+      insurance_renewed_date: parseDate(rtoData.insurance?.expiryDate), // Same as expiry for now
+      vehicle_age:
+        new Date().getFullYear() -
+        parseYear(rtoData.vehicle?.manufacturingYear),
+      fitness_upto: parseDate(
+        rtoData.vehicle?.fitnessUpTo || rtoData.registration?.expiryDate
+      ),
+      pollution_renew_date: parseDate(rtoData.pollutionControl?.validUpto),
+      pollution_expiry: parseDate(rtoData.pollutionControl?.validUpto),
+      color: rtoData.vehicle?.color || "N/A",
+      unloaded_weight: rtoData.vehicle?.unladenWeight?.toString() || "0",
+      rc_status: rtoData.registration?.status?.active ? "Active" : "Inactive",
+      insurance_policy_number: rtoData.insurance?.policyNumber || "N/A",
     },
     vehicle_documents: {
       insurance: {
@@ -239,16 +267,24 @@ const transformRTODataToVehicleSchema = (rtoData, vehicleNumber) => {
         file_url: "", // Can be populated later
       },
       other_documents: [
-        {
-          doc_name: "Pollution Certificate",
-          doc_number: rtoData.pollutionControl.certificateNumber,
-          doc_url: "",
-        },
-        {
-          doc_name: "Permit",
-          doc_number: rtoData.permit.number,
-          doc_url: "",
-        },
+        ...(rtoData.pollutionControl?.certificateNumber
+          ? [
+              {
+                doc_name: "Pollution Certificate",
+                doc_number: rtoData.pollutionControl.certificateNumber,
+                doc_url: "https://placeholder.com/pollution-certificate",
+              },
+            ]
+          : []),
+        ...(rtoData.permit?.number
+          ? [
+              {
+                doc_name: "Permit",
+                doc_number: rtoData.permit.number,
+                doc_url: "https://placeholder.com/permit-document",
+              },
+            ]
+          : []),
       ],
     },
     rto_data: rtoData, // Store complete RTO data for reference
@@ -264,8 +300,18 @@ const transformRTODataToVehicleSchema = (rtoData, vehicleNumber) => {
 const getGarage = async (req, res) => {
   try {
     const { user_id } = req.params;
-
-    const user = await User.findById(user_id);
+    // Find user by email or phone number
+    let user;
+    // Check if user_id is an email (contains @) or phone number
+    if (user_id.includes("@")) {
+      // Search by email
+      user = await User.findOne({
+        "basic_details.email": user_id.toLowerCase(),
+      });
+    } else {
+      // Search by phone number
+      user = await User.findOne({ "basic_details.phone_number": user_id });
+    }
     if (!user) {
       return res.status(404).json({
         status: false,
@@ -316,8 +362,19 @@ const removeVehicle = async (req, res) => {
       });
     }
 
-    // Find user by ID
-    const user = await User.findById(user_id);
+    // Find user by email or phone number
+    let user;
+    // Check if user_id is an email (contains @) or phone number
+    if (user_id.includes("@")) {
+      // Search by email
+      user = await User.findOne({
+        "basic_details.email": user_id.toLowerCase(),
+      });
+    } else {
+      // Search by phone number
+      user = await User.findOne({ "basic_details.phone_number": user_id });
+    }
+
     if (!user) {
       return res.status(404).json({
         status: false,
@@ -327,7 +384,11 @@ const removeVehicle = async (req, res) => {
     }
 
     // Check if user has garage and vehicles
-    if (!user.garage || !user.garage.vehicles || user.garage.vehicles.length === 0) {
+    if (
+      !user.garage ||
+      !user.garage.vehicles ||
+      user.garage.vehicles.length === 0
+    ) {
       return res.status(404).json({
         status: false,
         error_type: "other",
