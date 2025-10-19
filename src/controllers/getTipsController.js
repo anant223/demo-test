@@ -40,3 +40,4 @@ const getAllTipsList = async (req, res) => {
 module.exports = {
   getAllTipsList,
 };
+

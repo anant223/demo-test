@@ -154,3 +154,4 @@ tipsTricksSchema.index({ title: "text", summary: "text" });
 const TipsTricks = mongoose.model("TipsTricks", tipsTricksSchema);
 
 module.exports = TipsTricks;
+

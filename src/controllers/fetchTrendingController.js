@@ -30,3 +30,4 @@ const fetchTopTrendingVehicles = async (req, res) => {
 module.exports = {
   fetchTopTrendingVehicles,
 };
+

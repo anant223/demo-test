@@ -342,3 +342,4 @@ For issues with the Get All Tips & Tricks API:
 ## 🎉 Success!
 
 This API provides a simple and efficient way to fetch all vehicle tips and tricks with complete data. The endpoint is optimized for performance and provides all tip information needed for display purposes, sorted by creation date for the best user experience.
+

@@ -390,3 +390,4 @@ For issues with the Fetch Trending Vehicles API:
 ## 🎉 Success!
 
 This API provides a simple and efficient way to fetch the top trending vehicles with a maximum of 4 cars. The endpoint is optimized for performance and provides complete car data for display purposes.
+

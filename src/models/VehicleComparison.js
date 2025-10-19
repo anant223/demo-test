@@ -174,3 +174,4 @@ vehicleComparisonSchema.index({ 'comparison_metadata.updated_at': -1 });
 const VehicleComparison = mongoose.model("VehicleComparison", vehicleComparisonSchema);
 
 module.exports = VehicleComparison;
+

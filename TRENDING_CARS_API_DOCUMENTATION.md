@@ -601,3 +601,4 @@ For issues with the Trending Cars API:
 ## 🎉 Success!
 
 This API provides comprehensive trending cars management with support for adding, deleting, and fetching cars. The flexible hit_type parameter allows multiple operations through a single endpoint, making it efficient and easy to use.
+

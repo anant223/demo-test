@@ -378,3 +378,4 @@ For issues with the GET News API:
 ## 🎉 Success!
 
 This API provides comprehensive news fetching functionality with pagination support, news type filtering, and optimized data retrieval. The flexible pagination system and filtering options make it perfect for building news feeds, category pages, and content management systems.
+

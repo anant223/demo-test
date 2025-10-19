@@ -267,3 +267,4 @@ module.exports = {
   manageTrendingCars,
   getTrendingCarById,
 };
+

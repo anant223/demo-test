@@ -172,3 +172,4 @@ qrVideosSchema.index({ title: "text" });
 const QRVideos = mongoose.model("QRVideos", qrVideosSchema);
 
 module.exports = QRVideos;
+
