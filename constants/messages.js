@@ -52,6 +52,15 @@ const SUCCESS_MESSAGES = {
   EMAIL_TEMPLATE_NOT_FOUND: "Email template not found",
   EMAIL_SENDER_NOT_FOUND: "Invalid sender email or missing template",
 
+  // File upload messages
+  FILE_UPLOADED_SUCCESSFULLY: "File uploaded successfully",
+  FILES_UPLOADED_SUCCESSFULLY: "Files uploaded successfully",
+  FILE_DELETED_SUCCESSFULLY: "File deleted successfully",
+  FILE_INFO_RETRIEVED: "File information retrieved successfully",
+  FILE_URL_RETRIEVED: "File URL retrieved successfully",
+  PROFILE_IMAGE_UPLOADED: "Profile image uploaded successfully",
+  VEHICLE_DOCUMENT_UPLOADED: "Vehicle document uploaded successfully",
+
   // Policies messages
   POLICIES_RETRIEVED_SUCCESSFULLY: "Policies retrieved successfully",
 
@@ -99,9 +108,12 @@ const SUCCESS_MESSAGES = {
   NEWS_LIST_FETCHED_SUCCESSFULLY: "News list fetched successfully.",
 
   // QR Videos messages
-  USER_TUTORIAL_VIDEO_ADDED_SUCCESSFULLY: "User tutorial_video added successfully",
-  USER_TUTORIAL_VIDEO_UPDATED_SUCCESSFULLY: "User tutorial_video updated successfully",
-  USER_TUTORIAL_VIDEO_DELETED_SUCCESSFULLY: "User tutorial_video deleted successfully",
+  USER_TUTORIAL_VIDEO_ADDED_SUCCESSFULLY:
+    "User tutorial_video added successfully",
+  USER_TUTORIAL_VIDEO_UPDATED_SUCCESSFULLY:
+    "User tutorial_video updated successfully",
+  USER_TUTORIAL_VIDEO_DELETED_SUCCESSFULLY:
+    "User tutorial_video deleted successfully",
   QR_VIDEOS_FETCHED_SUCCESSFULLY: "QR videos fetched successfully",
   QR_VIDEO_FETCHED_SUCCESSFULLY: "QR video fetched successfully",
   VIDEOS_FETCHED_SUCCESSFULLY: "Videos fetched successfully",
@@ -138,6 +150,20 @@ const ERROR_MESSAGES = {
   INVALID_PASSWORD: "Invalid password",
   EMAIL_VERIFY_REQUIRED: "Please verify your email before login",
   PHONE_VERIFY_REQUIRED: "Please verify your phone number before login",
+
+  // File upload errors
+  NO_FILE_UPLOADED: "No file uploaded",
+  NO_FILES_UPLOADED: "No files uploaded",
+  FILE_UPLOAD_FAILED: "File upload failed",
+  FILE_DELETE_FAILED: "File deletion failed",
+  FILE_NOT_FOUND: "File not found",
+  FILE_ID_REQUIRED: "File ID is required",
+  INVALID_FILE_TYPE: "Invalid file type",
+  INVALID_IMAGE_TYPE:
+    "Invalid image type. Only JPEG, PNG, GIF, and WebP are allowed",
+  INVALID_DOCUMENT_TYPE:
+    "Invalid document type. Only JPEG, PNG, and PDF are allowed",
+  FILE_SIZE_TOO_LARGE: "File size too large",
   TOO_MANY_LOGIN_ATTEMPTS: "Too many login attempts. Please try again later.",
   EMAIL_NOT_REGISTERED_OTP: "Entered email not registered",
   PHONE_NOT_REGISTERED_OTP: "Entered phone number not registered",
@@ -389,7 +415,8 @@ const VALIDATION_MESSAGES = {
 
   // Garage validation messages
   VEHICLE_NUMBER_REQUIRED: "vehicle_number is required",
-  VEHICLE_NUMBER_INVALID: "vehicle_number must be in valid format (e.g., UP32AB1234)",
+  VEHICLE_NUMBER_INVALID:
+    "vehicle_number must be in valid format (e.g., UP32AB1234)",
 
   // Trending Cars validation messages
   HIT_TYPE_REQUIRED: "hit_type is required",
@@ -409,7 +436,8 @@ const VALIDATION_MESSAGES = {
   NEWS_BANNER_REQUIRED: "banner is required",
   NEWS_BANNER_LENGTH: "banner must be between 1 and 500 characters",
   NEWS_TYPE_REQUIRED: "news_type is required",
-  NEWS_TYPE_INVALID: "news_type must be one of: automotive, technology, safety, environment, business, government, general, breaking, featured",
+  NEWS_TYPE_INVALID:
+    "news_type must be one of: automotive, technology, safety, environment, business, government, general, breaking, featured",
   NEWS_HEADING_REQUIRED: "heading is required",
   NEWS_HEADING_LENGTH: "heading must be between 1 and 200 characters",
   NEWS_CONTENT_REQUIRED: "news content is required",
@@ -424,10 +452,12 @@ const VALIDATION_MESSAGES = {
 
   // QR Videos validation messages
   TUTORIAL_VIDEO_ID_REQUIRED: "tutorial_video_id is required",
-  TUTORIAL_VIDEO_ID_LENGTH: "tutorial_video_id must be between 1 and 50 characters",
+  TUTORIAL_VIDEO_ID_LENGTH:
+    "tutorial_video_id must be between 1 and 50 characters",
   VIDEO_TITLE_LENGTH: "title must be between 1 and 200 characters",
   TUTORIAL_VIDEO_LENGTH: "tutorial_video must be between 1 and 500 characters",
-  TUTORIAL_THUMBNAIL_LENGTH: "tutorial_thumbnail must be between 1 and 500 characters",
+  TUTORIAL_THUMBNAIL_LENGTH:
+    "tutorial_thumbnail must be between 1 and 500 characters",
 };
 
 module.exports = {

@@ -42,7 +42,7 @@ const commonValidations = {
         gmail_remove_subaddress: false,
         outlookdotcom_remove_subaddress: false,
         yahoo_remove_subaddress: false,
-        icloud_remove_subaddress: false
+        icloud_remove_subaddress: false,
       });
   },
 
@@ -298,11 +298,11 @@ const commonValidations = {
 
   // Verification ID validation
   verificationId: (field = "verificationId") => {
-    const { param } = require("express-validator");
-    return param(field)
+    const { query } = require("express-validator");
+    return query(field)
       .notEmpty()
       .withMessage(VALIDATION_MESSAGES.VERIFICATION_ID_REQUIRED)
-      .isLength({ min: 6, max: 20 })
+      .isLength({ min: 6, max: 200 })
       .withMessage(VALIDATION_MESSAGES.VERIFICATION_ID_LENGTH);
   },
 
@@ -498,9 +498,11 @@ const commonValidations = {
         // Check if it's an email or phone number
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         const phoneRegex = /^[0-9]{10}$/;
-        
+
         if (!emailRegex.test(value) && !phoneRegex.test(value)) {
-          throw new Error("user_id must be a valid email address or 10-digit phone number");
+          throw new Error(
+            "user_id must be a valid email address or 10-digit phone number"
+          );
         }
         return true;
       });
@@ -517,11 +519,11 @@ const commonValidations = {
       .custom((value) => {
         const suspendDate = new Date(value);
         const now = new Date();
-        
+
         if (suspendDate <= now) {
           throw new Error(VALIDATION_MESSAGES.SUSPENSION_DATE_PAST);
         }
-        
+
         return true;
       });
   },
@@ -547,9 +549,11 @@ const commonValidations = {
         // Check if it's an email or phone number
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         const phoneRegex = /^[0-9]{10}$/;
-        
+
         if (!emailRegex.test(value) && !phoneRegex.test(value)) {
-          throw new Error("user_id must be a valid email address or 10-digit phone number");
+          throw new Error(
+            "user_id must be a valid email address or 10-digit phone number"
+          );
         }
         return true;
       });
@@ -604,7 +608,11 @@ const commonValidations = {
         // Check if template exists
         const fs = require("fs");
         const path = require("path");
-        const templatePath = path.join(__dirname, "../templates", `${value}.html`);
+        const templatePath = path.join(
+          __dirname,
+          "../templates",
+          `${value}.html`
+        );
         if (!fs.existsSync(templatePath)) {
           throw new Error(VALIDATION_MESSAGES.BODY_INVALID);
         }
@@ -943,7 +951,17 @@ const commonValidations = {
     return body(field)
       .notEmpty()
       .withMessage(VALIDATION_MESSAGES.NEWS_TYPE_REQUIRED)
-      .isIn(["automotive", "technology", "safety", "environment", "business", "government", "general", "breaking", "featured"])
+      .isIn([
+        "automotive",
+        "technology",
+        "safety",
+        "environment",
+        "business",
+        "government",
+        "general",
+        "breaking",
+        "featured",
+      ])
       .withMessage(VALIDATION_MESSAGES.NEWS_TYPE_INVALID);
   },
 
@@ -953,12 +971,32 @@ const commonValidations = {
     return [
       body(field)
         .optional()
-        .isIn(["automotive", "technology", "safety", "environment", "business", "government", "general", "breaking", "featured"])
+        .isIn([
+          "automotive",
+          "technology",
+          "safety",
+          "environment",
+          "business",
+          "government",
+          "general",
+          "breaking",
+          "featured",
+        ])
         .withMessage(VALIDATION_MESSAGES.NEWS_TYPE_INVALID),
       query(field)
         .optional()
-        .isIn(["automotive", "technology", "safety", "environment", "business", "government", "general", "breaking", "featured"])
-        .withMessage(VALIDATION_MESSAGES.NEWS_TYPE_INVALID)
+        .isIn([
+          "automotive",
+          "technology",
+          "safety",
+          "environment",
+          "business",
+          "government",
+          "general",
+          "breaking",
+          "featured",
+        ])
+        .withMessage(VALIDATION_MESSAGES.NEWS_TYPE_INVALID),
     ];
   },
 
@@ -1016,7 +1054,17 @@ const commonValidations = {
     return param(field)
       .notEmpty()
       .withMessage(VALIDATION_MESSAGES.NEWS_TYPE_REQUIRED)
-      .isIn(["automotive", "technology", "safety", "environment", "business", "government", "general", "breaking", "featured"])
+      .isIn([
+        "automotive",
+        "technology",
+        "safety",
+        "environment",
+        "business",
+        "government",
+        "general",
+        "breaking",
+        "featured",
+      ])
       .withMessage(VALIDATION_MESSAGES.NEWS_TYPE_INVALID);
   },
 
@@ -1091,6 +1139,70 @@ const commonValidations = {
       .optional()
       .isInt({ min: 0 })
       .withMessage(VALIDATION_MESSAGES.SKIP_INVALID);
+  },
+
+  // File upload validation
+  fileUpload: (field = "file") => {
+    const { body } = require("express-validator");
+    return body(field).custom((value, { req }) => {
+      if (!req.file) {
+        throw new Error(VALIDATION_MESSAGES.NO_FILE_UPLOADED);
+      }
+      return true;
+    });
+  },
+
+  // Multiple files upload validation
+  multipleFilesUpload: (field = "files") => {
+    const { body } = require("express-validator");
+    return body(field).custom((value, { req }) => {
+      if (!req.files || req.files.length === 0) {
+        throw new Error(VALIDATION_MESSAGES.NO_FILES_UPLOADED);
+      }
+      return true;
+    });
+  },
+
+  // File folder validation
+  fileFolder: (field = "folder") => {
+    const { body } = require("express-validator");
+    return body(field)
+      .optional()
+      .isLength({ min: 1, max: 100 })
+      .withMessage("Folder name must be between 1 and 100 characters")
+      .matches(/^[a-zA-Z0-9_-]+$/)
+      .withMessage(
+        "Folder name can only contain letters, numbers, underscores, and hyphens"
+      )
+      .trim();
+  },
+
+  // Document type validation
+  documentType: (field = "document_type") => {
+    const { body } = require("express-validator");
+    return body(field)
+      .optional()
+      .isIn([
+        "registration",
+        "insurance",
+        "pollution",
+        "fitness",
+        "permit",
+        "other",
+      ])
+      .withMessage(
+        "Document type must be one of: registration, insurance, pollution, fitness, permit, other"
+      );
+  },
+
+  // Vehicle ID validation for documents
+  vehicleIdForDocument: (field = "vehicle_id") => {
+    const { body } = require("express-validator");
+    return body(field)
+      .optional()
+      .isLength({ min: 1, max: 50 })
+      .withMessage("Vehicle ID must be between 1 and 50 characters")
+      .trim();
   },
 };
 

@@ -20,6 +20,7 @@ const getTipsRoutes = require("./routes/getTips.route.js");
 const newsRoutes = require("./routes/news.route.js");
 const getNewsRoutes = require("./routes/getNews.route.js");
 const qrVideosRoutes = require("./routes/qrVideos.route.js");
+const uploadRoutes = require("./routes/upload.route.js");
 
 const app = express();
 
@@ -60,6 +61,7 @@ app.use("/api", getTipsRoutes);
 app.use("/api", newsRoutes);
 app.use("/api", getNewsRoutes);
 app.use("/api", qrVideosRoutes);
+app.use("/api", uploadRoutes);
 
 // For Vercel serverless functions
 if (process.env.VERCEL === "1") {

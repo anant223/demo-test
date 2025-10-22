@@ -427,7 +427,14 @@
             "url": {
               "raw": "{{base_url}}/api/auth/user/verify/confirm/{{verification_id}}",
               "host": ["{{base_url}}"],
-              "path": ["api", "auth", "user", "verify", "confirm", "{{verification_id}}"]
+              "path": [
+                "api",
+                "auth",
+                "user",
+                "verify",
+                "confirm",
+                "{{verification_id}}"
+              ]
             },
             "description": "Confirm email verification with OTP"
           },
@@ -450,7 +457,14 @@
             "url": {
               "raw": "{{base_url}}/api/auth/user/verify/confirm/{{verification_id}}",
               "host": ["{{base_url}}"],
-              "path": ["api", "auth", "user", "verify", "confirm", "{{verification_id}}"]
+              "path": [
+                "api",
+                "auth",
+                "user",
+                "verify",
+                "confirm",
+                "{{verification_id}}"
+              ]
             },
             "description": "Confirm phone verification with OTP"
           },
@@ -1373,6 +1387,481 @@
             "description": "Get QR assignment for a specific vehicle"
           },
           "response": []
+        }
+      ]
+    },
+    {
+      "name": "File Upload APIs",
+      "item": [
+        {
+          "name": "Upload Single File",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": []
+                },
+                {
+                  "key": "folder",
+                  "value": "test-uploads",
+                  "type": "text",
+                  "description": "Optional folder name for organizing files"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/upload/single",
+              "host": ["{{base_url}}"],
+              "path": ["api", "upload", "single"]
+            },
+            "description": "Upload a single file to S3 bucket with optional folder organization"
+          },
+          "response": []
+        },
+        {
+          "name": "Upload Multiple Files",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "files",
+                  "type": "file",
+                  "src": []
+                },
+                {
+                  "key": "files",
+                  "type": "file",
+                  "src": []
+                },
+                {
+                  "key": "folder",
+                  "value": "multiple-uploads",
+                  "type": "text",
+                  "description": "Optional folder name for organizing files"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/upload/multiple",
+              "host": ["{{base_url}}"],
+              "path": ["api", "upload", "multiple"]
+            },
+            "description": "Upload multiple files (up to 5) to S3 bucket"
+          },
+          "response": []
+        },
+        {
+          "name": "Upload Profile Image",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": [],
+                  "description": "Image file (JPEG, PNG, GIF, WebP) - Max 5MB"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/upload/profile-image",
+              "host": ["{{base_url}}"],
+              "path": ["api", "upload", "profile-image"]
+            },
+            "description": "Upload profile image for user profiles (images only, max 5MB)"
+          },
+          "response": []
+        },
+        {
+          "name": "Upload Vehicle Document",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": [],
+                  "description": "Document file (JPEG, PNG, PDF) - Max 15MB"
+                },
+                {
+                  "key": "vehicle_id",
+                  "value": "MH12AB1234",
+                  "type": "text",
+                  "description": "Vehicle ID for document association"
+                },
+                {
+                  "key": "document_type",
+                  "value": "registration",
+                  "type": "text",
+                  "description": "Document type: registration, insurance, pollution, fitness, permit, other"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/upload/vehicle-document",
+              "host": ["{{base_url}}"],
+              "path": ["api", "upload", "vehicle-document"]
+            },
+            "description": "Upload vehicle document with type and vehicle association"
+          },
+          "response": []
+        },
+        {
+          "name": "Get File Information",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/file/info?file_id={{file_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "file", "info"],
+              "query": [
+                {
+                  "key": "file_id",
+                  "value": "{{file_id}}"
+                }
+              ]
+            },
+            "description": "Get detailed information about a file by its ID"
+          },
+          "response": []
+        },
+        {
+          "name": "Get File URL",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/file/url?file_id={{file_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "file", "url"],
+              "query": [
+                {
+                  "key": "file_id",
+                  "value": "{{file_id}}"
+                }
+              ]
+            },
+            "description": "Get the public URL of a file by its ID"
+          },
+          "response": []
+        },
+        {
+          "name": "Delete File",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/file/delete?file_id={{file_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "file", "delete"],
+              "query": [
+                {
+                  "key": "file_id",
+                  "value": "{{file_id}}"
+                }
+              ]
+            },
+            "description": "Delete a file from S3 bucket by its ID"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "File Upload Test Scenarios",
+      "item": [
+        {
+          "name": "Complete File Upload Flow",
+          "item": [
+            {
+              "name": "1. Upload Single File",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "file",
+                      "type": "file",
+                      "src": []
+                    },
+                    {
+                      "key": "folder",
+                      "value": "test-flow",
+                      "type": "text"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/upload/single",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "upload", "single"]
+                }
+              }
+            },
+            {
+              "name": "2. Get File Information",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/file/info?file_id={{file_id}}",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "file", "info"],
+                  "query": [
+                    {
+                      "key": "file_id",
+                      "value": "{{file_id}}"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "3. Get File URL",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/file/url?file_id={{file_id}}",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "file", "url"],
+                  "query": [
+                    {
+                      "key": "file_id",
+                      "value": "{{file_id}}"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "4. Delete File",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/file/delete?file_id={{file_id}}",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "file", "delete"],
+                  "query": [
+                    {
+                      "key": "file_id",
+                      "value": "{{file_id}}"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Profile Image Upload Flow",
+          "item": [
+            {
+              "name": "1. Upload Profile Image",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "file",
+                      "type": "file",
+                      "src": []
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/upload/profile-image",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "upload", "profile-image"]
+                }
+              }
+            },
+            {
+              "name": "2. Get Profile Image URL",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/file/url?file_id={{file_id}}",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "file", "url"],
+                  "query": [
+                    {
+                      "key": "file_id",
+                      "value": "{{file_id}}"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Vehicle Document Upload Flow",
+          "item": [
+            {
+              "name": "1. Upload Registration Document",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "file",
+                      "type": "file",
+                      "src": []
+                    },
+                    {
+                      "key": "vehicle_id",
+                      "value": "MH12AB1234",
+                      "type": "text"
+                    },
+                    {
+                      "key": "document_type",
+                      "value": "registration",
+                      "type": "text"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/upload/vehicle-document",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "upload", "vehicle-document"]
+                }
+              }
+            },
+            {
+              "name": "2. Upload Insurance Document",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "file",
+                      "type": "file",
+                      "src": []
+                    },
+                    {
+                      "key": "vehicle_id",
+                      "value": "MH12AB1234",
+                      "type": "text"
+                    },
+                    {
+                      "key": "document_type",
+                      "value": "insurance",
+                      "type": "text"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/upload/vehicle-document",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "upload", "vehicle-document"]
+                }
+              }
+            },
+            {
+              "name": "3. Get Document Information",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/file/info?file_id={{file_id}}",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "file", "info"],
+                  "query": [
+                    {
+                      "key": "file_id",
+                      "value": "{{file_id}}"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Multiple Files Upload Flow",
+          "item": [
+            {
+              "name": "1. Upload Multiple Files",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "files",
+                      "type": "file",
+                      "src": []
+                    },
+                    {
+                      "key": "files",
+                      "type": "file",
+                      "src": []
+                    },
+                    {
+                      "key": "files",
+                      "type": "file",
+                      "src": []
+                    },
+                    {
+                      "key": "folder",
+                      "value": "batch-upload",
+                      "type": "text"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/upload/multiple",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "upload", "multiple"]
+                }
+              }
+            },
+            {
+              "name": "2. Get All Uploaded Files Info",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/file/info?file_id={{file_id}}",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "file", "info"],
+                  "query": [
+                    {
+                      "key": "file_id",
+                      "value": "{{file_id}}"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
         }
       ]
     },
@@ -2495,6 +2984,11 @@
           "        if (responseJson.data && responseJson.data.tip_id) {",
           "            pm.environment.set('tip_id', responseJson.data.tip_id);",
           "        }",
+          "        ",
+          "        // Extract file_id from file upload response",
+          "        if (responseJson.data && responseJson.data.file_id) {",
+          "            pm.environment.set('file_id', responseJson.data.file_id);",
+          "        }",
           "    } catch (e) {",
           "        console.log('Error parsing response:', e);",
           "    }",
@@ -2546,6 +3040,11 @@
     },
     {
       "key": "tip_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "file_id",
       "value": "",
       "type": "string"
     }
