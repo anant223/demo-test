@@ -137,6 +137,37 @@ const DEVICE_HIT_TYPE = {
   REMOVE: "remove",
 };
 
+const FILE_UPLOAD_TYPE = {
+  SINGLE: "single",
+  MULTIPLE: "multiple",
+  PROFILE_IMAGE: "profile_image",
+  VEHICLE_DOCUMENT: "vehicle_document",
+};
+
+const DOCUMENT_TYPE = {
+  REGISTRATION: "registration",
+  INSURANCE: "insurance",
+  POLLUTION: "pollution",
+  FITNESS: "fitness",
+  PERMIT: "permit",
+  OTHER: "other",
+};
+
+const FILE_STATUS = {
+  UPLOADED: "uploaded",
+  PROCESSING: "processing",
+  FAILED: "failed",
+  DELETED: "deleted",
+};
+
+const UPLOAD_FOLDER = {
+  UPLOADS: "uploads",
+  IMAGES: "images",
+  DOCUMENTS: "documents",
+  PROFILE_IMAGES: "profile-images",
+  VEHICLE_DOCUMENTS: "vehicle-documents",
+};
+
 const VALIDATION_RULES = {
   NAME: {
     MIN_LENGTH: 2,
@@ -191,6 +222,28 @@ const VALIDATION_RULES = {
     MIN_LENGTH: 1,
     MAX_LENGTH: 100,
   },
+  FILE_ID: {
+    MIN_LENGTH: 6,
+    MAX_LENGTH: 200,
+  },
+  FILE_NAME: {
+    MIN_LENGTH: 1,
+    MAX_LENGTH: 255,
+  },
+  FOLDER_NAME: {
+    MIN_LENGTH: 1,
+    MAX_LENGTH: 100,
+    PATTERN: /^[a-zA-Z0-9_-]+$/,
+  },
+  VEHICLE_ID: {
+    MIN_LENGTH: 1,
+    MAX_LENGTH: 50,
+  },
+  FILE_SIZE: {
+    MAX_GENERAL: 10 * 1024 * 1024, // 10MB
+    MAX_IMAGE: 5 * 1024 * 1024, // 5MB
+    MAX_DOCUMENT: 15 * 1024 * 1024, // 15MB
+  },
 };
 
 module.exports = {
@@ -214,5 +267,9 @@ module.exports = {
   JWT_CONFIG,
   HIT_BY,
   DEVICE_HIT_TYPE,
+  FILE_UPLOAD_TYPE,
+  DOCUMENT_TYPE,
+  FILE_STATUS,
+  UPLOAD_FOLDER,
   VALIDATION_RULES,
 };

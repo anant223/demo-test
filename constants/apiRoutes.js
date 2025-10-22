@@ -51,6 +51,26 @@ const API_ROUTES = {
     APP_KEYS: "/app_keys",
     DEVICE_DATA: "/device_data",
   },
+
+  // Upload routes
+  UPLOAD: {
+    BASE: "/api",
+
+    // File upload routes
+    FILE_UPLOAD: {
+      SINGLE: "/upload/single",
+      MULTIPLE: "/upload/multiple",
+      PROFILE_IMAGE: "/upload/profile-image",
+      VEHICLE_DOCUMENT: "/upload/vehicle-document",
+    },
+
+    // File management routes
+    FILE_MANAGEMENT: {
+      INFO: "/file/info",
+      URL: "/file/url",
+      DELETE: "/file/delete",
+    },
+  },
 };
 
 // Full route paths
@@ -101,6 +121,26 @@ const FULL_ROUTES = {
     BASE: API_ROUTES.DEVICE.BASE,
     APP_KEYS: `${API_ROUTES.DEVICE.BASE}${API_ROUTES.DEVICE.APP_KEYS}`,
     DEVICE_DATA: `${API_ROUTES.DEVICE.BASE}${API_ROUTES.DEVICE.DEVICE_DATA}`,
+  },
+
+  // Upload routes
+  UPLOAD: {
+    BASE: API_ROUTES.UPLOAD.BASE,
+
+    // File upload routes
+    FILE_UPLOAD: {
+      SINGLE: `${API_ROUTES.UPLOAD.BASE}${API_ROUTES.UPLOAD.FILE_UPLOAD.SINGLE}`,
+      MULTIPLE: `${API_ROUTES.UPLOAD.BASE}${API_ROUTES.UPLOAD.FILE_UPLOAD.MULTIPLE}`,
+      PROFILE_IMAGE: `${API_ROUTES.UPLOAD.BASE}${API_ROUTES.UPLOAD.FILE_UPLOAD.PROFILE_IMAGE}`,
+      VEHICLE_DOCUMENT: `${API_ROUTES.UPLOAD.BASE}${API_ROUTES.UPLOAD.FILE_UPLOAD.VEHICLE_DOCUMENT}`,
+    },
+
+    // File management routes
+    FILE_MANAGEMENT: {
+      INFO: `${API_ROUTES.UPLOAD.BASE}${API_ROUTES.UPLOAD.FILE_MANAGEMENT.INFO}`,
+      URL: `${API_ROUTES.UPLOAD.BASE}${API_ROUTES.UPLOAD.FILE_MANAGEMENT.URL}`,
+      DELETE: `${API_ROUTES.UPLOAD.BASE}${API_ROUTES.UPLOAD.FILE_MANAGEMENT.DELETE}`,
+    },
   },
 };
 

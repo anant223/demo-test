@@ -14,6 +14,11 @@ const {
   uploadProfileImageController,
   uploadVehicleDocumentController,
 } = require("../controllers/uploadController.js");
+const {
+  API_ROUTES,
+  VALIDATION_RULES,
+  UPLOAD_FOLDER,
+} = require("../../constants");
 
 // Configure multer for different upload types
 const generalUpload = configureMulterS3({
@@ -29,25 +34,25 @@ const generalUpload = configureMulterS3({
     "application/vnd.ms-excel",
     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
   ],
-  maxFileSize: 10 * 1024 * 1024, // 10MB
-  folder: "uploads",
+  maxFileSize: VALIDATION_RULES.FILE_SIZE.MAX_GENERAL,
+  folder: UPLOAD_FOLDER.UPLOADS,
 });
 
 const imageUpload = configureMulterS3({
   allowedMimeTypes: ["image/jpeg", "image/png", "image/gif", "image/webp"],
-  maxFileSize: 5 * 1024 * 1024, // 5MB
-  folder: "images",
+  maxFileSize: VALIDATION_RULES.FILE_SIZE.MAX_IMAGE,
+  folder: UPLOAD_FOLDER.IMAGES,
 });
 
 const documentUpload = configureMulterS3({
   allowedMimeTypes: ["image/jpeg", "image/png", "application/pdf"],
-  maxFileSize: 15 * 1024 * 1024, // 15MB
-  folder: "documents",
+  maxFileSize: VALIDATION_RULES.FILE_SIZE.MAX_DOCUMENT,
+  folder: UPLOAD_FOLDER.DOCUMENTS,
 });
 
 // Upload single file (general purpose)
 router.post(
-  "/upload/single",
+  API_ROUTES.UPLOAD.FILE_UPLOAD.SINGLE,
   [
     generalUpload.single("file"),
     commonValidations.fileFolder("folder"),
@@ -58,7 +63,7 @@ router.post(
 
 // Upload multiple files (general purpose)
 router.post(
-  "/upload/multiple",
+  API_ROUTES.UPLOAD.FILE_UPLOAD.MULTIPLE,
   [
     generalUpload.array("files", 5), // Maximum 5 files
     commonValidations.fileFolder("folder"),
@@ -69,14 +74,14 @@ router.post(
 
 // Upload profile image (specific for user profiles)
 router.post(
-  "/upload/profile-image",
+  API_ROUTES.UPLOAD.FILE_UPLOAD.PROFILE_IMAGE,
   [imageUpload.single("file"), handleValidationErrors],
   uploadProfileImageController
 );
 
 // Upload vehicle document (specific for vehicle documents)
 router.post(
-  "/upload/vehicle-document",
+  API_ROUTES.UPLOAD.FILE_UPLOAD.VEHICLE_DOCUMENT,
   [
     documentUpload.single("file"),
     commonValidations.vehicleIdForDocument("vehicle_id"),
@@ -88,21 +93,21 @@ router.post(
 
 // Get file information by file ID
 router.get(
-  "/file/info",
+  API_ROUTES.UPLOAD.FILE_MANAGEMENT.INFO,
   [commonValidations.verificationId("file_id"), handleValidationErrors],
   getFileInfoController
 );
 
 // Get file URL by file ID
 router.get(
-  "/file/url",
+  API_ROUTES.UPLOAD.FILE_MANAGEMENT.URL,
   [commonValidations.verificationId("file_id"), handleValidationErrors],
   getFileUrlController
 );
 
 // Delete file by file ID
 router.delete(
-  "/file/delete",
+  API_ROUTES.UPLOAD.FILE_MANAGEMENT.DELETE,
   [commonValidations.verificationId("file_id"), handleValidationErrors],
   deleteFileController
 );

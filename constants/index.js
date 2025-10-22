@@ -25,6 +25,10 @@ const {
   JWT_CONFIG,
   HIT_BY,
   DEVICE_HIT_TYPE,
+  FILE_UPLOAD_TYPE,
+  DOCUMENT_TYPE,
+  FILE_STATUS,
+  UPLOAD_FOLDER,
   VALIDATION_RULES,
 } = require("./enums");
 const {
@@ -60,6 +64,10 @@ module.exports = {
   JWT_CONFIG,
   HIT_BY,
   DEVICE_HIT_TYPE,
+  FILE_UPLOAD_TYPE,
+  DOCUMENT_TYPE,
+  FILE_STATUS,
+  UPLOAD_FOLDER,
   VALIDATION_RULES,
 
   // Messages
