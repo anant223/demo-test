@@ -179,14 +179,12 @@ const deleteFileController = async (req, res) => {
 const getFileInfoController = async (req, res) => {
   try {
     const { file_id } = req.query;
-    console.log("file_id", file_id);
     if (!file_id) {
       return res.status(HTTP_STATUS.BAD_REQUEST).json({
         status: RESPONSE_STATUS.FALSE,
         message: ERROR_MESSAGES.FILE_ID_REQUIRED,
       });
     }
-    console.log("file_id", file_id);
     // Check if file exists
     const fileExists = await checkFileExists(file_id);
     if (!fileExists) {

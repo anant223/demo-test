@@ -121,7 +121,6 @@ const checkFileExists = async (key) => {
       Bucket: s3Config.bucket,
       Key: key,
     });
-    console.log("command", command);
     await s3Client.send(command);
     return true;
   } catch (error) {
