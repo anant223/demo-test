@@ -1,0 +1,441 @@
+const Notification = require("../models/Notification");
+const User = require("../models/User");
+const TempUser = require("../models/TempUser");
+const { SUCCESS_MESSAGES, ERROR_MESSAGES } = require("../../constants");
+const crypto = require("crypto");
+
+/**
+ * Notification Controller
+ * Handles sending notifications with OneSignal integration
+ */
+
+/**
+ * Generate unique guest ID
+ * @returns {string} - Unique guest ID
+ */
+const generateGuestId = () => {
+  return "GUEST" + crypto.randomBytes(4).toString('hex').toUpperCase();
+};
+
+/**
+ * Send OneSignal notification
+ * @param {Object} notificationData - Notification data
+ * @param {string} playerId - OneSignal player ID
+ * @returns {Promise<Object>} - OneSignal response
+ */
+const sendOneSignalNotification = async (notificationData, playerId) => {
+  try {
+    // OneSignal API configuration
+    const oneSignalAppId = process.env.ONE_SIGNAL_APP_ID;
+    const oneSignalApiKey = process.env.ONE_SIGNAL_API_KEY;
+    
+    if (!oneSignalAppId || !oneSignalApiKey) {
+      throw new Error("OneSignal configuration not found");
+    }
+
+    const notificationPayload = {
+      app_id: oneSignalAppId,
+      include_player_ids: [playerId],
+      headings: { en: notificationData.sender_name },
+      contents: { en: notificationData.notification_text },
+      data: {
+        notification_type: notificationData.notification_type,
+        link: notificationData.link,
+        vehicle_or_item_id: notificationData.vehicle_or_item_id,
+        sender_id: notificationData.sender_id,
+        receiver_id: notificationData.receiver_id,
+        chat_room_id: notificationData.chat_room_id || "",
+      },
+      small_icon: notificationData.sender_pic || "ic_notification",
+      large_icon: notificationData.sender_pic || "ic_notification",
+      android_accent_color: "FF0000FF",
+      priority: 10,
+      ttl: 3600, // 1 hour
+    };
+
+    // Add chat data if present
+    if (notificationData.chat_data) {
+      notificationPayload.data.chat_data = notificationData.chat_data;
+    }
+
+    const response = await fetch("https://onesignal.com/api/v1/notifications", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Basic ${oneSignalApiKey}`,
+      },
+      body: JSON.stringify(notificationPayload),
+    });
+
+    const result = await response.json();
+    
+    if (!response.ok) {
+      throw new Error(result.errors ? result.errors.join(", ") : "OneSignal API error");
+    }
+
+    return result;
+  } catch (error) {
+    console.error("OneSignal notification error:", error);
+    throw error;
+  }
+};
+
+/**
+ * Create or get temp user for guest notifications
+ * @param {string} guestId - Guest ID
+ * @returns {Promise<Object>} - Temp user object
+ */
+const createOrGetTempUser = async (guestId) => {
+  try {
+    let tempUser = await TempUser.findOne({ guest_id: guestId });
+    
+    if (!tempUser) {
+      tempUser = new TempUser({
+        guest_id: guestId,
+        player_id: `TEMP_${crypto.randomBytes(8).toString('hex')}`,
+        expires_at: new Date(Date.now() + 60 * 60 * 1000), // 1 hour
+      });
+      await tempUser.save();
+    }
+    
+    return tempUser;
+  } catch (error) {
+    console.error("Error creating temp user:", error);
+    throw error;
+  }
+};
+
+/**
+ * Send notification
+ * @param {Object} req - Express request object
+ * @param {Object} res - Express response object
+ */
+const sendNotification = async (req, res) => {
+  try {
+    const {
+      sender_id,
+      receiver_id,
+      sender_pic,
+      sender_name,
+      notification_type,
+      notification_text,
+      link,
+      vehicle_or_item_id,
+      chat_data,
+      chat_room,
+    } = req.body;
+
+    // Validate required fields
+    if (!sender_id || !receiver_id || !sender_name || !notification_type || !notification_text) {
+      return res.status(400).json({
+        status: false,
+        error_type: "other",
+        message: ERROR_MESSAGES.INVALID_PARAMETER,
+      });
+    }
+
+    // Validate notification_type
+    const validNotificationTypes = ["vehicle", "order", "doc_access", "chat", "other"];
+    if (!validNotificationTypes.includes(notification_type)) {
+      return res.status(400).json({
+        status: false,
+        error_type: "other",
+        message: ERROR_MESSAGES.INVALID_PARAMETER,
+      });
+    }
+
+    // Check if receiver exists
+    let receiver = await User.findById(receiver_id);
+    let isGuestNotification = false;
+    let guestId = "";
+    let playerId = "";
+
+    if (!receiver) {
+      // Create temp user for guest
+      guestId = generateGuestId();
+      const tempUser = await createOrGetTempUser(guestId);
+      playerId = tempUser.player_id;
+      isGuestNotification = true;
+    } else {
+      // Get player ID from user's device data
+      const deviceData = await require("../models/DeviceData").findOne({ user_id: receiver_id });
+      if (!deviceData || !deviceData.player_id) {
+        return res.status(400).json({
+          status: false,
+          error_type: "other",
+          message: ERROR_MESSAGES.DEVICE_NOT_FOUND,
+        });
+      }
+      playerId = deviceData.player_id;
+    }
+
+    // Create notification record
+    const notificationData = {
+      sender_id,
+      receiver_id: isGuestNotification ? null : receiver_id,
+      sender_pic: sender_pic || "",
+      sender_name,
+      notification_type,
+      notification_text,
+      link: link || "",
+      vehicle_or_item_id: vehicle_or_item_id || "",
+      chat_data: chat_data || null,
+      chat_room: chat_room || null,
+      chat_room_id: chat_room || "",
+      is_guest_notification: isGuestNotification,
+      guest_id: guestId,
+      guest_expiry: isGuestNotification ? new Date(Date.now() + 60 * 60 * 1000) : null,
+    };
+
+    const notification = new Notification(notificationData);
+    await notification.save();
+
+    // Send OneSignal notification
+    let oneSignalResponse = null;
+    try {
+      oneSignalResponse = await sendOneSignalNotification(notificationData, playerId);
+      await notification.markAsSent(oneSignalResponse);
+    } catch (oneSignalError) {
+      console.error("OneSignal error:", oneSignalError);
+      // Continue even if OneSignal fails - notification is still stored
+    }
+
+    // Prepare response
+    const responseData = {
+      Notification_attampet: notification.notification_attempt,
+      guest_id: guestId,
+      notification_id: notification._id.toString(),
+      sent_time: notification.sent_time || new Date().toISOString(),
+    };
+
+    // Add chat_room_id if chat data is present
+    if (chat_data) {
+      responseData.chat_room_id = chat_room || "";
+    }
+
+    let message = SUCCESS_MESSAGES.NOTIFICATION_SENT_SUCCESSFULLY;
+    if (chat_data) {
+      message = SUCCESS_MESSAGES.NOTIFICATION_SENT_SUCCESSFULLY_CHAT;
+    }
+
+    return res.status(200).json({
+      status: true,
+      message: message,
+      data: responseData,
+    });
+
+  } catch (error) {
+    console.error("Error in sendNotification:", error);
+    return res.status(500).json({
+      status: false,
+      error_type: "other",
+      message: ERROR_MESSAGES.SERVER_ISSUE,
+    });
+  }
+};
+
+/**
+ * Get user notifications
+ * @param {Object} req - Express request object
+ * @param {Object} res - Express response object
+ */
+const getUserNotifications = async (req, res) => {
+  try {
+    const { user_id } = req.params;
+    const { notification_type, is_read, page = 1, limit = 20 } = req.query;
+
+    if (!user_id) {
+      return res.status(400).json({
+        status: false,
+        error_type: "other",
+        message: ERROR_MESSAGES.INVALID_PARAMETER,
+      });
+    }
+
+    // Check if user exists
+    const user = await User.findById(user_id);
+    if (!user) {
+      return res.status(404).json({
+        status: false,
+        error_type: "user_id",
+        message: ERROR_MESSAGES.USER_DOES_NOT_EXIST,
+      });
+    }
+
+    // Build query
+    const query = { receiver_id: user_id };
+    
+    if (notification_type) {
+      query.notification_type = notification_type;
+    }
+    
+    if (is_read !== undefined) {
+      query.is_read = is_read === "true";
+    }
+
+    // Get notifications with pagination
+    const skip = (parseInt(page) - 1) * parseInt(limit);
+    const notifications = await Notification.find(query)
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(parseInt(limit))
+      .populate("sender_id", "basic_details.first_name basic_details.last_name basic_details.profile_pic_url");
+
+    const totalCount = await Notification.countDocuments(query);
+
+    return res.status(200).json({
+      status: true,
+      message: SUCCESS_MESSAGES.NOTIFICATIONS_RETRIEVED,
+      data: {
+        notifications,
+        pagination: {
+          current_page: parseInt(page),
+          total_pages: Math.ceil(totalCount / parseInt(limit)),
+          total_count: totalCount,
+          has_next: skip + notifications.length < totalCount,
+          has_prev: parseInt(page) > 1,
+        },
+      },
+    });
+
+  } catch (error) {
+    console.error("Error in getUserNotifications:", error);
+    return res.status(500).json({
+      status: false,
+      error_type: "other",
+      message: ERROR_MESSAGES.SERVER_ISSUE,
+    });
+  }
+};
+
+/**
+ * Mark notifications as read
+ * @param {Object} req - Express request object
+ * @param {Object} res - Express response object
+ */
+const markNotificationsAsRead = async (req, res) => {
+  try {
+    const { user_id } = req.params;
+    const { notification_ids } = req.body;
+
+    if (!user_id || !notification_ids || !Array.isArray(notification_ids)) {
+      return res.status(400).json({
+        status: false,
+        error_type: "other",
+        message: ERROR_MESSAGES.INVALID_PARAMETER,
+      });
+    }
+
+    // Check if user exists
+    const user = await User.findById(user_id);
+    if (!user) {
+      return res.status(404).json({
+        status: false,
+        error_type: "user_id",
+        message: ERROR_MESSAGES.USER_DOES_NOT_EXIST,
+      });
+    }
+
+    // Mark notifications as read
+    const result = await Notification.markAsRead(notification_ids, user_id);
+
+    return res.status(200).json({
+      status: true,
+      message: SUCCESS_MESSAGES.NOTIFICATIONS_MARKED_AS_READ,
+      data: {
+        modified_count: result.modifiedCount,
+      },
+    });
+
+  } catch (error) {
+    console.error("Error in markNotificationsAsRead:", error);
+    return res.status(500).json({
+      status: false,
+      error_type: "other",
+      message: ERROR_MESSAGES.SERVER_ISSUE,
+    });
+  }
+};
+
+/**
+ * Get unread notification count
+ * @param {Object} req - Express request object
+ * @param {Object} res - Express response object
+ */
+const getUnreadCount = async (req, res) => {
+  try {
+    const { user_id } = req.params;
+
+    if (!user_id) {
+      return res.status(400).json({
+        status: false,
+        error_type: "other",
+        message: ERROR_MESSAGES.INVALID_PARAMETER,
+      });
+    }
+
+    // Check if user exists
+    const user = await User.findById(user_id);
+    if (!user) {
+      return res.status(404).json({
+        status: false,
+        error_type: "user_id",
+        message: ERROR_MESSAGES.USER_DOES_NOT_EXIST,
+      });
+    }
+
+    // Get unread count
+    const unreadCount = await Notification.getUnreadCount(user_id);
+
+    return res.status(200).json({
+      status: true,
+      message: SUCCESS_MESSAGES.UNREAD_COUNT_RETRIEVED,
+      data: {
+        unread_count: unreadCount,
+      },
+    });
+
+  } catch (error) {
+    console.error("Error in getUnreadCount:", error);
+    return res.status(500).json({
+      status: false,
+      error_type: "other",
+      message: ERROR_MESSAGES.SERVER_ISSUE,
+    });
+  }
+};
+
+/**
+ * Cleanup expired guest notifications
+ * @param {Object} req - Express request object
+ * @param {Object} res - Express response object
+ */
+const cleanupExpiredGuests = async (req, res) => {
+  try {
+    const result = await Notification.cleanupExpiredGuests();
+
+    return res.status(200).json({
+      status: true,
+      message: SUCCESS_MESSAGES.EXPIRED_GUESTS_CLEANED_UP,
+      data: {
+        deleted_count: result.deletedCount,
+      },
+    });
+
+  } catch (error) {
+    console.error("Error in cleanupExpiredGuests:", error);
+    return res.status(500).json({
+      status: false,
+      error_type: "other",
+      message: ERROR_MESSAGES.SERVER_ISSUE,
+    });
+  }
+};
+
+module.exports = {
+  sendNotification,
+  getUserNotifications,
+  markNotificationsAsRead,
+  getUnreadCount,
+  cleanupExpiredGuests,
+};

@@ -11,6 +11,9 @@ const VehicleComparison = require("../src/models/VehicleComparison");
 const TipsTricks = require("../src/models/TipsTricks");
 const News = require("../src/models/News");
 const QRVideos = require("../src/models/QRVideos");
+const UserDeletion = require("../src/models/UserDeletion");
+const Notification = require("../src/models/Notification");
+const AccessCode = require("../src/models/AccessCode");
 
 // Optional: Create some initial data or perform setup tasks
 const initializeModels = async () => {
@@ -24,6 +27,9 @@ const initializeModels = async () => {
     console.log("  - DeviceData (devicedatas collection)");
     console.log("  - QRAssignment (qrassignments collection)");
     console.log("  - FuelPrice (fuelprices collection)");
+    console.log("  - UserDeletion (userdeletions collection)");
+  console.log("  - Notification (notifications collection)");
+  console.log("  - AccessCode (accesscodes collection)");
 
     // Optional: Check if collections exist and log their status
     const db = require("mongoose").connection.db;

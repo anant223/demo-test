@@ -21,6 +21,17 @@ const newsRoutes = require("./routes/news.route.js");
 const getNewsRoutes = require("./routes/getNews.route.js");
 const qrVideosRoutes = require("./routes/qrVideos.route.js");
 const uploadRoutes = require("./routes/upload.route.js");
+const userDeletionRoutes = require("./routes/userDeletion.route.js");
+const updateUserRoutes = require("./routes/updateUser.route.js");
+const emergencyContactRoutes = require("./routes/emergencyContact.route.js");
+const addressbookRoutes = require("./routes/addressbook.route.js");
+const primaryContactRoutes = require("./routes/primaryContact.route.js");
+const changePasswordRoutes = require("./routes/changePassword.route.js");
+const getDetailsRoutes = require("./routes/getDetails.route.js");
+const notificationRoutes = require("./routes/notification.route.js");
+const notificationListRoutes = require("./routes/notificationList.route.js");
+const accessCodeRoutes = require("./routes/accessCode.route.js");
+const vaultAccessRoutes = require("./routes/vaultAccess.route.js");
 
 const app = express();
 
@@ -62,6 +73,17 @@ app.use("/api", newsRoutes);
 app.use("/api", getNewsRoutes);
 app.use("/api", qrVideosRoutes);
 app.use("/api", uploadRoutes);
+app.use("/api/v1/users", userDeletionRoutes);
+app.use("/api", updateUserRoutes);
+app.use("/api/v1", emergencyContactRoutes);
+app.use("/api/v1", addressbookRoutes);
+app.use("/api/v1/user", primaryContactRoutes);
+app.use("/api/v1/user", changePasswordRoutes);
+app.use("/", getDetailsRoutes);
+app.use("/api/notifications", notificationRoutes);
+app.use("/", notificationListRoutes);
+app.use("/verify-access-document", accessCodeRoutes);
+app.use("/vault-document-access", vaultAccessRoutes);
 
 // For Vercel serverless functions
 if (process.env.VERCEL === "1") {

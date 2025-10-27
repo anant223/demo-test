@@ -433,6 +433,22 @@ const userSchema = new mongoose.Schema({
     type: String,
     default: "",
   },
+  account_status: {
+    type: String,
+    enum: ["ACTIVE", "PENDING_DELETION", "DELETED", "SUSPENDED"],
+    default: "ACTIVE",
+    index: true,
+  },
+  deletion_date: {
+    type: Date,
+    default: null,
+    index: true,
+  },
+  qr_id_status: {
+    type: String,
+    enum: ["ACTIVE", "BLOCKED"],
+    default: "ACTIVE",
+  },
   created_at: {
     type: Date,
     default: Date.now,
@@ -510,6 +526,57 @@ userSchema.methods.getSuspensionStatus = function () {
     suspendedUntil: this.suspended_until,
     reason: this.suspension_reason,
   };
+};
+
+// Check if user is pending deletion
+userSchema.methods.isPendingDeletion = function () {
+  return this.account_status === "PENDING_DELETION";
+};
+
+// Check if user is deleted
+userSchema.methods.isDeleted = function () {
+  return this.account_status === "DELETED";
+};
+
+// Schedule user deletion
+userSchema.methods.scheduleDeletion = function (deletionDate) {
+  this.account_status = "PENDING_DELETION";
+  this.deletion_date = deletionDate;
+  this.qr_id_status = "BLOCKED";
+  return this.save();
+};
+
+// Cancel user deletion
+userSchema.methods.cancelDeletion = function () {
+  this.account_status = "ACTIVE";
+  this.deletion_date = null;
+  this.qr_id_status = "ACTIVE";
+  return this.save();
+};
+
+// Complete user deletion
+userSchema.methods.completeDeletion = function () {
+  this.account_status = "DELETED";
+  this.qr_id_status = "BLOCKED";
+  return this.save();
+};
+
+// Static method to find user by email or phone
+userSchema.statics.findByEmailOrPhone = function (identifier) {
+  return this.findOne({
+    $or: [
+      { "basic_details.email": identifier },
+      { "basic_details.phone_number": identifier }
+    ]
+  });
+};
+
+// Static method to find users pending deletion
+userSchema.statics.findPendingDeletions = function (date) {
+  return this.find({
+    account_status: "PENDING_DELETION",
+    deletion_date: { $lte: date }
+  });
 };
 
 module.exports = mongoose.model("User", userSchema);

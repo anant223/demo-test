@@ -1,6 +1,7 @@
 const User = require("../models/User");
 const TempUser = require("../models/TempUser");
 const OTP = require("../models/OTP");
+const UserDeletion = require("../models/UserDeletion");
 const bcrypt = require("bcryptjs");
 const {
   generateOTP,
@@ -436,6 +437,26 @@ const signIn = async (req, res) => {
           reason: suspensionStatus.reason,
         },
       });
+    }
+
+    // Check if user is pending deletion and cancel it
+    if (user.isPendingDeletion()) {
+      try {
+        await user.cancelDeletion();
+        await UserDeletion.cancelDeletion(login_value);
+        
+        // Reactivate QR codes
+        const QRAssignment = require("../models/QRAssignment");
+        await QRAssignment.updateMany(
+          { user_id: user._id.toString() },
+          { status: "active" }
+        );
+        
+        console.log(`User deletion cancelled for: ${login_value}`);
+      } catch (error) {
+        console.error("Error cancelling user deletion:", error);
+        // Continue with login even if cancellation fails
+      }
     }
 
     // Verify password

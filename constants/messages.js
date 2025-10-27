@@ -117,6 +117,80 @@ const SUCCESS_MESSAGES = {
   QR_VIDEOS_FETCHED_SUCCESSFULLY: "QR videos fetched successfully",
   QR_VIDEO_FETCHED_SUCCESSFULLY: "QR video fetched successfully",
   VIDEOS_FETCHED_SUCCESSFULLY: "Videos fetched successfully",
+
+  // User Deletion messages
+  USER_DELETION_SCHEDULED: "User deletion scheduled after {days} days",
+  USER_DELETION_IMMEDIATE: "User deletion scheduled immediately",
+  USER_DELETION_CANCELLED: "User deletion cancelled successfully",
+  DELETION_PROCESS_COMPLETED: "Deletion process completed successfully",
+
+  // User Update messages
+  USER_UPDATED_SUCCESSFULLY: "updated successful",
+  USER_DETAILS_RETRIEVED: "User details retrieved successfully",
+
+  // Emergency Contact messages
+  EMERGENCY_CONTACT_ADDED: "New Emergency contact added successfully",
+  EMERGENCY_CONTACT_UPDATED: "Emergency contact updated successfully",
+  EMERGENCY_CONTACT_DELETED: "Emergency contact deleted successfully",
+  EMERGENCY_CONTACTS_RETRIEVED: "Emergency contacts retrieved successfully",
+  EMERGENCY_CONTACT_RETRIEVED: "Emergency contact retrieved successfully",
+
+  // Addressbook messages
+  ADDRESS_ADDED_SUCCESSFULLY: "New Address added successfully",
+  ADDRESS_UPDATED_SUCCESSFULLY: "Address updated successfully",
+  ADDRESS_DELETED_SUCCESSFULLY: "Address deleted successfully",
+  DEFAULT_ADDRESS_UPDATED: "Default address updated successfully",
+  ADDRESS_BOOK_RETRIEVED: "Address book retrieved successfully",
+  ADDRESS_RETRIEVED: "Address retrieved successfully",
+
+  // Primary Contact Change messages
+  OTP_SENT_EMAIL: "OTP Sent successfully on {email}",
+  OTP_SENT_PHONE: "OTP Sent successfully on {phone}",
+  EMAIL_SET_AS_PRIMARY: "Email has been set as primary",
+  PHONE_SET_AS_PRIMARY: "Phone has been set as primary",
+  PRIMARY_CONTACT_STATUS_RETRIEVED: "Primary contact status retrieved successfully",
+
+  // Change Password messages
+  PASSWORD_CHANGED_SUCCESSFULLY: "Password has been successfully updated.",
+  PASSWORD_HISTORY_RETRIEVED: "Password history retrieved successfully",
+  PASSWORD_STRENGTH_CHECKED: "Password strength checked successfully",
+
+  // Get Details messages
+  USER_DETAILS_FETCHED: "User details fetched successfully.",
+  USER_ADDRESSBOOK_FETCHED: "User addressbook fetched successfully.",
+  USER_EMERGENCY_CONTACTS_FETCHED: "User emergency contacts fetched successfully.",
+  USER_GARAGE_DETAILS_FETCHED: "User garage details fetched successfully.",
+  USER_DEVICE_LIST_FETCHED: "User device list fetched successfully.",
+  USER_ACCOUNT_STATUS_FETCHED: "User account status fetched successfully.",
+  USER_SUSPEND_TIME_FETCHED: "User suspend time fetched successfully.",
+  USER_CHAT_ROOM_FETCHED: "User chat room fetched successfully.",
+  USER_SUMMARY_FETCHED: "User summary fetched successfully.",
+
+  // Notification messages
+  NOTIFICATION_SENT_SUCCESSFULLY: "Notification sent successfully",
+  NOTIFICATION_SENT_SUCCESSFULLY_CHAT: "Notification sent successfully for chat",
+  NOTIFICATIONS_RETRIEVED: "Notifications retrieved successfully",
+  NOTIFICATIONS_MARKED_AS_READ: "Notifications marked as read successfully",
+  UNREAD_COUNT_RETRIEVED: "Unread count retrieved successfully",
+  EXPIRED_GUESTS_CLEANED_UP: "Expired guest notifications cleaned up successfully",
+
+  // Notification List messages
+  NOTIFICATION_LIST_RETRIEVED: "successful",
+  NOTIFICATION_STATS_RETRIEVED: "Notification statistics retrieved successfully",
+  ALL_NOTIFICATIONS_MARKED_AS_READ: "All notifications marked as read successfully",
+  OLD_NOTIFICATIONS_DELETED: "Old notifications deleted successfully",
+
+  // Access Code messages
+  VAULT_ACCESS_GRANTED: "Vault access granted successfully",
+  ACCESS_CODE_GENERATED: "Access code generated successfully",
+  ACCESS_CODE_STATUS_RETRIEVED: "Access code status retrieved successfully",
+  ACCESS_CODE_CANCELLED: "Access code cancelled successfully",
+  EXPIRED_ACCESS_CODES_CLEANED_UP: "Expired access codes cleaned up successfully",
+
+  // Vault Access messages
+  VAULT_ACCESS_HISTORY_RETRIEVED: "Vault access history retrieved successfully",
+  VAULT_ACCESS_STATS_RETRIEVED: "Vault access statistics retrieved successfully",
+  VAULT_ACCESS_REVOKED: "Vault access revoked successfully",
 };
 
 const ERROR_MESSAGES = {
@@ -270,6 +344,102 @@ const ERROR_MESSAGES = {
   FAILED_TO_DELETE_VIDEO: "Failed to delete video",
   FAILED_TO_FETCH_VIDEOS: "Failed to fetch videos",
   SERVER_ERROR_WHILE_FETCHING_VIDEOS: "Server error while fetching videos",
+
+  // User Deletion errors
+  DELETION_ALREADY_REQUESTED: "User deletion process already initiated",
+  DELETION_NOT_PENDING: "No pending deletion found for this user",
+  DELETION_FAILED: "Failed to process user deletion",
+  INVALID_DELETION_TYPE: "Invalid deletion type. Must be 'all' or 'status'",
+  INVALID_DELETION_TIME: "Invalid deletion time. Must be between 0 and 30 days",
+
+  // User Update errors
+  USER_UPDATE_FAILED: "Failed to update user details",
+  INVALID_UPDATE_DETAILS: "Invalid update details. Must be 'basic_details' or 'public_details'",
+  INVALID_IMAGE_FORMAT: "Invalid image format. Only JPEG, PNG, GIF, and WebP are allowed",
+  IMAGE_UPLOAD_FAILED: "Failed to upload image",
+  PROFILE_UPDATE_FAILED: "Failed to update profile",
+
+  // Emergency Contact errors
+  EMERGENCY_CONTACT_NOT_FOUND: "No valid contact id provided or contact not found",
+  EMERGENCY_CONTACT_ADD_FAILED: "Failed to add emergency contact",
+  EMERGENCY_CONTACT_UPDATE_FAILED: "Failed to update emergency contact",
+  EMERGENCY_CONTACT_DELETE_FAILED: "Failed to delete emergency contact",
+  INVALID_HIT_TYPE: "Invalid hit type. Must be 'add', 'edit', or 'delete'",
+  CONTACT_ID_REQUIRED: "Contact ID is required for edit and delete operations",
+  INVALID_BASE64_IMAGE: "Invalid base64 image format",
+
+  // Addressbook errors
+  ADDRESS_NOT_FOUND: "Provided address id does not exist.",
+  ADDRESS_ADD_FAILED: "Failed to add address",
+  ADDRESS_UPDATE_FAILED: "Failed to update address",
+  ADDRESS_DELETE_FAILED: "Failed to delete address",
+  ADDRESS_ID_REQUIRED: "Address ID is required for edit and delete operations",
+  INVALID_DEFAULT_STATUS: "Default status must be true or false",
+  MULTIPLE_DEFAULT_ADDRESSES: "Only one address can be marked as default",
+
+  // Primary Contact Change errors
+  EMAIL_ALREADY_PRIMARY: "The selected account is already primary",
+  PHONE_ALREADY_PRIMARY: "The selected account is already primary",
+  EMAIL_NOT_VERIFIED: "This email is not verified.",
+  PHONE_NOT_VERIFIED: "This phone number is not verified",
+  NO_PRIMARY_CONTACT_SET: "No primary contact is currently set",
+  NO_PENDING_PRIMARY_CHANGE: "No pending primary contact change request found",
+  PRIMARY_CONTACT_CHANGE_FAILED: "Failed to change primary contact",
+  INVALID_SET_PRIMARY: "Invalid set_primary value. Must be 'mobile', 'email', or 'phone'",
+
+  // Change Password errors
+  INVALID_CURRENT_PASSWORD: "The current password is not matching",
+  PASSWORD_TOO_SHORT: "Password must be at least 6 characters long",
+  PASSWORD_CHANGE_FAILED: "Failed to change password",
+  PASSWORD_HISTORY_NOT_FOUND: "Password history not found",
+  INVALID_PASSWORD_FORMAT: "Password must contain at least one uppercase letter, one lowercase letter, and one number",
+
+  // Get Details errors
+  INVALID_DETAILS_TYPE: "Invalid details type provided",
+  USER_DETAILS_NOT_FOUND: "User details not found",
+  GARAGE_DATA_NOT_FOUND: "Garage data not found",
+  DEVICE_DATA_NOT_FOUND: "Device data not found",
+  CHAT_ROOM_NOT_FOUND: "Chat room data not found",
+  INVALID_DETAILS_TYPES_ARRAY: "Invalid details types array provided",
+
+  // Notification errors
+  NOTIFICATION_SEND_FAILED: "Failed to send notification",
+  NOTIFICATION_NOT_FOUND: "Notification not found",
+  ONESIGNAL_CONFIG_ERROR: "OneSignal configuration error",
+  ONESIGNAL_SEND_FAILED: "OneSignal notification send failed",
+  DEVICE_NOT_FOUND: "Device not found for user",
+  TEMP_USER_CREATION_FAILED: "Failed to create temporary user",
+  NOTIFICATION_RETRIEVAL_FAILED: "Failed to retrieve notifications",
+  NOTIFICATION_UPDATE_FAILED: "Failed to update notification",
+  RATE_LIMIT_EXCEEDED: "Too many login attempts. Please try again later.",
+
+  // Notification List errors
+  INVALID_PAGE_NUMBER: "Invalid page number",
+  INVALID_LIMIT: "Invalid limit value",
+  INVALID_NOTIFICATION_TYPE: "Invalid notification type",
+  NO_PAGE_AVAILABLE: "No Page available",
+  PAGE_LIMIT_REACHED: "Page limit reached",
+  NOTIFICATION_LIST_RETRIEVAL_FAILED: "Failed to retrieve notification list",
+  NOTIFICATION_STATS_FAILED: "Failed to retrieve notification statistics",
+
+  // Access Code errors
+  INVALID_USER_ID: "invalid user id",
+  VEHICLE_NOT_FOUND: "vehicle not found",
+  NO_REQUEST_RAISED: "No request raised",
+  ACCESS_CODE_EXPIRED: "Access code has expired",
+  ACCESS_CODE_ALREADY_USED: "Access code has already been used",
+  ACCESS_CODE_INVALID: "Invalid access code",
+  NO_ACTIVE_ACCESS_CODE: "No active access code found",
+  ACCESS_CODE_GENERATION_FAILED: "Failed to generate access code",
+  ACCESS_CODE_VERIFICATION_FAILED: "Failed to verify access code",
+
+  // Vault Access errors
+  UNAUTHORIZED_ACCESS: "unauthorised access",
+  VAULT_ACCESS_DENIED: "Vault access denied",
+  INVALID_REQUESTER_ID: "Invalid requester ID",
+  INVALID_SECURITY_CODE: "Invalid security code",
+  VAULT_ACCESS_FAILED: "Failed to access vault",
+  VAULT_ACCESS_REVOKE_FAILED: "Failed to revoke vault access",
 };
 
 const INFO_MESSAGES = {
