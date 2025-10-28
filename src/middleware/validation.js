@@ -315,8 +315,8 @@ const commonValidations = {
       .withMessage("api_hit_type must be 'check_user_exists' when provided");
   },
 
-  // Hit type validation
-  hitType: (field = "hit_type") => {
+  // Hit type validation for register user
+  hitTypeRegisterUser: (field = "hit_type") => {
     const { body } = require("express-validator");
     return body(field)
       .isIn([HIT_TYPE.CHECK, HIT_TYPE.REGISTER])

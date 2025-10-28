@@ -30,7 +30,7 @@ router.post(
     commonValidations.phone("phone"),
     commonValidations.password("password", 8),
     commonValidations.otpChannel("otp_channel"),
-    commonValidations.hitType("hit_type"),
+    commonValidations.hitTypeRegisterUser("hit_type"),
     handleValidationErrors,
   ],
   registerInit
