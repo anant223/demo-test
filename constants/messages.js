@@ -37,7 +37,7 @@ const SUCCESS_MESSAGES = {
   // Device Data messages
   DEVICE_ADDED_SUCCESSFULLY: "Device is add in the device list",
   DEVICE_REMOVED_SUCCESSFULLY: "Device is removed from the device list",
-  UUID_NOT_FOUND: "uudi not found in the list",
+  UUID_NOT_FOUND: "uuid not found in the list",
 
   // User suspension messages
   USER_SUSPENDED_SUCCESSFULLY: "User suspended successfully",
