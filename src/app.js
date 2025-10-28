@@ -35,6 +35,7 @@ const vaultAccessRoutes = require("./routes/vaultAccess.route.js");
 const razorpayRoutes = require("./routes/razorpay.route.js");
 const orderRoutes = require("./routes/order.route.js");
 const reviewRoutes = require("./routes/review.route.js");
+const chatRoutes = require("./routes/chat.route.js");
 
 const app = express();
 
@@ -90,6 +91,7 @@ app.use("/vault-document-access", vaultAccessRoutes);
 app.use("/razorpay", razorpayRoutes);
 app.use("/api", orderRoutes);
 app.use("/api", reviewRoutes);
+app.use("/api", chatRoutes);
 
 // For Vercel serverless functions
 if (process.env.VERCEL === "1") {
@@ -97,10 +99,34 @@ if (process.env.VERCEL === "1") {
 } else {
   // For local development
   const PORT = process.env.PORT || 3000;
-  app.listen(PORT, () => {
+  const http = require("http");
+
+  // Create HTTP server
+  const server = http.createServer(app);
+
+  // Initialize Socket.IO
+  const { Server } = require("socket.io");
+  const io = new Server(server, {
+    cors: {
+      origin: "*", // Update this with your frontend URL in production
+      methods: ["GET", "POST"],
+      credentials: true,
+    },
+  });
+
+  // Setup Socket.IO handlers
+  const { setupSocketIO } = require("./socket/socketHandler.js");
+  setupSocketIO(io);
+
+  // Start server
+  server.listen(PORT, () => {
     console.log(`🚀 ${INFO_MESSAGES.SERVER_STARTED} ${PORT}`);
     console.log(
       `📊 ${INFO_MESSAGES.HEALTH_CHECK}: http://localhost:${PORT}${API_ROUTES.HEALTH}`
     );
+    console.log(`💬 Socket.IO server running on http://localhost:${PORT}`);
   });
+
+  // Export server for potential use in other modules
+  module.exports = { app, server, io };
 }

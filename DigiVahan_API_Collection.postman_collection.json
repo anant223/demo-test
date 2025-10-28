@@ -2999,6 +2999,16 @@
           "        if (responseJson.data && responseJson.data.review_id) {",
           "            pm.environment.set('review_id', responseJson.data.review_id);",
           "        }",
+          "        ",
+          "        // Extract chat_id from chat creation response",
+          "        if (responseJson.data && responseJson.data._id && responseJson.data.participants) {",
+          "            pm.environment.set('chat_id', responseJson.data._id);",
+          "        }",
+          "        ",
+          "        // Extract message_id from message response",
+          "        if (responseJson.data && responseJson.data._id && responseJson.data.message) {",
+          "            pm.environment.set('message_id', responseJson.data._id);",
+          "        }",
           "    } catch (e) {",
           "        console.log('Error parsing response:', e);",
           "    }",
@@ -3955,6 +3965,176 @@
           "response": []
         }
       ]
+    },
+    {
+      "name": "Chat Management APIs",
+      "item": [
+        {
+          "name": "Create or Get Chat",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user1\": \"user123\",\n  \"user2\": \"user456\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/chats",
+              "host": ["{{base_url}}"],
+              "path": ["api", "chats"]
+            },
+            "description": "Create a new chat or retrieve existing chat between two users"
+          },
+          "response": []
+        },
+        {
+          "name": "Get User Chats",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/chats/{{user_id}}?limit=50&page=1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "chats", "{{user_id}}"],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "50"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Get all chats for a specific user with pagination"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Chat Details",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/chats/details/{{chat_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "chats", "details", "{{chat_id}}"]
+            },
+            "description": "Get details of a specific chat by chat ID"
+          },
+          "response": []
+        },
+        {
+          "name": "Send Message",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"chatId\": \"{{chat_id}}\",\n  \"senderId\": \"user123\",\n  \"receiverId\": \"user456\",\n  \"message\": \"Hello ❤️\",\n  \"attachments\": []\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/messages",
+              "host": ["{{base_url}}"],
+              "path": ["api", "messages"]
+            },
+            "description": "Send a new message in a chat"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Messages",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/messages/{{chat_id}}?limit=50&offset=0",
+              "host": ["{{base_url}}"],
+              "path": ["api", "messages", "{{chat_id}}"],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "50"
+                },
+                {
+                  "key": "offset",
+                  "value": "0"
+                }
+              ]
+            },
+            "description": "Get all messages for a specific chat with pagination"
+          },
+          "response": []
+        },
+        {
+          "name": "Update Message Status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"seen\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/messages/{{message_id}}/status",
+              "host": ["{{base_url}}"],
+              "path": ["api", "messages", "{{message_id}}", "status"]
+            },
+            "description": "Update the status of a message (sent, delivered, seen)"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Unread Count",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/messages/unread/{{user_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "messages", "unread", "{{user_id}}"]
+            },
+            "description": "Get the count of unread messages for a user"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Unread Count for Chat",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/messages/unread/{{user_id}}?chatId={{chat_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "messages", "unread", "{{user_id}}"],
+              "query": [
+                {
+                  "key": "chatId",
+                  "value": "{{chat_id}}"
+                }
+              ]
+            },
+            "description": "Get unread message count for a specific chat"
+          },
+          "response": []
+        }
+      ]
     }
   ],
   "variable": [
@@ -4015,6 +4195,16 @@
     },
     {
       "key": "review_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "chat_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "message_id",
       "value": "",
       "type": "string"
     }

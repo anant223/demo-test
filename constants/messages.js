@@ -221,6 +221,15 @@ const SUCCESS_MESSAGES = {
   USER_REVIEWS_RETRIEVED: "User reviews retrieved successfully",
   RATING_STATS_RETRIEVED: "Rating statistics retrieved successfully",
   USER_FEEDBACKS_FETCHED: "User feedbacks fetched successfully",
+
+  // Chat messages
+  CHAT_CREATED: "Chat created successfully",
+  CHATS_RETRIEVED: "Chats retrieved successfully",
+  CHAT_RETRIEVED: "Chat retrieved successfully",
+  MESSAGE_SENT: "Message sent successfully",
+  MESSAGES_RETRIEVED: "Messages retrieved successfully",
+  MESSAGE_STATUS_UPDATED: "Message status updated successfully",
+  UNREAD_COUNT_RETRIEVED: "Unread count retrieved successfully",
 };
 
 const ERROR_MESSAGES = {

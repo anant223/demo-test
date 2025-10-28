@@ -16,6 +16,8 @@ const Notification = require("../src/models/Notification");
 const AccessCode = require("../src/models/AccessCode");
 const Order = require("../src/models/Order");
 const Review = require("../src/models/Review");
+const Chat = require("../src/models/Chat");
+const MessageModel = require("../src/models/Message");
 
 // Optional: Create some initial data or perform setup tasks
 const initializeModels = async () => {
@@ -34,6 +36,8 @@ const initializeModels = async () => {
     console.log("  - AccessCode (accesscodes collection)");
     console.log("  - Order (orders collection)");
     console.log("  - Review (reviews collection)");
+    console.log("  - Chat (chats collection)");
+    console.log("  - Message (messages collection)");
 
     // Optional: Check if collections exist and log their status
     const db = require("mongoose").connection.db;
