@@ -10,10 +10,11 @@ const {
   getComparisonByCarIds,
   deleteComparison,
 } = require("../controllers/vehicleComparisonController.js");
+const { API_ROUTES } = require("../../constants/apiRoutes.js");
 
 // Compare Vehicles - Create comparison between 2 vehicles or get all comparisons
 router.post(
-  "/vehicles/compare",
+  API_ROUTES.VEHICLE_COMPARISON_UPDATE.COMPARE,
   [
     // Optional validation for car IDs when provided
     commonValidations.optionalCarId("car_1"),
@@ -25,7 +26,7 @@ router.post(
 
 // Get Comparison by ID
 router.get(
-  "/vehicles/compare/:comparison_id",
+  API_ROUTES.VEHICLE_COMPARISON_UPDATE.GET_COMPARISON,
   [
     commonValidations.comparisonIdParam("comparison_id"),
     handleValidationErrors,
@@ -35,7 +36,7 @@ router.get(
 
 // Get Comparison by Car IDs
 router.get(
-  "/vehicles/compare/cars/:car_1/:car_2",
+  API_ROUTES.VEHICLE_COMPARISON_UPDATE.GET_BY_CARS,
   [
     commonValidations.carIdParam("car_1"),
     commonValidations.carIdParam("car_2"),
@@ -46,7 +47,7 @@ router.get(
 
 // Delete Comparison
 router.delete(
-  "/vehicles/compare/:comparison_id",
+  API_ROUTES.VEHICLE_COMPARISON_UPDATE.DELETE_COMPARISON,
   [
     commonValidations.comparisonIdParam("comparison_id"),
     handleValidationErrors,
@@ -55,4 +56,3 @@ router.delete(
 );
 
 module.exports = router;
-

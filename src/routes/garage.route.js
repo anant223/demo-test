@@ -9,10 +9,11 @@ const {
   getGarage,
   removeVehicle,
 } = require("../controllers/garageController.js");
+const { API_ROUTES } = require("../../constants/apiRoutes.js");
 
 // Add Vehicle to Garage - Fetch vehicle data from RTO and save to user's garage
 router.post(
-  "/v1/garage/add-vehicle",
+  API_ROUTES.GARAGE.ADD_VEHICLE,
   [
     commonValidations.userId("user_id"),
     commonValidations.vehicleNumber("vehicle_number"),
@@ -23,17 +24,14 @@ router.post(
 
 // Get User's Garage - Get all vehicles in user's garage
 router.get(
-  "/v1/garage/:user_id",
-  [
-    commonValidations.userIdParam("user_id"),
-    handleValidationErrors,
-  ],
+  API_ROUTES.GARAGE.GET_GARAGE,
+  [commonValidations.userIdParam("user_id"), handleValidationErrors],
   getGarage
 );
 
 // Remove Vehicle from Garage - Remove a vehicle from user's garage
 router.post(
-  "/v1/garage/remove-vehicle",
+  API_ROUTES.GARAGE.REMOVE_VEHICLE,
   [
     commonValidations.userId("user_id"),
     commonValidations.vehicleNumber("vehicle_number"),

@@ -12,14 +12,14 @@ const {
   commonValidations,
 } = require("../middleware/validation.js");
 const { body } = require("express-validator");
-const { VALIDATION_MESSAGES } = require("../../constants");
+const { VALIDATION_MESSAGES, API_ROUTES } = require("../../constants");
 
 /**
  * Submit Review - Submit a new review for a product
  * POST /api/review-submit
  */
 router.post(
-  "/review-submit",
+  API_ROUTES.REVIEW.SUBMIT_REVIEW,
   [
     body("user_id")
       .notEmpty()
@@ -98,26 +98,26 @@ router.post(
  * Get Product Reviews - Get all reviews for a specific product
  * GET /api/reviews/:product_type
  */
-router.get("/reviews/:product_type", getProductReviews);
+router.get(API_ROUTES.REVIEW.GET_PRODUCT_REVIEWS, getProductReviews);
 
 /**
  * Get User Reviews - Get all reviews by a specific user
  * GET /api/reviews/user/:user_id
  */
-router.get("/reviews/user/:user_id", getUserReviews);
+router.get(API_ROUTES.REVIEW.GET_USER_REVIEWS, getUserReviews);
 
 /**
  * Get Average Rating - Get average rating statistics for a product
  * GET /api/reviews/rating/:product_type
  */
-router.get("/reviews/rating/:product_type", getAverageRating);
+router.get(API_ROUTES.REVIEW.GET_AVERAGE_RATING, getAverageRating);
 
 /**
  * Get User Feedback - Get reviews by type with pagination
  * POST /api/user-feedback
  */
 router.post(
-  "/user-feedback",
+  API_ROUTES.REVIEW.USER_FEEDBACK,
   [
     body("review_type")
       .optional()

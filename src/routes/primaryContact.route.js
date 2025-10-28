@@ -7,6 +7,7 @@ const {
   verifyPrimaryContactChange,
   getPrimaryContactStatus,
 } = require("../controllers/primaryContactController");
+const { API_ROUTES } = require("../../constants/apiRoutes.js");
 
 /**
  * Primary Contact Change Routes
@@ -19,7 +20,7 @@ const {
  * @access  Public (No authentication required as per requirements)
  */
 router.post(
-  "/change-primary-contact-request",
+  API_ROUTES.PRIMARY_CONTACT.CHANGE_REQUEST,
   [
     body("user_id")
       .notEmpty()
@@ -30,7 +31,7 @@ router.post(
         // Check if it's a valid email or phone number
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         const phoneRegex = /^[0-9]{10}$/;
-        
+
         if (!emailRegex.test(value) && !phoneRegex.test(value)) {
           throw new Error("User ID must be a valid email or phone number");
         }
@@ -52,7 +53,7 @@ router.post(
  * @access  Public
  */
 router.post(
-  "/change-primary-contact-verification",
+  API_ROUTES.PRIMARY_CONTACT.CHANGE_VERIFICATION,
   [
     body("user_id")
       .notEmpty()
@@ -63,7 +64,7 @@ router.post(
         // Check if it's a valid email or phone number
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         const phoneRegex = /^[0-9]{10}$/;
-        
+
         if (!emailRegex.test(value) && !phoneRegex.test(value)) {
           throw new Error("User ID must be a valid email or phone number");
         }
@@ -87,7 +88,7 @@ router.post(
  * @access  Public
  */
 router.get(
-  "/:user_id/primary-contact-status",
+  API_ROUTES.PRIMARY_CONTACT.GET_STATUS,
   [
     param("user_id")
       .notEmpty()
@@ -97,7 +98,7 @@ router.get(
       .custom((value) => {
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         const phoneRegex = /^[0-9]{10}$/;
-        
+
         if (!emailRegex.test(value) && !phoneRegex.test(value)) {
           throw new Error("User ID must be a valid email or phone number");
         }

@@ -12,10 +12,11 @@ const {
   getQRAssignmentDetails,
   getVehicleQRAssignment,
 } = require("../controllers/qrController.js");
+const { API_ROUTES } = require("../../constants/apiRoutes.js");
 
 // Generate QR Code - Generate QR codes based on provided parameters
 router.post(
-  "/generate-qr",
+  API_ROUTES.QR.GENERATE_QR,
   [
     commonValidations.qrGenererId("generer_id"),
     commonValidations.qrUnit("qr_unit"),
@@ -26,14 +27,14 @@ router.post(
 );
 
 // Get QR Code Details - Get details of a specific QR code
-router.get("/qr/:qrId", getQRCodeDetails);
+router.get(API_ROUTES.QR.QR_DETAILS, getQRCodeDetails);
 
 // Validate QR Code - Validate a QR code and return its data
-router.post("/validate-qr", validateQRCode);
+router.post(API_ROUTES.QR.VALIDATE_QR, validateQRCode);
 
 // Assign QR Code to Vehicle - Assign a QR code to a specific vehicle
 router.post(
-  "/assign-qr",
+  API_ROUTES.QR.ASSIGN_QR,
   [
     commonValidations.qrAssignmentId("qr_id"),
     commonValidations.qrVehicleId("vehicle_id"),
@@ -46,9 +47,9 @@ router.post(
 );
 
 // Get QR Assignment Details - Get details of a QR assignment
-router.get("/qr-assignment/:qrId", getQRAssignmentDetails);
+router.get(API_ROUTES.QR.QR_ASSIGNMENT, getQRAssignmentDetails);
 
 // Get Vehicle QR Assignment - Get QR assignment for a specific vehicle
-router.get("/vehicle-qr/:vehicleId", getVehicleQRAssignment);
+router.get(API_ROUTES.QR.VEHICLE_QR, getVehicleQRAssignment);
 
 module.exports = router;

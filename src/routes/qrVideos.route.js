@@ -9,10 +9,11 @@ const {
   getAllQRVideos,
   getQRVideoById,
 } = require("../controllers/qrVideosController.js");
+const { API_ROUTES } = require("../../constants/apiRoutes.js");
 
 // QR Benefit Videos - Manipulate QR service benefit videos list
 router.post(
-  "/qr-benefit-videos",
+  API_ROUTES.QR_VIDEOS_UPDATE.MANAGE,
   [
     // Optional validation for all parameters since behavior depends on which parameters are provided
     commonValidations.optionalTutorialVideoId("tutorial_video_id"),
@@ -25,14 +26,11 @@ router.post(
 );
 
 // Get All QR Videos - Get all QR benefit videos
-router.get(
-  "/qr-benefit-videos",
-  getAllQRVideos
-);
+router.get(API_ROUTES.QR_VIDEOS_UPDATE.GET_ALL, getAllQRVideos);
 
 // Get QR Video by ID - Get specific QR video
 router.get(
-  "/qr-benefit-videos/:tutorial_video_id",
+  API_ROUTES.QR_VIDEOS_UPDATE.GET_BY_ID,
   [
     commonValidations.tutorialVideoIdParam("tutorial_video_id"),
     handleValidationErrors,

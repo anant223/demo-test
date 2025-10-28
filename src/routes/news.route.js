@@ -11,10 +11,11 @@ const {
   updateNews,
   deleteNews,
 } = require("../controllers/newsController.js");
+const { API_ROUTES } = require("../../constants/apiRoutes.js");
 
 // Post News - Create new news article
 router.post(
-  "/admin/news-post",
+  API_ROUTES.NEWS.POST_NEWS,
   [
     // Validation for news posting
     commonValidations.newsBanner("banner"),
@@ -28,7 +29,7 @@ router.post(
 
 // Get All News - Get all published news
 router.get(
-  "/admin/news",
+  API_ROUTES.NEWS.GET_ALL_NEWS,
   [
     // Optional validation for query parameters
     commonValidations.optionalNewsType("news_type"),
@@ -39,17 +40,14 @@ router.get(
 
 // Get News by ID - Get specific news article
 router.get(
-  "/admin/news/:news_id",
-  [
-    commonValidations.newsIdParam("news_id"),
-    handleValidationErrors,
-  ],
+  API_ROUTES.NEWS.GET_NEWS_BY_ID,
+  [commonValidations.newsIdParam("news_id"), handleValidationErrors],
   getNewsById
 );
 
 // Update News - Update existing news article
 router.put(
-  "/admin/news/:news_id",
+  API_ROUTES.NEWS.UPDATE_NEWS,
   [
     commonValidations.newsIdParam("news_id"),
     commonValidations.optionalNewsBanner("banner"),
@@ -63,13 +61,9 @@ router.put(
 
 // Delete News - Delete news article
 router.delete(
-  "/admin/news/:news_id",
-  [
-    commonValidations.newsIdParam("news_id"),
-    handleValidationErrors,
-  ],
+  API_ROUTES.NEWS.DELETE_NEWS,
+  [commonValidations.newsIdParam("news_id"), handleValidationErrors],
   deleteNews
 );
 
 module.exports = router;
-

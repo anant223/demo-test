@@ -7,6 +7,7 @@ const {
   getMultipleUserDetails,
   getUserSummary,
 } = require("../controllers/getDetailsController");
+const { API_ROUTES } = require("../../constants/apiRoutes.js");
 
 /**
  * Get Details Routes
@@ -19,7 +20,7 @@ const {
  * @access  Public (No authentication required as per requirements)
  */
 router.post(
-  "/",
+  API_ROUTES.GET_DETAILS.GET_DETAILS,
   [
     body("user_id")
       .notEmpty()
@@ -30,7 +31,7 @@ router.post(
         // Check if it's a valid email or phone number
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         const phoneRegex = /^[0-9]{10}$/;
-        
+
         if (!emailRegex.test(value) && !phoneRegex.test(value)) {
           throw new Error("User ID must be a valid email or phone number");
         }
@@ -49,9 +50,11 @@ router.post(
         "Device_id",
         "Account_status",
         "suspend_time",
-        "chat_room"
+        "chat_room",
       ])
-      .withMessage("Details type must be one of: all, basic_details, public_details, address_book, emergency_contacts, garage, Device_id, Account_status, suspend_time, chat_room"),
+      .withMessage(
+        "Details type must be one of: all, basic_details, public_details, address_book, emergency_contacts, garage, Device_id, Account_status, suspend_time, chat_room"
+      ),
   ],
   handleValidationErrors,
   getUserDetails
@@ -63,7 +66,7 @@ router.post(
  * @access  Public
  */
 router.post(
-  "/multiple",
+  API_ROUTES.GET_DETAILS.MULTIPLE,
   [
     body("user_id")
       .notEmpty()
@@ -73,7 +76,7 @@ router.post(
       .custom((value) => {
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         const phoneRegex = /^[0-9]{10}$/;
-        
+
         if (!emailRegex.test(value) && !phoneRegex.test(value)) {
           throw new Error("User ID must be a valid email or phone number");
         }
@@ -92,9 +95,9 @@ router.post(
           "Device_id",
           "Account_status",
           "suspend_time",
-          "chat_room"
+          "chat_room",
         ];
-        
+
         for (const type of value) {
           if (!validTypes.includes(type)) {
             throw new Error(`Invalid details type: ${type}`);
@@ -113,7 +116,7 @@ router.post(
  * @access  Public
  */
 router.get(
-  "/:user_id/summary",
+  API_ROUTES.GET_DETAILS.SUMMARY,
   [
     param("user_id")
       .notEmpty()
@@ -123,7 +126,7 @@ router.get(
       .custom((value) => {
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         const phoneRegex = /^[0-9]{10}$/;
-        
+
         if (!emailRegex.test(value) && !phoneRegex.test(value)) {
           throw new Error("User ID must be a valid email or phone number");
         }

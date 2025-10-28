@@ -8,6 +8,7 @@ const {
   processPendingDeletions,
   getUserDeletionStatus,
 } = require("../controllers/userDeletionController");
+const { API_ROUTES } = require("../../constants/apiRoutes.js");
 
 /**
  * User Deletion Routes
@@ -20,7 +21,7 @@ const {
  * @access  Public (No authentication required as per requirements)
  */
 router.delete(
-  "/",
+  API_ROUTES.USER.BASE,
   [
     body("user_id")
       .notEmpty()
@@ -31,7 +32,7 @@ router.delete(
         // Check if it's a valid email or phone number
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         const phoneRegex = /^[0-9]{10}$/;
-        
+
         if (!emailRegex.test(value) && !phoneRegex.test(value)) {
           throw new Error("User ID must be a valid email or phone number");
         }
@@ -64,7 +65,7 @@ router.delete(
  * @access  Public
  */
 router.post(
-  "/cancel-deletion",
+  API_ROUTES.USER.CANCEL_DELETION,
   [
     body("user_id")
       .notEmpty()
@@ -74,7 +75,7 @@ router.post(
       .custom((value) => {
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         const phoneRegex = /^[0-9]{10}$/;
-        
+
         if (!emailRegex.test(value) && !phoneRegex.test(value)) {
           throw new Error("User ID must be a valid email or phone number");
         }
@@ -90,10 +91,7 @@ router.post(
  * @desc    Process pending deletions (cron job endpoint)
  * @access  Public (should be protected in production)
  */
-router.post(
-  "/process-deletions",
-  processPendingDeletions
-);
+router.post(API_ROUTES.USER.PROCESS_DELETIONS, processPendingDeletions);
 
 /**
  * @route   GET /api/v1/users/:user_id/deletion-status
@@ -101,7 +99,7 @@ router.post(
  * @access  Public
  */
 router.get(
-  "/:user_id/deletion-status",
+  API_ROUTES.USER.DELETION_STATUS,
   [
     param("user_id")
       .notEmpty()
@@ -111,7 +109,7 @@ router.get(
       .custom((value) => {
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         const phoneRegex = /^[0-9]{10}$/;
-        
+
         if (!emailRegex.test(value) && !phoneRegex.test(value)) {
           throw new Error("User ID must be a valid email or phone number");
         }

@@ -14,14 +14,14 @@ const {
   commonValidations,
 } = require("../middleware/validation.js");
 const { body, param, query } = require("express-validator");
-const { VALIDATION_MESSAGES } = require("../../constants");
+const { VALIDATION_MESSAGES, API_ROUTES } = require("../../constants");
 
 /**
  * Create or Get Chat
  * POST /api/chats
  */
 router.post(
-  "/chats",
+  API_ROUTES.CHAT.CREATE_OR_GET_CHAT,
   [
     body("user1").notEmpty().withMessage("User1 is required").isString().trim(),
     body("user2").notEmpty().withMessage("User2 is required").isString().trim(),
@@ -41,7 +41,7 @@ router.post(
  * GET /api/chats/:userId
  */
 router.get(
-  "/chats/:userId",
+  API_ROUTES.CHAT.GET_USER_CHATS,
   [
     param("userId")
       .notEmpty()
@@ -66,7 +66,7 @@ router.get(
  * GET /api/chats/details/:chatId
  */
 router.get(
-  "/chats/details/:chatId",
+  API_ROUTES.CHAT.GET_CHAT_DETAILS,
   [
     param("chatId")
       .notEmpty()
@@ -83,7 +83,7 @@ router.get(
  * POST /api/messages
  */
 router.post(
-  "/messages",
+  API_ROUTES.CHAT.SEND_MESSAGE,
   [
     body("chatId")
       .notEmpty()
@@ -120,7 +120,7 @@ router.post(
  * GET /api/messages/:chatId
  */
 router.get(
-  "/messages/:chatId",
+  API_ROUTES.CHAT.GET_MESSAGES,
   [
     param("chatId")
       .notEmpty()
@@ -145,7 +145,7 @@ router.get(
  * PATCH /api/messages/:messageId/status
  */
 router.patch(
-  "/messages/:messageId/status",
+  API_ROUTES.CHAT.UPDATE_MESSAGE_STATUS,
   [
     param("messageId")
       .notEmpty()
@@ -167,7 +167,7 @@ router.patch(
  * GET /api/messages/unread/:userId
  */
 router.get(
-  "/messages/unread/:userId",
+  API_ROUTES.CHAT.UNREAD_COUNT,
   [
     param("userId")
       .notEmpty()

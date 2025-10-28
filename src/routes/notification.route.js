@@ -9,6 +9,7 @@ const {
   getUnreadCount,
   cleanupExpiredGuests,
 } = require("../controllers/notificationController");
+const { API_ROUTES } = require("../../constants/apiRoutes.js");
 
 /**
  * Notification Routes
@@ -21,7 +22,7 @@ const {
  * @access  Public (No authentication required as per requirements)
  */
 router.post(
-  "/send",
+  API_ROUTES.NOTIFICATION.SEND,
   [
     body("sender_id")
       .notEmpty()
@@ -46,16 +47,15 @@ router.post(
       .notEmpty()
       .withMessage("Notification type is required")
       .isIn(["vehicle", "order", "doc_access", "chat", "other"])
-      .withMessage("Notification type must be one of: vehicle, order, doc_access, chat, other"),
+      .withMessage(
+        "Notification type must be one of: vehicle, order, doc_access, chat, other"
+      ),
     body("notification_text")
       .notEmpty()
       .withMessage("Notification text is required")
       .isLength({ min: 1, max: 500 })
       .withMessage("Notification text must be between 1 and 500 characters"),
-    body("link")
-      .optional()
-      .isURL()
-      .withMessage("Link must be a valid URL"),
+    body("link").optional().isURL().withMessage("Link must be a valid URL"),
     body("vehicle_or_item_id")
       .optional()
       .isLength({ min: 1, max: 100 })
@@ -96,7 +96,7 @@ router.post(
  * @access  Public
  */
 router.get(
-  "/:user_id",
+  API_ROUTES.NOTIFICATION.GET_USER_NOTIFICATIONS,
   [
     param("user_id")
       .notEmpty()
@@ -106,7 +106,9 @@ router.get(
     query("notification_type")
       .optional()
       .isIn(["vehicle", "order", "doc_access", "chat", "other"])
-      .withMessage("Notification type must be one of: vehicle, order, doc_access, chat, other"),
+      .withMessage(
+        "Notification type must be one of: vehicle, order, doc_access, chat, other"
+      ),
     query("is_read")
       .optional()
       .isBoolean()
@@ -130,7 +132,7 @@ router.get(
  * @access  Public
  */
 router.post(
-  "/:user_id/mark-read",
+  API_ROUTES.NOTIFICATION.MARK_READ,
   [
     param("user_id")
       .notEmpty()
@@ -159,7 +161,7 @@ router.post(
  * @access  Public
  */
 router.get(
-  "/:user_id/unread-count",
+  API_ROUTES.NOTIFICATION.UNREAD_COUNT,
   [
     param("user_id")
       .notEmpty()
@@ -176,9 +178,6 @@ router.get(
  * @desc    Cleanup expired guest notifications
  * @access  Public
  */
-router.post(
-  "/cleanup-expired-guests",
-  cleanupExpiredGuests
-);
+router.post(API_ROUTES.NOTIFICATION.CLEANUP, cleanupExpiredGuests);
 
 module.exports = router;

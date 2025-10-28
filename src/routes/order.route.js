@@ -11,7 +11,7 @@ const {
   commonValidations,
 } = require("../middleware/validation.js");
 const { body } = require("express-validator");
-const { VALIDATION_MESSAGES } = require("../../constants");
+const { VALIDATION_MESSAGES, API_ROUTES } = require("../../constants");
 
 /**
  * Order item validation
@@ -48,7 +48,7 @@ const validateOrderItem = () => {
  * POST /api/orders
  */
 router.post(
-  "/orders",
+  API_ROUTES.ORDER.CREATE_ORDER,
   [
     body("user_id")
       .notEmpty()
@@ -108,7 +108,7 @@ router.post(
  * POST /api/orders-user-list
  */
 router.post(
-  "/orders-user-list",
+  API_ROUTES.ORDER.USER_ORDERS,
   [
     body("user_id")
       .notEmpty()
@@ -127,7 +127,7 @@ router.post(
  * GET /api/orders/:order_id
  */
 router.get(
-  "/orders/:order_id",
+  API_ROUTES.ORDER.ORDER_DETAILS,
   [commonValidations.required("order_id", "Order ID"), handleValidationErrors],
   getOrderDetails
 );
@@ -137,7 +137,7 @@ router.get(
  * POST /api/orders/cancel
  */
 router.post(
-  "/orders/cancel",
+  API_ROUTES.ORDER.CANCEL_ORDER,
   [
     body("user_id")
       .notEmpty()

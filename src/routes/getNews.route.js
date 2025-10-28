@@ -9,10 +9,11 @@ const {
   getNewsById,
   getNewsByType,
 } = require("../controllers/getNewsController.js");
+const { API_ROUTES } = require("../../constants/apiRoutes.js");
 
 // Get News List - Fetch news with pagination
 router.get(
-  "/user/news/list",
+  API_ROUTES.GET_NEWS_UPDATE.GET_LIST,
   [
     // Optional validation for query parameters
     commonValidations.optionalLimit("limit"),
@@ -25,17 +26,14 @@ router.get(
 
 // Get News by ID - Get specific news article
 router.get(
-  "/user/news/:news_id",
-  [
-    commonValidations.newsIdParam("news_id"),
-    handleValidationErrors,
-  ],
+  API_ROUTES.GET_NEWS_UPDATE.GET_BY_ID,
+  [commonValidations.newsIdParam("news_id"), handleValidationErrors],
   getNewsById
 );
 
 // Get News by Type - Get news filtered by type
 router.get(
-  "/user/news/type/:news_type",
+  API_ROUTES.GET_NEWS_UPDATE.GET_BY_TYPE,
   [
     commonValidations.newsTypeParam("news_type"),
     commonValidations.optionalLimit("limit"),
@@ -46,4 +44,3 @@ router.get(
 );
 
 module.exports = router;
-

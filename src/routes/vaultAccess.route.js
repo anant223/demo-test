@@ -8,6 +8,7 @@ const {
   getVaultAccessStats,
   revokeVaultAccess,
 } = require("../controllers/vaultAccessController");
+const { API_ROUTES } = require("../../constants/apiRoutes.js");
 
 /**
  * Vault Access Routes
@@ -20,7 +21,7 @@ const {
  * @access  Public (No authentication required as per requirements)
  */
 router.post(
-  "/",
+  API_ROUTES.VAULT_ACCESS.BASE,
   [
     body("user_id")
       .notEmpty()
@@ -31,7 +32,7 @@ router.post(
         // Check if it's a valid email or phone number
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         const phoneRegex = /^[0-9]{10}$/;
-        
+
         if (!emailRegex.test(value) && !phoneRegex.test(value)) {
           throw new Error("User ID must be a valid email or phone number");
         }
@@ -43,14 +44,18 @@ router.post(
       .isLength({ min: 8, max: 15 })
       .withMessage("Vehicle number must be between 8 and 15 characters")
       .matches(/^[A-Z]{2}[0-9]{2}[A-Z]{1,2}[0-9]{4}$/)
-      .withMessage("Vehicle number must follow standard format (e.g., MH12AB1234)"),
+      .withMessage(
+        "Vehicle number must follow standard format (e.g., MH12AB1234)"
+      ),
     body("requester_id")
       .notEmpty()
       .withMessage("Requester ID is required")
       .isLength({ min: 1, max: 100 })
       .withMessage("Requester ID must be between 1 and 100 characters")
       .matches(/^[A-Za-z0-9_-]+$/)
-      .withMessage("Requester ID must contain only alphanumeric characters, hyphens, and underscores"),
+      .withMessage(
+        "Requester ID must contain only alphanumeric characters, hyphens, and underscores"
+      ),
     body("security_code")
       .notEmpty()
       .withMessage("Security code is required")
@@ -69,7 +74,7 @@ router.post(
  * @access  Public
  */
 router.get(
-  "/:user_id/history",
+  API_ROUTES.VAULT_ACCESS.GET_HISTORY,
   [
     param("user_id")
       .notEmpty()
@@ -79,7 +84,7 @@ router.get(
       .custom((value) => {
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         const phoneRegex = /^[0-9]{10}$/;
-        
+
         if (!emailRegex.test(value) && !phoneRegex.test(value)) {
           throw new Error("User ID must be a valid email or phone number");
         }
@@ -104,7 +109,7 @@ router.get(
  * @access  Public
  */
 router.get(
-  "/:user_id/stats",
+  API_ROUTES.VAULT_ACCESS.GET_STATS,
   [
     param("user_id")
       .notEmpty()
@@ -114,7 +119,7 @@ router.get(
       .custom((value) => {
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         const phoneRegex = /^[0-9]{10}$/;
-        
+
         if (!emailRegex.test(value) && !phoneRegex.test(value)) {
           throw new Error("User ID must be a valid email or phone number");
         }
@@ -131,7 +136,7 @@ router.get(
  * @access  Public
  */
 router.post(
-  "/revoke",
+  API_ROUTES.VAULT_ACCESS.REVOKE,
   [
     body("user_id")
       .notEmpty()
@@ -141,7 +146,7 @@ router.post(
       .custom((value) => {
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         const phoneRegex = /^[0-9]{10}$/;
-        
+
         if (!emailRegex.test(value) && !phoneRegex.test(value)) {
           throw new Error("User ID must be a valid email or phone number");
         }
@@ -153,7 +158,9 @@ router.post(
       .isLength({ min: 8, max: 15 })
       .withMessage("Vehicle number must be between 8 and 15 characters")
       .matches(/^[A-Z]{2}[0-9]{2}[A-Z]{1,2}[0-9]{4}$/)
-      .withMessage("Vehicle number must follow standard format (e.g., MH12AB1234)"),
+      .withMessage(
+        "Vehicle number must follow standard format (e.g., MH12AB1234)"
+      ),
     body("security_code")
       .notEmpty()
       .withMessage("Security code is required")

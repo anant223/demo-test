@@ -9,6 +9,7 @@ const {
   cancelAccessCode,
   cleanupExpiredAccessCodes,
 } = require("../controllers/accessCodeController");
+const { API_ROUTES } = require("../../constants/apiRoutes.js");
 
 /**
  * Access Code Routes
@@ -21,7 +22,7 @@ const {
  * @access  Public (No authentication required as per requirements)
  */
 router.post(
-  "/",
+  API_ROUTES.ACCESS_CODE.VERIFY,
   [
     body("user_id")
       .notEmpty()
@@ -32,7 +33,7 @@ router.post(
         // Check if it's a valid email or phone number
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         const phoneRegex = /^[0-9]{10}$/;
-        
+
         if (!emailRegex.test(value) && !phoneRegex.test(value)) {
           throw new Error("User ID must be a valid email or phone number");
         }
@@ -44,7 +45,9 @@ router.post(
       .isLength({ min: 1, max: 100 })
       .withMessage("Vehicle ID must be between 1 and 100 characters")
       .matches(/^[A-Za-z0-9_-]+$/)
-      .withMessage("Vehicle ID must contain only alphanumeric characters, hyphens, and underscores"),
+      .withMessage(
+        "Vehicle ID must contain only alphanumeric characters, hyphens, and underscores"
+      ),
   ],
   handleValidationErrors,
   verifyAccessCode
@@ -56,7 +59,7 @@ router.post(
  * @access  Public
  */
 router.post(
-  "/generate",
+  API_ROUTES.ACCESS_CODE.GENERATE,
   [
     body("user_id")
       .notEmpty()
@@ -66,7 +69,7 @@ router.post(
       .custom((value) => {
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         const phoneRegex = /^[0-9]{10}$/;
-        
+
         if (!emailRegex.test(value) && !phoneRegex.test(value)) {
           throw new Error("User ID must be a valid email or phone number");
         }
@@ -78,7 +81,9 @@ router.post(
       .isLength({ min: 1, max: 100 })
       .withMessage("Vehicle ID must be between 1 and 100 characters")
       .matches(/^[A-Za-z0-9_-]+$/)
-      .withMessage("Vehicle ID must contain only alphanumeric characters, hyphens, and underscores"),
+      .withMessage(
+        "Vehicle ID must contain only alphanumeric characters, hyphens, and underscores"
+      ),
     body("max_access_count")
       .optional()
       .isInt({ min: 1, max: 10 })
@@ -94,7 +99,7 @@ router.post(
  * @access  Public
  */
 router.get(
-  "/:user_id/:vehicle_id/status",
+  API_ROUTES.ACCESS_CODE.GET_STATUS,
   [
     param("user_id")
       .notEmpty()
@@ -104,7 +109,7 @@ router.get(
       .custom((value) => {
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         const phoneRegex = /^[0-9]{10}$/;
-        
+
         if (!emailRegex.test(value) && !phoneRegex.test(value)) {
           throw new Error("User ID must be a valid email or phone number");
         }
@@ -116,7 +121,9 @@ router.get(
       .isLength({ min: 1, max: 100 })
       .withMessage("Vehicle ID must be between 1 and 100 characters")
       .matches(/^[A-Za-z0-9_-]+$/)
-      .withMessage("Vehicle ID must contain only alphanumeric characters, hyphens, and underscores"),
+      .withMessage(
+        "Vehicle ID must contain only alphanumeric characters, hyphens, and underscores"
+      ),
   ],
   handleValidationErrors,
   getAccessCodeStatus
@@ -128,7 +135,7 @@ router.get(
  * @access  Public
  */
 router.post(
-  "/cancel",
+  API_ROUTES.ACCESS_CODE.CANCEL,
   [
     body("user_id")
       .notEmpty()
@@ -138,7 +145,7 @@ router.post(
       .custom((value) => {
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         const phoneRegex = /^[0-9]{10}$/;
-        
+
         if (!emailRegex.test(value) && !phoneRegex.test(value)) {
           throw new Error("User ID must be a valid email or phone number");
         }
@@ -150,7 +157,9 @@ router.post(
       .isLength({ min: 1, max: 100 })
       .withMessage("Vehicle ID must be between 1 and 100 characters")
       .matches(/^[A-Za-z0-9_-]+$/)
-      .withMessage("Vehicle ID must contain only alphanumeric characters, hyphens, and underscores"),
+      .withMessage(
+        "Vehicle ID must contain only alphanumeric characters, hyphens, and underscores"
+      ),
   ],
   handleValidationErrors,
   cancelAccessCode
@@ -161,9 +170,6 @@ router.post(
  * @desc    Cleanup expired access codes
  * @access  Public
  */
-router.post(
-  "/cleanup-expired",
-  cleanupExpiredAccessCodes
-);
+router.post(API_ROUTES.ACCESS_CODE.CLEANUP, cleanupExpiredAccessCodes);
 
 module.exports = router;

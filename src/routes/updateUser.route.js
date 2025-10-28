@@ -2,8 +2,12 @@ const express = require("express");
 const router = express.Router();
 const { body, param } = require("express-validator");
 const { handleValidationErrors } = require("../middleware/validation");
-const { updateUser, getUserDetails } = require("../controllers/updateUserController");
+const {
+  updateUser,
+  getUserDetails,
+} = require("../controllers/updateUserController");
 const { configureMulterS3 } = require("../utils/s3Utils");
+const { API_ROUTES } = require("../../constants/apiRoutes.js");
 
 /**
  * Update User Routes
@@ -14,10 +18,10 @@ const { configureMulterS3 } = require("../utils/s3Utils");
 const upload = configureMulterS3({
   fileFilter: (req, file, cb) => {
     // Allow images only
-    if (file.mimetype.startsWith('image/')) {
+    if (file.mimetype.startsWith("image/")) {
       cb(null, true);
     } else {
-      cb(new Error('Only image files are allowed'), false);
+      cb(new Error("Only image files are allowed"), false);
     }
   },
   limits: {
@@ -31,10 +35,10 @@ const upload = configureMulterS3({
  * @access  Public (Basic auth as per requirements)
  */
 router.post(
-  "/",
+  API_ROUTES.UPDATE_USER.UPDATE,
   upload.fields([
-    { name: 'profile_image', maxCount: 1 },
-    { name: 'public_image', maxCount: 1 }
+    { name: "profile_image", maxCount: 1 },
+    { name: "public_image", maxCount: 1 },
   ]),
   [
     body("user_id")
@@ -46,7 +50,7 @@ router.post(
         // Check if it's a valid email or phone number
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         const phoneRegex = /^[0-9]{10}$/;
-        
+
         if (!emailRegex.test(value) && !phoneRegex.test(value)) {
           throw new Error("User ID must be a valid email or phone number");
         }
@@ -55,7 +59,9 @@ router.post(
     body("update_details")
       .optional()
       .isIn(["basic_details", "public_details"])
-      .withMessage("Update details must be either 'basic_details' or 'public_details'"),
+      .withMessage(
+        "Update details must be either 'basic_details' or 'public_details'"
+      ),
     body("first_name")
       .optional()
       .isLength({ min: 2, max: 50 })
@@ -113,7 +119,7 @@ router.post(
  * @access  Public
  */
 router.get(
-  "/:user_id",
+  API_ROUTES.UPDATE_USER.GET_USER_DETAILS,
   [
     param("user_id")
       .notEmpty()
@@ -123,7 +129,7 @@ router.get(
       .custom((value) => {
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         const phoneRegex = /^[0-9]{10}$/;
-        
+
         if (!emailRegex.test(value) && !phoneRegex.test(value)) {
           throw new Error("User ID must be a valid email or phone number");
         }

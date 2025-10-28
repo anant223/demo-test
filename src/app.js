@@ -1,7 +1,7 @@
 const express = require("express");
 const cors = require("cors");
 const connectDB = require("../db_config/index.js");
-const { API_ROUTES, INFO_MESSAGES } = require("../constants");
+const { API_ROUTES, FULL_ROUTES, INFO_MESSAGES } = require("../constants");
 
 // Import routes
 const indexRoutes = require("./routes/index.route.js");
@@ -63,35 +63,35 @@ app.use(async (req, res, next) => {
 app.use(API_ROUTES.BASE, indexRoutes);
 app.use(API_ROUTES.AUTH.BASE, authRoutes);
 app.use(API_ROUTES.DEVICE.BASE, deviceRoutes);
-app.use("/api/email", emailRoutes);
-app.use("/api/admin", policiesRoutes);
-app.use("/api", qrRoutes);
-app.use("/api", fuelRoutes);
-app.use("/api", garageRoutes);
-app.use("/api", trendingCarsRoutes);
-app.use("/api", fetchTrendingRoutes);
-app.use("/api", vehicleComparisonRoutes);
-app.use("/api", tipsTricksRoutes);
-app.use("/api", getTipsRoutes);
-app.use("/api", newsRoutes);
-app.use("/api", getNewsRoutes);
-app.use("/api", qrVideosRoutes);
-app.use("/api", uploadRoutes);
-app.use("/api/v1/users", userDeletionRoutes);
-app.use("/api", updateUserRoutes);
-app.use("/api/v1", emergencyContactRoutes);
-app.use("/api/v1", addressbookRoutes);
-app.use("/api/v1/user", primaryContactRoutes);
-app.use("/api/v1/user", changePasswordRoutes);
-app.use("/", getDetailsRoutes);
-app.use("/api/notifications", notificationRoutes);
-app.use("/", notificationListRoutes);
-app.use("/verify-access-document", accessCodeRoutes);
-app.use("/vault-document-access", vaultAccessRoutes);
-app.use("/razorpay", razorpayRoutes);
-app.use("/api", orderRoutes);
-app.use("/api", reviewRoutes);
-app.use("/api", chatRoutes);
+app.use(FULL_ROUTES.EMAIL.BASE, emailRoutes);
+app.use(FULL_ROUTES.ADMIN.BASE, policiesRoutes);
+app.use(FULL_ROUTES.QR.BASE, qrRoutes);
+app.use(FULL_ROUTES.FUEL.BASE, fuelRoutes);
+app.use(FULL_ROUTES.GARAGE.BASE, garageRoutes);
+app.use(FULL_ROUTES.TRENDING_CARS.BASE, trendingCarsRoutes);
+app.use(FULL_ROUTES.FETCH_TRENDING.BASE, fetchTrendingRoutes);
+app.use(FULL_ROUTES.VEHICLE_COMPARISON.BASE, vehicleComparisonRoutes);
+app.use(FULL_ROUTES.TIPS_TRICKS.BASE, tipsTricksRoutes);
+app.use(FULL_ROUTES.GET_TIPS.BASE, getTipsRoutes);
+app.use(FULL_ROUTES.NEWS.BASE, newsRoutes);
+app.use(FULL_ROUTES.GET_NEWS.BASE, getNewsRoutes);
+app.use(FULL_ROUTES.QR_VIDEOS.BASE, qrVideosRoutes);
+app.use(FULL_ROUTES.UPLOAD.BASE, uploadRoutes);
+app.use(FULL_ROUTES.USER.BASE, userDeletionRoutes);
+app.use(FULL_ROUTES.UPDATE_USER.BASE, updateUserRoutes);
+app.use(FULL_ROUTES.EMERGENCY_CONTACT.BASE, emergencyContactRoutes);
+app.use(FULL_ROUTES.ADDRESSBOOK.BASE, addressbookRoutes);
+app.use(FULL_ROUTES.PRIMARY_CONTACT.BASE, primaryContactRoutes);
+app.use(FULL_ROUTES.CHANGE_PASSWORD.BASE, changePasswordRoutes);
+app.use(FULL_ROUTES.GET_DETAILS.BASE, getDetailsRoutes);
+app.use(FULL_ROUTES.NOTIFICATION.BASE, notificationRoutes);
+app.use(FULL_ROUTES.NOTIFICATION_LIST.BASE, notificationListRoutes);
+app.use(FULL_ROUTES.ACCESS_CODE.BASE, accessCodeRoutes);
+app.use(FULL_ROUTES.VAULT_ACCESS.BASE, vaultAccessRoutes);
+app.use(FULL_ROUTES.RAZORPAY.BASE, razorpayRoutes);
+app.use(FULL_ROUTES.ORDER.BASE, orderRoutes);
+app.use(FULL_ROUTES.REVIEW.BASE, reviewRoutes);
+app.use(FULL_ROUTES.CHAT.BASE, chatRoutes);
 
 // For Vercel serverless functions
 if (process.env.VERCEL === "1") {

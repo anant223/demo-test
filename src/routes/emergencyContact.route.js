@@ -7,6 +7,7 @@ const {
   getEmergencyContacts,
   getEmergencyContact,
 } = require("../controllers/emergencyContactController");
+const { API_ROUTES } = require("../../constants/apiRoutes.js");
 
 /**
  * Emergency Contact Routes
@@ -19,7 +20,7 @@ const {
  * @access  Public (Basic auth as per requirements)
  */
 router.post(
-  "/",
+  API_ROUTES.EMERGENCY_CONTACT.MANAGE,
   [
     body("user_id")
       .notEmpty()
@@ -30,7 +31,7 @@ router.post(
         // Check if it's a valid email or phone number
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         const phoneRegex = /^[0-9]{10}$/;
-        
+
         if (!emailRegex.test(value) && !phoneRegex.test(value)) {
           throw new Error("User ID must be a valid email or phone number");
         }
@@ -48,14 +49,16 @@ router.post(
       .custom((value, { req }) => {
         // Contact ID is required for edit and delete operations
         if (["edit", "delete"].includes(req.body.hit_type) && !value) {
-          throw new Error("Contact ID is required for edit and delete operations");
+          throw new Error(
+            "Contact ID is required for edit and delete operations"
+          );
         }
         return true;
       }),
     body("profile_pic")
       .optional()
       .custom((value) => {
-        if (value && !value.startsWith('data:image/')) {
+        if (value && !value.startsWith("data:image/")) {
           throw new Error("Profile picture must be a valid base64 image");
         }
         return true;
@@ -104,7 +107,9 @@ router.post(
       .isLength({ min: 10, max: 15 })
       .withMessage("Phone number must be between 10 and 15 characters")
       .matches(/^[\+]?[0-9\s\-\(\)]+$/)
-      .withMessage("Phone number must contain only digits, spaces, hyphens, parentheses, and optional + sign")
+      .withMessage(
+        "Phone number must contain only digits, spaces, hyphens, parentheses, and optional + sign"
+      )
       .custom((value, { req }) => {
         // Phone number is required for add operation
         if (req.body.hit_type === "add" && (!value || value.trim() === "")) {
@@ -128,7 +133,7 @@ router.post(
  * @access  Public
  */
 router.get(
-  "/:user_id",
+  API_ROUTES.EMERGENCY_CONTACT.GET_CONTACTS,
   [
     param("user_id")
       .notEmpty()
@@ -138,7 +143,7 @@ router.get(
       .custom((value) => {
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         const phoneRegex = /^[0-9]{10}$/;
-        
+
         if (!emailRegex.test(value) && !phoneRegex.test(value)) {
           throw new Error("User ID must be a valid email or phone number");
         }
@@ -155,7 +160,7 @@ router.get(
  * @access  Public
  */
 router.get(
-  "/:user_id/:contact_id",
+  API_ROUTES.EMERGENCY_CONTACT.GET_CONTACT,
   [
     param("user_id")
       .notEmpty()
@@ -165,7 +170,7 @@ router.get(
       .custom((value) => {
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         const phoneRegex = /^[0-9]{10}$/;
-        
+
         if (!emailRegex.test(value) && !phoneRegex.test(value)) {
           throw new Error("User ID must be a valid email or phone number");
         }

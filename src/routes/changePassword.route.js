@@ -7,6 +7,7 @@ const {
   getPasswordHistory,
   checkPasswordStrength,
 } = require("../controllers/changePasswordController");
+const { API_ROUTES } = require("../../constants/apiRoutes.js");
 
 /**
  * Change Password Routes
@@ -19,7 +20,7 @@ const {
  * @access  Public (No authentication required as per requirements)
  */
 router.post(
-  "/change-password",
+  API_ROUTES.CHANGE_PASSWORD.CHANGE,
   [
     body("user_id")
       .notEmpty()
@@ -30,7 +31,7 @@ router.post(
         // Check if it's a valid email or phone number
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         const phoneRegex = /^[0-9]{10}$/;
-        
+
         if (!emailRegex.test(value) && !phoneRegex.test(value)) {
           throw new Error("User ID must be a valid email or phone number");
         }
@@ -47,7 +48,9 @@ router.post(
       .isLength({ min: 6, max: 128 })
       .withMessage("New password must be between 6 and 128 characters")
       .matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/)
-      .withMessage("New password must contain at least one uppercase letter, one lowercase letter, and one number")
+      .withMessage(
+        "New password must contain at least one uppercase letter, one lowercase letter, and one number"
+      )
       .custom((value, { req }) => {
         // Check if new password is different from old password
         if (value === req.body.old_password) {
@@ -66,7 +69,7 @@ router.post(
  * @access  Public
  */
 router.get(
-  "/:user_id/password-history",
+  API_ROUTES.CHANGE_PASSWORD.PASSWORD_HISTORY,
   [
     param("user_id")
       .notEmpty()
@@ -76,7 +79,7 @@ router.get(
       .custom((value) => {
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         const phoneRegex = /^[0-9]{10}$/;
-        
+
         if (!emailRegex.test(value) && !phoneRegex.test(value)) {
           throw new Error("User ID must be a valid email or phone number");
         }
@@ -93,7 +96,7 @@ router.get(
  * @access  Public
  */
 router.post(
-  "/check-password-strength",
+  API_ROUTES.CHANGE_PASSWORD.CHECK_STRENGTH,
   [
     body("password")
       .notEmpty()

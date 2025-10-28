@@ -7,6 +7,7 @@ const {
   getAddressBook,
   getAddress,
 } = require("../controllers/addressbookController");
+const { API_ROUTES } = require("../../constants/apiRoutes.js");
 
 /**
  * Addressbook Routes
@@ -19,7 +20,7 @@ const {
  * @access  Public (No authentication required as per requirements)
  */
 router.post(
-  "/",
+  API_ROUTES.ADDRESSBOOK.MANAGE,
   [
     body("user_id")
       .notEmpty()
@@ -30,7 +31,7 @@ router.post(
         // Check if it's a valid email or phone number
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         const phoneRegex = /^[0-9]{10}$/;
-        
+
         if (!emailRegex.test(value) && !phoneRegex.test(value)) {
           throw new Error("User ID must be a valid email or phone number");
         }
@@ -48,7 +49,9 @@ router.post(
       .custom((value, { req }) => {
         // Address ID is required for edit and delete operations
         if (["edit", "delete"].includes(req.body.hit_type) && !value) {
-          throw new Error("Address ID is required for edit and delete operations");
+          throw new Error(
+            "Address ID is required for edit and delete operations"
+          );
         }
         return true;
       }),
@@ -70,10 +73,15 @@ router.post(
       .isLength({ min: 10, max: 15 })
       .withMessage("Contact number must be between 10 and 15 characters")
       .matches(/^[0-9\s\-\(\)]+$/)
-      .withMessage("Contact number must contain only digits, spaces, hyphens, and parentheses")
+      .withMessage(
+        "Contact number must contain only digits, spaces, hyphens, and parentheses"
+      )
       .custom((value, { req }) => {
         // Contact number is required for add operation
-        if (req.body.hit_type === "add" && (!value || value.toString().trim() === "")) {
+        if (
+          req.body.hit_type === "add" &&
+          (!value || value.toString().trim() === "")
+        ) {
           throw new Error("Contact number is required for add operation");
         }
         return true;
@@ -85,7 +93,9 @@ router.post(
       .custom((value, { req }) => {
         // House number/building is required for add operation
         if (req.body.hit_type === "add" && (!value || value.trim() === "")) {
-          throw new Error("House number/building is required for add operation");
+          throw new Error(
+            "House number/building is required for add operation"
+          );
         }
         return true;
       }),
@@ -145,7 +155,10 @@ router.post(
       .withMessage("Pincode must contain only 6 digits")
       .custom((value, { req }) => {
         // Pincode is required for add operation
-        if (req.body.hit_type === "add" && (!value || value.toString().trim() === "")) {
+        if (
+          req.body.hit_type === "add" &&
+          (!value || value.toString().trim() === "")
+        ) {
           throw new Error("Pincode is required for add operation");
         }
         return true;
@@ -153,8 +166,15 @@ router.post(
     body("default_status")
       .optional()
       .custom((value) => {
-        if (value !== undefined && value !== null && value !== "" && 
-            value !== "true" && value !== "false" && value !== true && value !== false) {
+        if (
+          value !== undefined &&
+          value !== null &&
+          value !== "" &&
+          value !== "true" &&
+          value !== "false" &&
+          value !== true &&
+          value !== false
+        ) {
           throw new Error("Default status must be true or false");
         }
         return true;
@@ -170,7 +190,7 @@ router.post(
  * @access  Public
  */
 router.get(
-  "/:user_id",
+  API_ROUTES.ADDRESSBOOK.GET_ADDRESSES,
   [
     param("user_id")
       .notEmpty()
@@ -180,7 +200,7 @@ router.get(
       .custom((value) => {
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         const phoneRegex = /^[0-9]{10}$/;
-        
+
         if (!emailRegex.test(value) && !phoneRegex.test(value)) {
           throw new Error("User ID must be a valid email or phone number");
         }
@@ -197,7 +217,7 @@ router.get(
  * @access  Public
  */
 router.get(
-  "/:user_id/:address_id",
+  API_ROUTES.ADDRESSBOOK.GET_ADDRESS,
   [
     param("user_id")
       .notEmpty()
@@ -207,7 +227,7 @@ router.get(
       .custom((value) => {
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         const phoneRegex = /^[0-9]{10}$/;
-        
+
         if (!emailRegex.test(value) && !phoneRegex.test(value)) {
           throw new Error("User ID must be a valid email or phone number");
         }

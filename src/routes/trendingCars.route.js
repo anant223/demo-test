@@ -8,26 +8,20 @@ const {
   manageTrendingCars,
   getTrendingCarById,
 } = require("../controllers/trendingCarsController.js");
+const { API_ROUTES } = require("../../constants/apiRoutes.js");
 
 // Trending Cars Management - Add, Delete, or Fetch trending cars
 router.post(
-  "/user/trending-cars",
-  [
-    commonValidations.hitType("hit_type"),
-    handleValidationErrors,
-  ],
+  API_ROUTES.TRENDING_CARS.MANAGE,
+  [commonValidations.hitType("hit_type"), handleValidationErrors],
   manageTrendingCars
 );
 
 // Get trending car by car_id
 router.get(
-  "/user/trending-cars/:car_id",
-  [
-    commonValidations.carIdParam("car_id"),
-    handleValidationErrors,
-  ],
+  API_ROUTES.TRENDING_CARS.GET_BY_ID,
+  [commonValidations.carIdParam("car_id"), handleValidationErrors],
   getTrendingCarById
 );
 
 module.exports = router;
-

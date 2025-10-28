@@ -9,10 +9,11 @@ const {
   getAvailableTemplates,
   getAvailableSenders,
 } = require("../controllers/emailController.js");
+const { API_ROUTES } = require("../../constants/apiRoutes.js");
 
 // Send Email - Send custom HTML-styled email with attachments
 router.post(
-  "/send",
+  API_ROUTES.EMAIL.SEND,
   [
     commonValidations.emailSender("sender"),
     commonValidations.emailRecipient("to"),
@@ -26,9 +27,9 @@ router.post(
 );
 
 // Get Available Templates - Get list of available email templates
-router.get("/templates", getAvailableTemplates);
+router.get(API_ROUTES.EMAIL.TEMPLATES, getAvailableTemplates);
 
 // Get Available Senders - Get list of available sender emails
-router.get("/senders", getAvailableSenders);
+router.get(API_ROUTES.EMAIL.SENDERS, getAvailableSenders);
 
 module.exports = router;

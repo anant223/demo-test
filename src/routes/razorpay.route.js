@@ -10,6 +10,7 @@ const {
   getRazorpayKeys,
   createRefund,
 } = require("../controllers/razorpayController");
+const { API_ROUTES } = require("../../constants/apiRoutes.js");
 
 /**
  * Razorpay Routes
@@ -22,7 +23,7 @@ const {
  * @access  Public (No authentication required as per requirements)
  */
 router.post(
-  "/create-order",
+  API_ROUTES.RAZORPAY.CREATE_ORDER,
   [
     body("amount")
       .notEmpty()
@@ -46,10 +47,7 @@ router.post(
       .optional()
       .isLength({ min: 1, max: 100 })
       .withMessage("Receipt must be between 1 and 100 characters"),
-    body("notes")
-      .optional()
-      .isObject()
-      .withMessage("Notes must be an object"),
+    body("notes").optional().isObject().withMessage("Notes must be an object"),
   ],
   handleValidationErrors,
   createOrder
@@ -61,7 +59,7 @@ router.post(
  * @access  Public
  */
 router.post(
-  "/verify-payment",
+  API_ROUTES.RAZORPAY.VERIFY_PAYMENT,
   [
     body("order_id")
       .notEmpty()
@@ -89,7 +87,7 @@ router.post(
  * @access  Public
  */
 router.get(
-  "/payment/:payment_id",
+  API_ROUTES.RAZORPAY.GET_PAYMENT,
   [
     param("payment_id")
       .notEmpty()
@@ -107,7 +105,7 @@ router.get(
  * @access  Public
  */
 router.get(
-  "/order/:order_id",
+  API_ROUTES.RAZORPAY.GET_ORDER,
   [
     param("order_id")
       .notEmpty()
@@ -124,10 +122,7 @@ router.get(
  * @desc    Get Razorpay keys
  * @access  Public
  */
-router.get(
-  "/keys",
-  getRazorpayKeys
-);
+router.get(API_ROUTES.RAZORPAY.GET_KEYS, getRazorpayKeys);
 
 /**
  * @route   POST /razorpay/refund
@@ -135,7 +130,7 @@ router.get(
  * @access  Public
  */
 router.post(
-  "/refund",
+  API_ROUTES.RAZORPAY.REFUND,
   [
     body("payment_id")
       .notEmpty()
@@ -152,10 +147,7 @@ router.post(
         }
         return true;
       }),
-    body("notes")
-      .optional()
-      .isObject()
-      .withMessage("Notes must be an object"),
+    body("notes").optional().isObject().withMessage("Notes must be an object"),
   ],
   handleValidationErrors,
   createRefund

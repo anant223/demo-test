@@ -9,11 +9,11 @@ const {
   getAllFuelPrices,
   getFuelPriceByState,
 } = require("../controllers/fuelController.js");
+const { API_ROUTES } = require("../../constants/apiRoutes.js");
 
 // Fuel Price Management - Get or Update fuel prices by state
-// POST /api/v1/fuel-price
 router.post(
-  "/v1/fuel-price",
+  API_ROUTES.FUEL.FUEL_PRICE,
   [
     commonValidations.fuelState("state"),
     commonValidations.fuelPetrolPrice("petrol_price"),
@@ -25,17 +25,12 @@ router.post(
 );
 
 // Get All Fuel Prices - Get all fuel prices across all states
-// GET /api/v1/fuel-price/all
-router.get("/v1/fuel-price/all", getAllFuelPrices);
+router.get(API_ROUTES.FUEL.ALL_FUEL_PRICES, getAllFuelPrices);
 
 // Get Fuel Price by State - Get fuel price for a specific state
-// GET /api/v1/fuel-price/:state
 router.get(
-  "/v1/fuel-price/:state",
-  [
-    commonValidations.fuelStateParam("state"),
-    handleValidationErrors,
-  ],
+  API_ROUTES.FUEL.FUEL_PRICE_BY_STATE,
+  [commonValidations.fuelStateParam("state"), handleValidationErrors],
   getFuelPriceByState
 );
 
