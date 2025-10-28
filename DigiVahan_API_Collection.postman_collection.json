@@ -4030,6 +4030,122 @@
           "response": []
         }
       ]
+    },
+    {
+      "name": "Razorpay Payment APIs",
+      "item": [
+        {
+          "name": "Create Razorpay Order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 2500,\n  \"currency\": \"INR\",\n  \"receipt\": \"order_rcptid_12345\",\n  \"notes\": {\n    \"order_for\": \"vehicle accessories\",\n    \"user_id\": \"USR123456\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/razorpay/create-order",
+              "host": ["{{base_url}}"],
+              "path": ["razorpay", "create-order"]
+            },
+            "description": "Create a new Razorpay order for payment processing"
+          },
+          "response": []
+        },
+        {
+          "name": "Verify Payment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"order_id\": \"order_1234567890\",\n  \"payment_id\": \"pay_1234567890\",\n  \"signature\": \"abc123def456ghi789jkl012mno345pqr678stu901vwx234yz\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/razorpay/verify-payment",
+              "host": ["{{base_url}}"],
+              "path": ["razorpay", "verify-payment"]
+            },
+            "description": "Verify payment signature and confirm payment"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Payment Details",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/razorpay/payment/{{payment_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["razorpay", "payment", "{{payment_id}}"]
+            },
+            "description": "Get payment details by payment ID"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Order Details",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/razorpay/order/{{order_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["razorpay", "order", "{{order_id}}"]
+            },
+            "description": "Get order details by order ID"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Razorpay Keys",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/razorpay/keys",
+              "host": ["{{base_url}}"],
+              "path": ["razorpay", "keys"]
+            },
+            "description": "Get Razorpay public key and configuration"
+          },
+          "response": []
+        },
+        {
+          "name": "Create Refund",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"payment_id\": \"pay_1234567890\",\n  \"amount\": 1000,\n  \"notes\": {\n    \"reason\": \"Customer requested refund\",\n    \"refund_type\": \"partial\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/razorpay/refund",
+              "host": ["{{base_url}}"],
+              "path": ["razorpay", "refund"]
+            },
+            "description": "Create a refund for a payment (partial or full)"
+          },
+          "response": []
+        }
+      ]
     }
   ],
   "event": [
@@ -4129,6 +4245,21 @@
           "        if (responseJson.data && responseJson.data._id && responseJson.data.message) {",
           "            pm.environment.set('message_id', responseJson.data._id);",
           "        }",
+          "        ",
+          "        // Extract razorpay_order_id from order creation response",
+          "        if (responseJson.orders && responseJson.orders.id) {",
+          "            pm.environment.set('razorpay_order_id', responseJson.orders.id);",
+          "        }",
+          "        ",
+          "        // Extract payment_id from payment verification response",
+          "        if (responseJson.data && responseJson.data.payment_id) {",
+          "            pm.environment.set('payment_id', responseJson.data.payment_id);",
+          "        }",
+          "        ",
+          "        // Extract refund_id from refund creation response",
+          "        if (responseJson.data && responseJson.data.refund_id) {",
+          "            pm.environment.set('refund_id', responseJson.data.refund_id);",
+          "        }",
           "    } catch (e) {",
           "        console.log('Error parsing response:', e);",
           "    }",
@@ -4205,6 +4336,21 @@
     },
     {
       "key": "message_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "razorpay_order_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "payment_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "refund_id",
       "value": "",
       "type": "string"
     }
