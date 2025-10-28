@@ -33,6 +33,8 @@ const notificationListRoutes = require("./routes/notificationList.route.js");
 const accessCodeRoutes = require("./routes/accessCode.route.js");
 const vaultAccessRoutes = require("./routes/vaultAccess.route.js");
 const razorpayRoutes = require("./routes/razorpay.route.js");
+const orderRoutes = require("./routes/order.route.js");
+const reviewRoutes = require("./routes/review.route.js");
 
 const app = express();
 
@@ -86,6 +88,8 @@ app.use("/", notificationListRoutes);
 app.use("/verify-access-document", accessCodeRoutes);
 app.use("/vault-document-access", vaultAccessRoutes);
 app.use("/razorpay", razorpayRoutes);
+app.use("/api", orderRoutes);
+app.use("/api", reviewRoutes);
 
 // For Vercel serverless functions
 if (process.env.VERCEL === "1") {

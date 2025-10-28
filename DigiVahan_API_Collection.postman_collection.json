@@ -2989,6 +2989,16 @@
           "        if (responseJson.data && responseJson.data.file_id) {",
           "            pm.environment.set('file_id', responseJson.data.file_id);",
           "        }",
+          "        ",
+          "        // Extract order_id from order creation response",
+          "        if (responseJson.data && responseJson.data.order_id) {",
+          "            pm.environment.set('order_id', responseJson.data.order_id);",
+          "        }",
+          "        ",
+          "        // Extract review_id from review submission response",
+          "        if (responseJson.data && responseJson.data.review_id) {",
+          "            pm.environment.set('review_id', responseJson.data.review_id);",
+          "        }",
           "    } catch (e) {",
           "        console.log('Error parsing response:', e);",
           "    }",
@@ -3192,7 +3202,13 @@
             "url": {
               "raw": "{{base_url}}/api/v1/emergency-contact/{{user_id}}/{{contact_id}}",
               "host": ["{{base_url}}"],
-              "path": ["api", "v1", "emergency-contact", "{{user_id}}", "{{contact_id}}"]
+              "path": [
+                "api",
+                "v1",
+                "emergency-contact",
+                "{{user_id}}",
+                "{{contact_id}}"
+              ]
             },
             "description": "Get a specific emergency contact"
           },
@@ -3294,7 +3310,13 @@
             "url": {
               "raw": "{{base_url}}/api/v1/user-address/{{user_id}}/{{address_id}}",
               "host": ["{{base_url}}"],
-              "path": ["api", "v1", "user-address", "{{user_id}}", "{{address_id}}"]
+              "path": [
+                "api",
+                "v1",
+                "user-address",
+                "{{user_id}}",
+                "{{address_id}}"
+              ]
             },
             "description": "Get a specific address"
           },
@@ -3424,7 +3446,13 @@
             "url": {
               "raw": "{{base_url}}/api/v1/user/{{user_id}}/primary-contact-status",
               "host": ["{{base_url}}"],
-              "path": ["api", "v1", "user", "{{user_id}}", "primary-contact-status"]
+              "path": [
+                "api",
+                "v1",
+                "user",
+                "{{user_id}}",
+                "primary-contact-status"
+              ]
             },
             "description": "Get current primary contact status"
           },
@@ -3573,7 +3601,11 @@
             "url": {
               "raw": "{{base_url}}/verify-access-document/{{user_id}}/{{vehicle_id}}",
               "host": ["{{base_url}}"],
-              "path": ["verify-access-document", "{{user_id}}", "{{vehicle_id}}"]
+              "path": [
+                "verify-access-document",
+                "{{user_id}}",
+                "{{vehicle_id}}"
+              ]
             },
             "description": "Get access code status"
           },
@@ -3706,6 +3738,223 @@
           "response": []
         }
       ]
+    },
+    {
+      "name": "Order Management APIs",
+      "item": [
+        {
+          "name": "Create Order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": \"USR123456\",\n  \"vehicle_id\": \"VEH001\",\n  \"order_for\": \"vehicle accessories\",\n  \"pickup_location\": \"Warehouse A, Mumbai\",\n  \"billing_customer_name\": \"John\",\n  \"billing_last_name\": \"Doe\",\n  \"billing_address\": \"123 Main Street\",\n  \"billing_city\": \"Mumbai\",\n  \"billing_pincode\": \"400001\",\n  \"billing_state\": \"Maharashtra\",\n  \"billing_country\": \"India\",\n  \"billing_email\": \"john@example.com\",\n  \"billing_phone\": \"9876543210\",\n  \"shipping_is_billing\": true,\n  \"shipping_customer_name\": \"John\",\n  \"shipping_address\": \"123 Main Street\",\n  \"shipping_city\": \"Mumbai\",\n  \"shipping_pincode\": \"400001\",\n  \"shipping_state\": \"Maharashtra\",\n  \"shipping_country\": \"India\",\n  \"shipping_email\": \"john@example.com\",\n  \"shipping_phone\": \"9876543210\",\n  \"order_items\": [\n    {\n      \"name\": \"Car Cover\",\n      \"sku\": \"SKU001\",\n      \"units\": 1,\n      \"selling_price\": 2500,\n      \"discount\": 200,\n      \"tax\": 300\n    }\n  ],\n  \"payment_method\": \"UPI\",\n  \"sub_total\": 2300,\n  \"length\": 10,\n  \"breadth\": 10,\n  \"height\": 10,\n  \"weight\": 2\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/orders",
+              "host": ["{{base_url}}"],
+              "path": ["api", "orders"]
+            },
+            "description": "Create a new order with billing and shipping details"
+          },
+          "response": []
+        },
+        {
+          "name": "Get User Orders",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": \"USR123456\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/orders-user-list",
+              "host": ["{{base_url}}"],
+              "path": ["api", "orders-user-list"]
+            },
+            "description": "Get all orders for a user"
+          },
+          "response": []
+        },
+        {
+          "name": "Get User Orders with Order ID",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": \"USR123456\",\n  \"order_id\": \"ORD123456\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/orders-user-list",
+              "host": ["{{base_url}}"],
+              "path": ["api", "orders-user-list"]
+            },
+            "description": "Get specific order details by order ID"
+          },
+          "response": []
+        },
+        {
+          "name": "Cancel Order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": \"USR123456\",\n  \"order_id\": \"ORD123456\",\n  \"cancellation_reason\": \"Changed my mind\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/orders/cancel",
+              "host": ["{{base_url}}"],
+              "path": ["api", "orders", "cancel"]
+            },
+            "description": "Cancel an existing order"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Review Management APIs",
+      "item": [
+        {
+          "name": "Submit Review",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": \"USR987654321\",\n  \"order_id\": \"ORD_12345\",\n  \"product_type\": \"PROD001\",\n  \"rating\": 4.5,\n  \"review_title\": \"Great product with amazing quality!\",\n  \"review_text\": \"This product exceeded my expectations. The quality is excellent and delivery was prompt. Highly recommended!\",\n  \"review_type\": \"app\",\n  \"user_name\": \"John Doe\",\n  \"user_review_message\": \"Amazing product!\",\n  \"user_rating\": 5,\n  \"media_files\": [\n    \"https://example.com/image1.jpg\"\n  ],\n  \"verified_purchase\": true\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/review-submit",
+              "host": ["{{base_url}}"],
+              "path": ["api", "review-submit"]
+            },
+            "description": "Submit a new review for a product"
+          },
+          "response": []
+        },
+        {
+          "name": "Get User Feedback - App Reviews",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"review_type\": \"app\",\n  \"limits\": \"8\",\n  \"page\": \"1\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/user-feedback",
+              "host": ["{{base_url}}"],
+              "path": ["api", "user-feedback"]
+            },
+            "description": "Get app reviews with pagination"
+          },
+          "response": []
+        },
+        {
+          "name": "Get User Feedback - QR Reviews",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"review_type\": \"qr\",\n  \"limits\": \"10\",\n  \"page\": \"1\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/user-feedback",
+              "host": ["{{base_url}}"],
+              "path": ["api", "user-feedback"]
+            },
+            "description": "Get QR-related reviews with pagination"
+          },
+          "response": []
+        },
+        {
+          "name": "Get User Feedback - Service History",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"review_type\": \"service_history\",\n  \"limits\": \"15\",\n  \"page\": \"1\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/user-feedback",
+              "host": ["{{base_url}}"],
+              "path": ["api", "user-feedback"]
+            },
+            "description": "Get service history reviews with pagination"
+          },
+          "response": []
+        },
+        {
+          "name": "Get User Feedback - All Reviews",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"review_type\": \"all\",\n  \"limits\": \"20\",\n  \"page\": \"1\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/user-feedback",
+              "host": ["{{base_url}}"],
+              "path": ["api", "user-feedback"]
+            },
+            "description": "Get all reviews across all types with pagination"
+          },
+          "response": []
+        }
+      ]
     }
   ],
   "variable": [
@@ -3756,6 +4005,16 @@
     },
     {
       "key": "file_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "order_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "review_id",
       "value": "",
       "type": "string"
     }

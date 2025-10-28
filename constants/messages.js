@@ -148,7 +148,8 @@ const SUCCESS_MESSAGES = {
   OTP_SENT_PHONE: "OTP Sent successfully on {phone}",
   EMAIL_SET_AS_PRIMARY: "Email has been set as primary",
   PHONE_SET_AS_PRIMARY: "Phone has been set as primary",
-  PRIMARY_CONTACT_STATUS_RETRIEVED: "Primary contact status retrieved successfully",
+  PRIMARY_CONTACT_STATUS_RETRIEVED:
+    "Primary contact status retrieved successfully",
 
   // Change Password messages
   PASSWORD_CHANGED_SUCCESSFULLY: "Password has been successfully updated.",
@@ -158,7 +159,8 @@ const SUCCESS_MESSAGES = {
   // Get Details messages
   USER_DETAILS_FETCHED: "User details fetched successfully.",
   USER_ADDRESSBOOK_FETCHED: "User addressbook fetched successfully.",
-  USER_EMERGENCY_CONTACTS_FETCHED: "User emergency contacts fetched successfully.",
+  USER_EMERGENCY_CONTACTS_FETCHED:
+    "User emergency contacts fetched successfully.",
   USER_GARAGE_DETAILS_FETCHED: "User garage details fetched successfully.",
   USER_DEVICE_LIST_FETCHED: "User device list fetched successfully.",
   USER_ACCOUNT_STATUS_FETCHED: "User account status fetched successfully.",
@@ -168,16 +170,20 @@ const SUCCESS_MESSAGES = {
 
   // Notification messages
   NOTIFICATION_SENT_SUCCESSFULLY: "Notification sent successfully",
-  NOTIFICATION_SENT_SUCCESSFULLY_CHAT: "Notification sent successfully for chat",
+  NOTIFICATION_SENT_SUCCESSFULLY_CHAT:
+    "Notification sent successfully for chat",
   NOTIFICATIONS_RETRIEVED: "Notifications retrieved successfully",
   NOTIFICATIONS_MARKED_AS_READ: "Notifications marked as read successfully",
   UNREAD_COUNT_RETRIEVED: "Unread count retrieved successfully",
-  EXPIRED_GUESTS_CLEANED_UP: "Expired guest notifications cleaned up successfully",
+  EXPIRED_GUESTS_CLEANED_UP:
+    "Expired guest notifications cleaned up successfully",
 
   // Notification List messages
   NOTIFICATION_LIST_RETRIEVED: "successful",
-  NOTIFICATION_STATS_RETRIEVED: "Notification statistics retrieved successfully",
-  ALL_NOTIFICATIONS_MARKED_AS_READ: "All notifications marked as read successfully",
+  NOTIFICATION_STATS_RETRIEVED:
+    "Notification statistics retrieved successfully",
+  ALL_NOTIFICATIONS_MARKED_AS_READ:
+    "All notifications marked as read successfully",
   OLD_NOTIFICATIONS_DELETED: "Old notifications deleted successfully",
 
   // Access Code messages
@@ -185,11 +191,13 @@ const SUCCESS_MESSAGES = {
   ACCESS_CODE_GENERATED: "Access code generated successfully",
   ACCESS_CODE_STATUS_RETRIEVED: "Access code status retrieved successfully",
   ACCESS_CODE_CANCELLED: "Access code cancelled successfully",
-  EXPIRED_ACCESS_CODES_CLEANED_UP: "Expired access codes cleaned up successfully",
+  EXPIRED_ACCESS_CODES_CLEANED_UP:
+    "Expired access codes cleaned up successfully",
 
   // Vault Access messages
   VAULT_ACCESS_HISTORY_RETRIEVED: "Vault access history retrieved successfully",
-  VAULT_ACCESS_STATS_RETRIEVED: "Vault access statistics retrieved successfully",
+  VAULT_ACCESS_STATS_RETRIEVED:
+    "Vault access statistics retrieved successfully",
   VAULT_ACCESS_REVOKED: "Vault access revoked successfully",
 
   // Razorpay messages
@@ -199,6 +207,20 @@ const SUCCESS_MESSAGES = {
   PAYMENT_DETAILS_RETRIEVED: "Payment details retrieved successfully",
   PAYMENT_REFUNDED: "Payment refunded successfully",
   RAZORPAY_KEYS_RETRIEVED: "Razorpay keys retrieved successfully",
+
+  // Order messages
+  ORDER_CREATED: "Orders created successfully",
+  ORDER_CANCELLED: "Order cancelled successfully",
+  ORDER_DETAILS_FETCHED: "Order details retrieved successfully",
+  USER_ORDERS_FETCHED: "User orders retrieved successfully",
+  ORDERS_FETCHED: "Orders fetched successfully",
+
+  // Review messages
+  REVIEW_SUBMITTED: "Review submitted successfully",
+  REVIEW_RETRIEVED: "Reviews retrieved successfully",
+  USER_REVIEWS_RETRIEVED: "User reviews retrieved successfully",
+  RATING_STATS_RETRIEVED: "Rating statistics retrieved successfully",
+  USER_FEEDBACKS_FETCHED: "User feedbacks fetched successfully",
 };
 
 const ERROR_MESSAGES = {
@@ -362,13 +384,16 @@ const ERROR_MESSAGES = {
 
   // User Update errors
   USER_UPDATE_FAILED: "Failed to update user details",
-  INVALID_UPDATE_DETAILS: "Invalid update details. Must be 'basic_details' or 'public_details'",
-  INVALID_IMAGE_FORMAT: "Invalid image format. Only JPEG, PNG, GIF, and WebP are allowed",
+  INVALID_UPDATE_DETAILS:
+    "Invalid update details. Must be 'basic_details' or 'public_details'",
+  INVALID_IMAGE_FORMAT:
+    "Invalid image format. Only JPEG, PNG, GIF, and WebP are allowed",
   IMAGE_UPLOAD_FAILED: "Failed to upload image",
   PROFILE_UPDATE_FAILED: "Failed to update profile",
 
   // Emergency Contact errors
-  EMERGENCY_CONTACT_NOT_FOUND: "No valid contact id provided or contact not found",
+  EMERGENCY_CONTACT_NOT_FOUND:
+    "No valid contact id provided or contact not found",
   EMERGENCY_CONTACT_ADD_FAILED: "Failed to add emergency contact",
   EMERGENCY_CONTACT_UPDATE_FAILED: "Failed to update emergency contact",
   EMERGENCY_CONTACT_DELETE_FAILED: "Failed to delete emergency contact",
@@ -393,14 +418,16 @@ const ERROR_MESSAGES = {
   NO_PRIMARY_CONTACT_SET: "No primary contact is currently set",
   NO_PENDING_PRIMARY_CHANGE: "No pending primary contact change request found",
   PRIMARY_CONTACT_CHANGE_FAILED: "Failed to change primary contact",
-  INVALID_SET_PRIMARY: "Invalid set_primary value. Must be 'mobile', 'email', or 'phone'",
+  INVALID_SET_PRIMARY:
+    "Invalid set_primary value. Must be 'mobile', 'email', or 'phone'",
 
   // Change Password errors
   INVALID_CURRENT_PASSWORD: "The current password is not matching",
   PASSWORD_TOO_SHORT: "Password must be at least 6 characters long",
   PASSWORD_CHANGE_FAILED: "Failed to change password",
   PASSWORD_HISTORY_NOT_FOUND: "Password history not found",
-  INVALID_PASSWORD_FORMAT: "Password must contain at least one uppercase letter, one lowercase letter, and one number",
+  INVALID_PASSWORD_FORMAT:
+    "Password must contain at least one uppercase letter, one lowercase letter, and one number",
 
   // Get Details errors
   INVALID_DETAILS_TYPE: "Invalid details type provided",
@@ -453,13 +480,30 @@ const ERROR_MESSAGES = {
   INVALID_AMOUNT: "Invalid amount provided",
   INVALID_SIGNATURE: "Invalid payment signature",
   RAZORPAY_ERROR: "Razorpay API error",
-  ORDER_CREATION_FAILED: "Failed to create order",
   PAYMENT_VERIFICATION_FAILED: "Failed to verify payment",
   REFUND_FAILED: "Failed to process refund",
-  INVALID_ORDER_ID: "Invalid order ID",
   INVALID_PAYMENT_ID: "Invalid payment ID",
   PAYMENT_NOT_FOUND: "Payment not found",
-  ORDER_NOT_FOUND: "Order not found",
+
+  // Order errors
+  ORDER_CREATION_FAILED: "We cant place any order at this time",
+  INVALID_USER_ID_ORDER: "Invalid user id",
+  INVALID_ORDER_ID: "Invalid order id",
+  NO_ORDERS_FOUND: "You have not placed any order yet",
+  ORDER_CANNOT_BE_CANCELLED: "Cannot cancel a delivered order",
+  ORDER_ALREADY_CANCELLED: "Order is already cancelled",
+  INVALID_SHIPPING_DETAILS: "Shipping address details are required",
+  ORDER_ITEMS_REQUIRED: "Order items are required",
+  SHIPROCKET_SYNC_FAILED: "ShipRocket order creation failed",
+
+  // Review errors
+  REVIEW_ALREADY_SUBMITTED: "Review already submitted",
+  INVALID_RATING: "Rating must be between 0 and 5",
+  REVIEW_TITLE_TOO_SHORT: "Review title must be at least 3 characters",
+  REVIEW_TITLE_TOO_LONG: "Review title cannot exceed 200 characters",
+  REVIEW_TEXT_TOO_SHORT: "Review text must be at least 10 characters",
+  REVIEW_TEXT_TOO_LONG: "Review text cannot exceed 5000 characters",
+  INVALID_MEDIA_URL: "Media file URL must be valid",
 };
 
 const INFO_MESSAGES = {
