@@ -2995,6 +2995,717 @@
           "}"
         ]
       }
+    },
+    {
+      "name": "User Management APIs",
+      "item": [
+        {
+          "name": "Delete User Account",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": \"user@example.com\",\n  \"deletion_time_in_days\": \"3\",\n  \"deletion_type\": \"all\",\n  \"reason\": \"User requested account deletion\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/users",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "users"]
+            },
+            "description": "Initiate user account deletion process. If deletion_time_in_days is 0, account will be deleted instantly."
+          },
+          "response": []
+        },
+        {
+          "name": "Cancel User Deletion",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": \"user@example.com\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/users/cancel-deletion",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "users", "cancel-deletion"]
+            },
+            "description": "Cancel pending user deletion (called when user logs in during deletion period)"
+          },
+          "response": []
+        },
+        {
+          "name": "Get User Deletion Status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/users/{{user_id}}/deletion-status",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "users", "{{user_id}}", "deletion-status"]
+            },
+            "description": "Get user deletion status and details"
+          },
+          "response": []
+        },
+        {
+          "name": "Update User Details",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": \"user@example.com\",\n  \"first_name\": \"John\",\n  \"last_name\": \"Doe\",\n  \"email\": \"john.doe@example.com\",\n  \"phone_number\": \"9876543210\",\n  \"occupation\": \"Engineer\",\n  \"nick_name\": \"Johnny\",\n  \"address\": \"123 Main Street\",\n  \"age\": \"30\",\n  \"gender\": \"male\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/update_user",
+              "host": ["{{base_url}}"],
+              "path": ["api", "update_user"]
+            },
+            "description": "Update user basic and public details"
+          },
+          "response": []
+        },
+        {
+          "name": "Get User Details",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/update_user/{{user_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "update_user", "{{user_id}}"]
+            },
+            "description": "Get user details by user ID"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Emergency Contact APIs",
+      "item": [
+        {
+          "name": "Add Emergency Contact",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": \"user@example.com\",\n  \"hit_type\": \"add\",\n  \"first_name\": \"Ramesh\",\n  \"last_name\": \"Sharma\",\n  \"relation\": \"Father\",\n  \"phone_number\": \"+919123456789\",\n  \"email\": \"ramesh@example.com\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/emergency-contact",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "emergency-contact"]
+            },
+            "description": "Add a new emergency contact"
+          },
+          "response": []
+        },
+        {
+          "name": "Edit Emergency Contact",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": \"user@example.com\",\n  \"hit_type\": \"edit\",\n  \"contact_id\": \"EC098765\",\n  \"first_name\": \"Ramesh\",\n  \"last_name\": \"Sharma\",\n  \"relation\": \"Father\",\n  \"phone_number\": \"+919123456789\",\n  \"email\": \"ramesh.sharma@example.com\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/emergency-contact",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "emergency-contact"]
+            },
+            "description": "Update an existing emergency contact"
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Emergency Contact",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": \"user@example.com\",\n  \"hit_type\": \"delete\",\n  \"contact_id\": \"EC098765\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/emergency-contact",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "emergency-contact"]
+            },
+            "description": "Delete an emergency contact"
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Emergency Contacts",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/emergency-contact/{{user_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "emergency-contact", "{{user_id}}"]
+            },
+            "description": "Get all emergency contacts for a user"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Specific Emergency Contact",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/emergency-contact/{{user_id}}/{{contact_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "emergency-contact", "{{user_id}}", "{{contact_id}}"]
+            },
+            "description": "Get a specific emergency contact"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Address Book APIs",
+      "item": [
+        {
+          "name": "Add Address",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": \"user@example.com\",\n  \"hit_type\": \"add\",\n  \"name\": \"Jishan\",\n  \"contact_no\": \"9876543210\",\n  \"house_no_building\": \"123, ABC Building\",\n  \"street_name\": \"Main Street\",\n  \"area\": \"Downtown\",\n  \"city\": \"Mumbai\",\n  \"state\": \"Maharashtra\",\n  \"pincode\": \"400001\",\n  \"default_status\": \"true\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/user-address",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "user-address"]
+            },
+            "description": "Add a new address to user's address book"
+          },
+          "response": []
+        },
+        {
+          "name": "Edit Address",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": \"user@example.com\",\n  \"hit_type\": \"edit\",\n  \"address_id\": \"ADDR12345678\",\n  \"name\": \"Jishan\",\n  \"contact_no\": \"9876543210\",\n  \"house_no_building\": \"123, ABC Building\",\n  \"street_name\": \"Main Street\",\n  \"area\": \"Downtown\",\n  \"city\": \"Mumbai\",\n  \"state\": \"Maharashtra\",\n  \"pincode\": \"400001\",\n  \"default_status\": \"true\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/user-address",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "user-address"]
+            },
+            "description": "Update an existing address"
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Address",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": \"user@example.com\",\n  \"hit_type\": \"delete\",\n  \"address_id\": \"ADDR12345678\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/user-address",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "user-address"]
+            },
+            "description": "Delete an address from address book"
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Addresses",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/user-address/{{user_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "user-address", "{{user_id}}"]
+            },
+            "description": "Get all addresses for a user"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Specific Address",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/user-address/{{user_id}}/{{address_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "user-address", "{{user_id}}", "{{address_id}}"]
+            },
+            "description": "Get a specific address"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Password Management APIs",
+      "item": [
+        {
+          "name": "Change Password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": \"user@example.com\",\n  \"old_password\": \"OldPass@123\",\n  \"new_password\": \"NewSecret@456\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/user/change-password",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "user", "change-password"]
+            },
+            "description": "Change user password with validation"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Password History",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/user/{{user_id}}/password-history",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "user", "{{user_id}}", "password-history"]
+            },
+            "description": "Get password change history and requirements"
+          },
+          "response": []
+        },
+        {
+          "name": "Check Password Strength",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"password\": \"NewSecret@456\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/user/check-password-strength",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "user", "check-password-strength"]
+            },
+            "description": "Check password strength without changing password"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Primary Contact APIs",
+      "item": [
+        {
+          "name": "Change Primary Contact",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": \"user@example.com\",\n  \"set_primary\": \"email\",\n  \"value\": \"newemail@example.com\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/user/change-primary-contact",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "user", "change-primary-contact"]
+            },
+            "description": "Initiate primary contact change with OTP verification"
+          },
+          "response": []
+        },
+        {
+          "name": "Verify Primary Contact Change",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": \"user@example.com\",\n  \"otp\": \"123456\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/user/verify-primary-contact",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "user", "verify-primary-contact"]
+            },
+            "description": "Verify OTP and complete primary contact change"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Primary Contact Status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/user/{{user_id}}/primary-contact-status",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "user", "{{user_id}}", "primary-contact-status"]
+            },
+            "description": "Get current primary contact status"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Vault & Access Code APIs",
+      "item": [
+        {
+          "name": "Request Vault Document Access",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": \"user@example.com\",\n  \"vehicle_number\": \"MH12AB1234\",\n  \"requester_id\": \"REQ123456\",\n  \"security_code\": \"432324\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/vault-document-access",
+              "host": ["{{base_url}}"],
+              "path": ["vault-document-access"]
+            },
+            "description": "Request access to vehicle documents with security code verification"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Vault Access History",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/vault-document-access/{{user_id}}/history?page=1&limit=20",
+              "host": ["{{base_url}}"],
+              "path": ["vault-document-access", "{{user_id}}", "history"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "Get vault access history for a user"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Vault Access Statistics",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/vault-document-access/{{user_id}}/stats",
+              "host": ["{{base_url}}"],
+              "path": ["vault-document-access", "{{user_id}}", "stats"]
+            },
+            "description": "Get vault access statistics for a user"
+          },
+          "response": []
+        },
+        {
+          "name": "Revoke Vault Access",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": \"user@example.com\",\n  \"vehicle_number\": \"MH12AB1234\",\n  \"security_code\": \"432324\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/vault-document-access/revoke",
+              "host": ["{{base_url}}"],
+              "path": ["vault-document-access", "revoke"]
+            },
+            "description": "Revoke vault access for a specific vehicle"
+          },
+          "response": []
+        },
+        {
+          "name": "Verify Access Code",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": \"user@example.com\",\n  \"vehicle_id\": \"VEH001\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/verify-access-document",
+              "host": ["{{base_url}}"],
+              "path": ["verify-access-document"]
+            },
+            "description": "Verify access code for document access"
+          },
+          "response": []
+        },
+        {
+          "name": "Generate Access Code",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": \"user@example.com\",\n  \"vehicle_id\": \"VEH001\",\n  \"max_access_count\": 1\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/verify-access-document/generate",
+              "host": ["{{base_url}}"],
+              "path": ["verify-access-document", "generate"]
+            },
+            "description": "Generate access code for document sharing"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Access Code Status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/verify-access-document/{{user_id}}/{{vehicle_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["verify-access-document", "{{user_id}}", "{{vehicle_id}}"]
+            },
+            "description": "Get access code status"
+          },
+          "response": []
+        },
+        {
+          "name": "Cancel Access Code",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": \"user@example.com\",\n  \"vehicle_id\": \"VEH001\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/verify-access-document/cancel",
+              "host": ["{{base_url}}"],
+              "path": ["verify-access-document", "cancel"]
+            },
+            "description": "Cancel access code"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Notification APIs",
+      "item": [
+        {
+          "name": "Send Notification",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": \"user@example.com\",\n  \"title\": \"Notification Title\",\n  \"message\": \"Notification message content\",\n  \"type\": \"info\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/notifications/send",
+              "host": ["{{base_url}}"],
+              "path": ["api", "notifications", "send"]
+            },
+            "description": "Send notification to a user"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Notification List",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/notifications/{{user_id}}?page=1&limit=20",
+              "host": ["{{base_url}}"],
+              "path": ["api", "notifications", "{{user_id}}"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "Get notification list for a user"
+          },
+          "response": []
+        },
+        {
+          "name": "Mark Notification as Read",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"notification_id\": \"notif123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/notifications/read",
+              "host": ["{{base_url}}"],
+              "path": ["api", "notifications", "read"]
+            },
+            "description": "Mark notification as read"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Get Details APIs",
+      "item": [
+        {
+          "name": "Get User Details",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": \"user@example.com\",\n  \"details_types\": [\"basic\", \"public\", \"garage\", \"emergency_contacts\", \"address_book\"]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/get-details",
+              "host": ["{{base_url}}"],
+              "path": ["get-details"]
+            },
+            "description": "Get specific user details based on requested types"
+          },
+          "response": []
+        }
+      ]
     }
   ],
   "variable": [

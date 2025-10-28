@@ -191,6 +191,14 @@ const SUCCESS_MESSAGES = {
   VAULT_ACCESS_HISTORY_RETRIEVED: "Vault access history retrieved successfully",
   VAULT_ACCESS_STATS_RETRIEVED: "Vault access statistics retrieved successfully",
   VAULT_ACCESS_REVOKED: "Vault access revoked successfully",
+
+  // Razorpay messages
+  ORDER_CREATED_SUCCESSFULLY: "Order created successfully",
+  PAYMENT_VERIFIED: "Payment verified successfully",
+  ORDER_DETAILS_RETRIEVED: "Order details retrieved successfully",
+  PAYMENT_DETAILS_RETRIEVED: "Payment details retrieved successfully",
+  PAYMENT_REFUNDED: "Payment refunded successfully",
+  RAZORPAY_KEYS_RETRIEVED: "Razorpay keys retrieved successfully",
 };
 
 const ERROR_MESSAGES = {
@@ -440,6 +448,18 @@ const ERROR_MESSAGES = {
   INVALID_SECURITY_CODE: "Invalid security code",
   VAULT_ACCESS_FAILED: "Failed to access vault",
   VAULT_ACCESS_REVOKE_FAILED: "Failed to revoke vault access",
+
+  // Razorpay errors
+  INVALID_AMOUNT: "Invalid amount provided",
+  INVALID_SIGNATURE: "Invalid payment signature",
+  RAZORPAY_ERROR: "Razorpay API error",
+  ORDER_CREATION_FAILED: "Failed to create order",
+  PAYMENT_VERIFICATION_FAILED: "Failed to verify payment",
+  REFUND_FAILED: "Failed to process refund",
+  INVALID_ORDER_ID: "Invalid order ID",
+  INVALID_PAYMENT_ID: "Invalid payment ID",
+  PAYMENT_NOT_FOUND: "Payment not found",
+  ORDER_NOT_FOUND: "Order not found",
 };
 
 const INFO_MESSAGES = {
