@@ -39,18 +39,10 @@ router.post(
       }),
     body("old_password")
       .notEmpty()
-      .withMessage("Old password is required")
-      .isLength({ min: 1, max: 128 })
-      .withMessage("Old password must be between 1 and 128 characters"),
+      .withMessage("Old password is required"),
     body("new_password")
       .notEmpty()
       .withMessage("New password is required")
-      .isLength({ min: 6, max: 128 })
-      .withMessage("New password must be between 6 and 128 characters")
-      .matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/)
-      .withMessage(
-        "New password must contain at least one uppercase letter, one lowercase letter, and one number"
-      )
       .custom((value, { req }) => {
         // Check if new password is different from old password
         if (value === req.body.old_password) {

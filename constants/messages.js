@@ -432,7 +432,7 @@ const ERROR_MESSAGES = {
 
   // Change Password errors
   INVALID_CURRENT_PASSWORD: "The current password is not matching",
-  PASSWORD_TOO_SHORT: "Password must be at least 6 characters long",
+  PASSWORD_TOO_SHORT: "Password is required",
   PASSWORD_CHANGE_FAILED: "Failed to change password",
   PASSWORD_HISTORY_NOT_FOUND: "Password history not found",
   INVALID_PASSWORD_FORMAT:

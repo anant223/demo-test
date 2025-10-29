@@ -62,7 +62,7 @@ const changePassword = async (req, res) => {
     }
 
     // Validate password strength
-    if (new_password.length < 6) {
+    if (new_password.length === 0) {
       return res.status(400).json({
         status: false,
         error_type: "password",
@@ -80,7 +80,7 @@ const changePassword = async (req, res) => {
     }
 
     // Find user by email or phone
-    const user = await User.findByEmailOrPhone(user_id);
+    const user = await User.findByEmailOrPhone(user_id);    
     if (!user) {
       return res.status(404).json({
         status: false,
@@ -121,12 +121,8 @@ const changePassword = async (req, res) => {
     // Store current password in old passwords list
     updateOldPasswords(user, user.basic_details.password);
 
-    // Hash the new password
-    const salt = await bcrypt.genSalt(10);
-    const hashedNewPassword = await bcrypt.hash(new_password, salt);
-
-    // Update user password
-    user.basic_details.password = hashedNewPassword;
+    // Update user password (will be hashed by pre-save hook)
+    user.basic_details.password = new_password;
     await user.save();
 
     return res.status(200).json({
