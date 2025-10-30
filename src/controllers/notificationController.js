@@ -145,7 +145,7 @@ const sendNotification = async (req, res) => {
     }
 
     // Check if receiver exists
-    let receiver = await User.findById(receiver_id);
+    let receiver = await User.findByEmailOrPhone(receiver_id);
     let isGuestNotification = false;
     let guestId = "";
     let playerId = "";
@@ -253,7 +253,7 @@ const getUserNotifications = async (req, res) => {
     }
 
     // Check if user exists
-    const user = await User.findById(user_id);
+    const user = await User.findByEmailOrPhone(user_id);
     if (!user) {
       return res.status(404).json({
         status: false,
@@ -261,7 +261,6 @@ const getUserNotifications = async (req, res) => {
         message: ERROR_MESSAGES.USER_DOES_NOT_EXIST,
       });
     }
-
     // Build query
     const query = { receiver_id: user_id };
     
@@ -272,14 +271,44 @@ const getUserNotifications = async (req, res) => {
     if (is_read !== undefined) {
       query.is_read = is_read === "true";
     }
-
+    
     // Get notifications with pagination
     const skip = (parseInt(page) - 1) * parseInt(limit);
     const notifications = await Notification.find(query)
       .sort({ createdAt: -1 })
       .skip(skip)
-      .limit(parseInt(limit))
-      .populate("sender_id", "basic_details.first_name basic_details.last_name basic_details.profile_pic_url");
+      .limit(parseInt(limit));
+
+    // Fetch sender information for each unique sender_id
+    const uniqueSenderIds = [...new Set(notifications.map(n => n.sender_id).filter(id => id))];
+    const senderMap = new Map();
+    
+    for (const senderId of uniqueSenderIds) {
+      try {
+        const sender = await User.findByEmailOrPhone(senderId);
+        if (sender) {
+          senderMap.set(senderId, {
+            _id: sender._id,
+            basic_details: {
+              first_name: sender.basic_details?.first_name || "",
+              last_name: sender.basic_details?.last_name || "",
+              profile_pic_url: sender.basic_details?.profile_pic_url || ""
+            }
+          });
+        }
+      } catch (error) {
+        console.error(`Error fetching sender ${senderId}:`, error);
+      }
+    }
+
+    // Attach sender information to notifications
+    const notificationsWithSenders = notifications.map(notification => {
+      const notificationObj = notification.toObject();
+      if (notification.sender_id && senderMap.has(notification.sender_id)) {
+        notificationObj.sender_id = senderMap.get(notification.sender_id);
+      }
+      return notificationObj;
+    });
 
     const totalCount = await Notification.countDocuments(query);
 
@@ -287,7 +316,7 @@ const getUserNotifications = async (req, res) => {
       status: true,
       message: SUCCESS_MESSAGES.NOTIFICATIONS_RETRIEVED,
       data: {
-        notifications,
+        notifications: notificationsWithSenders,
         pagination: {
           current_page: parseInt(page),
           total_pages: Math.ceil(totalCount / parseInt(limit)),
@@ -327,7 +356,7 @@ const markNotificationsAsRead = async (req, res) => {
     }
 
     // Check if user exists
-    const user = await User.findById(user_id);
+    const user = await User.findByEmailOrPhone(user_id);
     if (!user) {
       return res.status(404).json({
         status: false,

@@ -131,7 +131,7 @@ router.post(
 router.post(
   `${API_ROUTES.AUTH.USER_VERIFY.CONFIRM}/:verificationId`,
   [
-    commonValidations.verificationId("verificationId"),
+    // commonValidations.verificationId("verificationId"),
     commonValidations.verifyTo("verify_to"),
     commonValidations.otpChannel("otp_channel"),
     commonValidations.otp("otp"),

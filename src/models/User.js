@@ -7,6 +7,11 @@ const addressSchema = new mongoose.Schema({
     required: true,
     trim: true,
   },
+  address_id: {
+    type: String,
+    required: true,
+    trim: true,
+  },
   contact_no: {
     type: String,
     required: true,
@@ -138,7 +143,7 @@ const vehicleInfoSchema = new mongoose.Schema({
     trim: true,
   },
   financer_name: {
-    type: String,
+    type: Object || String,
     trim: true,
   },
   registered_rto: {

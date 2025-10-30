@@ -26,14 +26,10 @@ router.post(
   [
     body("sender_id")
       .notEmpty()
-      .withMessage("Sender ID is required")
-      .isMongoId()
-      .withMessage("Sender ID must be a valid MongoDB ObjectId"),
+      .withMessage("Sender ID is required"),
     body("receiver_id")
       .notEmpty()
-      .withMessage("Receiver ID is required")
-      .isMongoId()
-      .withMessage("Receiver ID must be a valid MongoDB ObjectId"),
+      .withMessage("Receiver ID is required"),
     body("sender_pic")
       .optional()
       .isURL()
@@ -57,9 +53,7 @@ router.post(
       .withMessage("Notification text must be between 1 and 500 characters"),
     body("link").optional().isURL().withMessage("Link must be a valid URL"),
     body("vehicle_or_item_id")
-      .optional()
-      .isLength({ min: 1, max: 100 })
-      .withMessage("Vehicle or item ID must be between 1 and 100 characters"),
+      .optional(),
     body("chat_data")
       .optional()
       .isObject()
@@ -100,9 +94,7 @@ router.get(
   [
     param("user_id")
       .notEmpty()
-      .withMessage("User ID is required")
-      .isMongoId()
-      .withMessage("User ID must be a valid MongoDB ObjectId"),
+      .withMessage("User ID is required"),
     query("notification_type")
       .optional()
       .isIn(["vehicle", "order", "doc_access", "chat", "other"])
@@ -110,17 +102,11 @@ router.get(
         "Notification type must be one of: vehicle, order, doc_access, chat, other"
       ),
     query("is_read")
-      .optional()
-      .isBoolean()
-      .withMessage("Is read must be a boolean"),
+      .optional(),
     query("page")
-      .optional()
-      .isInt({ min: 1 })
-      .withMessage("Page must be a positive integer"),
+      .optional(),
     query("limit")
       .optional()
-      .isInt({ min: 1, max: 100 })
-      .withMessage("Limit must be between 1 and 100"),
   ],
   handleValidationErrors,
   getUserNotifications

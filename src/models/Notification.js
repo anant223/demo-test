@@ -3,13 +3,13 @@ const mongoose = require("mongoose");
 const notificationSchema = new mongoose.Schema(
   {
     sender_id: {
-      type: mongoose.Schema.Types.ObjectId,
+      type: String,
       ref: "User",
       required: true,
       index: true,
     },
     receiver_id: {
-      type: mongoose.Schema.Types.ObjectId,
+      type: String,
       ref: "User",
       required: true,
       index: true,

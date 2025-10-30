@@ -306,7 +306,7 @@ const getAddressBook = async (req, res) => {
       city: address.city,
       state: address.state,
       pincode: address.pincode,
-      default: address.default,
+      default_status: address.default,
       created_at: address.created_at,
       updated_at: address.updated_at
     }));
@@ -390,7 +390,7 @@ const getAddress = async (req, res) => {
       city: address.city,
       state: address.state,
       pincode: address.pincode,
-      default: address.default,
+      default_status: address.default,
       created_at: address.created_at,
       updated_at: address.updated_at
     };
