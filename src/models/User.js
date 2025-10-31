@@ -4,42 +4,42 @@ const bcrypt = require("bcryptjs");
 const addressSchema = new mongoose.Schema({
   name: {
     type: String,
-    required: true,
+    // required: true,
     trim: true,
   },
   address_id: {
     type: String,
-    // required: true,
+    required: true,
     trim: true,
   },
   contact_no: {
     type: String,
-    required: true,
+    // required: true,
     trim: true,
   },
   house_no_or_building: {
     type: String,
-    required: true,
+    // required: true,
     trim: true,
   },
   road_or_area: {
     type: String,
-    required: true,
+    // required: true,
     trim: true,
   },
   pincode: {
     type: String,
-    required: true,
+    // required: true,
     trim: true,
   },
   city: {
     type: String,
-    required: true,
+    // required: true,
     trim: true,
   },
   state: {
     type: String,
-    required: true,
+    // required: true,
     trim: true,
   },
   default: {
@@ -51,12 +51,12 @@ const addressSchema = new mongoose.Schema({
 const emergencyContactSchema = new mongoose.Schema({
   first_name: {
     type: String,
-    required: true,
+    // required: true,
     trim: true,
   },
   last_name: {
     type: String,
-    required: true,
+    // required: true,
     trim: true,
   },
   pic_url: {
@@ -65,12 +65,12 @@ const emergencyContactSchema = new mongoose.Schema({
   },
   relation: {
     type: String,
-    required: true,
+    // required: true,
     trim: true,
   },
   phone_no: {
     type: String,
-    required: true,
+    // required: true,
     trim: true,
   },
   email: {
@@ -102,15 +102,15 @@ const vehicleDocumentSchema = new mongoose.Schema({
     {
       doc_name: {
         type: String,
-        required: true,
+        // required: true,
       },
       doc_number: {
         type: String,
-        required: true,
+        // required: true,
       },
       doc_url: {
         type: String,
-        required: true,
+        // required: true,
       },
     },
   ],
@@ -119,27 +119,28 @@ const vehicleDocumentSchema = new mongoose.Schema({
 const vehicleInfoSchema = new mongoose.Schema({
   owner_name: {
     type: String,
-    required: true,
+    // required: true,
     trim: true,
   },
   vehicle_number: {
     type: String,
-    required: true,
+    // required: true,
     trim: true,
     // unique: true,
   },
   vehicle_name: {
     type: String,
-    required: true,
+    // required: true,
     trim: true,
   },
   registration_date: {
     type: Date,
-    required: true,
+    default: null,
+    // required: true,
   },
   ownership_details: {
     type: String,
-    required: true,
+    // required: true,
     trim: true,
   },
   financer_name: {
@@ -148,98 +149,103 @@ const vehicleInfoSchema = new mongoose.Schema({
   },
   registered_rto: {
     type: String,
-    required: true,
+    // required: true,
     trim: true,
   },
   makers_model: {
     type: String,
-    required: true,
+    // required: true,
     trim: true,
   },
   makers_name: {
     type: String,
-    required: true,
+    // required: true,
     trim: true,
   },
   vehicle_class: {
     type: String,
-    required: true,
+    // required: true,
     trim: true,
   },
   fuel_type: {
     type: String,
-    required: true,
+    // required: true,
     trim: true,
   },
   fuel_norms: {
     type: String,
-    required: true,
+    // required: true,
     trim: true,
   },
   engine: {
     type: String,
-    required: true,
+    // required: true,
     trim: true,
   },
   chassis_number: {
     type: String,
-    required: true,
+    // required: true,
     trim: true,
     // unique: true,
   },
   insurer_name: {
     type: String,
-    required: true,
+    // required: true,
     trim: true,
   },
   insurance_type: {
     type: String,
-    required: true,
+    // required: true,
     trim: true,
   },
   insurance_expiry: {
     type: Date,
-    required: true,
+    default: null,
+    // required: true,
   },
   insurance_renewed_date: {
     type: Date,
-    required: true,
+    default: null,
+    // required: true,
   },
   vehicle_age: {
     type: String,
-    required: true,
+    // required: true,
     trim: true,
   },
   fitness_upto: {
     type: Date,
-    required: true,
+    default: null,
+    // required: true,
   },
   pollution_renew_date: {
     type: Date,
-    required: true,
+    default: null,
+    // required: true,
   },
   pollution_expiry: {
     type: Date,
-    required: true,
+    default: null,
+    // required: true,
   },
   color: {
     type: String,
-    required: true,
+    // required: true,
     trim: true,
   },
   unloaded_weight: {
     type: String,
-    required: true,
+    // required: true,
     trim: true,
   },
   rc_status: {
     type: String,
-    required: true,
+    // required: true,
     trim: true,
   },
   insurance_policy_number: {
     type: String,
-    required: true,
+    // required: true,
     trim: true,
   },
 });
@@ -247,7 +253,7 @@ const vehicleInfoSchema = new mongoose.Schema({
 const vehicleSchema = new mongoose.Schema({
   vehicle_id: {
     type: String,
-    required: true,
+    // required: true,
     // unique: true,
   },
   vehicle_info: vehicleInfoSchema,
@@ -265,12 +271,12 @@ const garageSchema = new mongoose.Schema({
 const notificationSchema = new mongoose.Schema({
   notification_id: {
     type: String,
-    required: true,
+    // required: true,
     // unique: true,
   },
   sender_id: {
     type: String,
-    required: true,
+    // required: true,
   },
   sender_pic_url: {
     type: String,
@@ -278,21 +284,21 @@ const notificationSchema = new mongoose.Schema({
   },
   name: {
     type: String,
-    required: true,
+    // required: true,
     trim: true,
   },
   time: {
-    type: Date,
-    required: true,
+    type: Date || String,
+    // required: true,
   },
   notification_type: {
     type: String,
-    required: true,
+    // required: true,
     trim: true,
   },
   notification_text: {
     type: String,
-    required: true,
+    // required: true,
     trim: true,
   },
   link: {
@@ -313,17 +319,17 @@ const userSchema = new mongoose.Schema({
     },
     first_name: {
       type: String,
-      required: true,
+      // required: true,
       trim: true,
     },
     last_name: {
       type: String,
-      required: true,
+      // required: true,
       trim: true,
     },
     phone_number: {
       type: String,
-      required: true,
+      // required: true,
       trim: true,
       unique: true,
     },
@@ -337,7 +343,7 @@ const userSchema = new mongoose.Schema({
     },
     email: {
       type: String,
-      required: true,
+      // required: true,
       trim: true,
       unique: true,
       lowercase: true,
@@ -352,7 +358,7 @@ const userSchema = new mongoose.Schema({
     },
     password: {
       type: String,
-      required: true,
+      // required: true,
     },
     occupation: {
       type: String,
@@ -435,7 +441,7 @@ const userSchema = new mongoose.Schema({
     default: false,
   },
   suspended_until: {
-    type: Date,
+    type: Date || String,
     default: null,
   },
   suspension_reason: {
@@ -449,7 +455,7 @@ const userSchema = new mongoose.Schema({
     index: true,
   },
   deletion_date: {
-    type: Date,
+    type: Date || String,
     default: null,
     index: true,
   },
@@ -459,11 +465,11 @@ const userSchema = new mongoose.Schema({
     default: "ACTIVE",
   },
   created_at: {
-    type: Date,
+    type: Date || String,
     default: Date.now,
   },
   updated_at: {
-    type: Date,
+    type: Date || String,
     default: Date.now,
   },
 });
@@ -528,7 +534,7 @@ userSchema.methods.getSuspensionStatus = function () {
       reason: null,
     };
   }
-  
+
   const isSuspended = new Date() < this.suspended_until;
   return {
     isSuspended,
@@ -575,8 +581,8 @@ userSchema.statics.findByEmailOrPhone = function (identifier) {
   return this.findOne({
     $or: [
       { "basic_details.email": identifier },
-      { "basic_details.phone_number": identifier }
-    ]
+      { "basic_details.phone_number": identifier },
+    ],
   });
 };
 
@@ -584,7 +590,7 @@ userSchema.statics.findByEmailOrPhone = function (identifier) {
 userSchema.statics.findPendingDeletions = function (date) {
   return this.find({
     account_status: "PENDING_DELETION",
-    deletion_date: { $lte: date }
+    deletion_date: { $lte: date },
   });
 };
 

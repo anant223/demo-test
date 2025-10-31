@@ -1,4 +1,5 @@
 const User = require("../models/User");
+const RTOVehiclesStorage = require("../models/RTOVehiclesStorage");
 const axios = require("axios");
 const { SUCCESS_MESSAGES, ERROR_MESSAGES } = require("../../constants");
 
@@ -66,17 +67,44 @@ const addVehicle = async (req, res) => {
       });
     }
 
-    // Fetch vehicle data from RTO API
+    // Check if vehicle data exists in RTOVehiclesStorage cache
     let rtoData;
-    try {
-      // Mock RTO API call - In production, replace with actual RTO API
-      rtoData = await fetchVehicleDataFromRTO(vehicle_number);
-    } catch (rtoError) {
-      console.error("RTO API Error:", rtoError);
-      return res.status(404).json({
-        status: false,
-        message: ERROR_MESSAGES.RTO_API_FAILED,
-      });
+    let dataSource = "cache"; // Track where data came from
+
+    const cachedVehicle = await RTOVehiclesStorage.findByVehicleNumber(
+      vehicle_number
+    );
+    console.log("cachedVehicle", cachedVehicle);
+
+    if (cachedVehicle) {
+      // Vehicle found in cache - use cached data
+      console.log(
+        `✅ Vehicle ${vehicle_number} found in cache - using cached data`
+      );
+      rtoData = cachedVehicle.rto_data;
+      // Update last used timestamp and usage count
+      await cachedVehicle.updateLastUsed();
+    } else {
+      // Vehicle not in cache - fetch from RTO API
+      console.log(
+        `🔄 Vehicle ${vehicle_number} not in cache - fetching from RTO API`
+      );
+      dataSource = "rto_api";
+      try {
+        rtoData = await fetchVehicleDataFromRTO(vehicle_number);
+        console.log("rtoData", rtoData);
+        // Save to cache for future use
+        await RTOVehiclesStorage.saveVehicleData(vehicle_number, rtoData);
+        console.log(
+          `💾 Vehicle ${vehicle_number} data saved to cache for future use`
+        );
+      } catch (rtoError) {
+        console.error("RTO API Error:", rtoError);
+        return res.status(404).json({
+          status: false,
+          message: rtoError.message || ERROR_MESSAGES.RTO_API_FAILED,
+        });
+      }
     }
 
     // Transform RTO data to our vehicle schema
@@ -95,6 +123,7 @@ const addVehicle = async (req, res) => {
       message: SUCCESS_MESSAGES.VEHICLE_ADDED_SUCCESSFULLY,
       data: {
         result: rtoData,
+        data_source: dataSource, // "cache" or "rto_api"
       },
     });
   } catch (error) {
@@ -189,13 +218,43 @@ const transformRTODataToVehicleSchema = (rtoData, vehicleNumber) => {
     .substr(2, 9)}`;
 
   // Helper function to safely parse dates
-  const parseDate = (dateString) => {
-    if (!dateString) return new Date();
+  const parseDate = (dateInput) => {
+    // If already a Date object and valid, return it
+    if (dateInput instanceof Date) {
+      if (isNaN(dateInput.getTime())) {
+        return null;
+      }
+      return dateInput;
+    }
+
+    // If null or undefined, return null
+    if (!dateInput) return null;
+
+    // Convert to string for validation
+    const dateString = String(dateInput).trim();
+
+    // Check for invalid values
+    if (
+      dateString === "NA" ||
+      dateString === "N/A" ||
+      dateString === "" ||
+      dateString === "null" ||
+      dateString === "undefined"
+    ) {
+      return null;
+    }
+
     try {
-      return new Date(dateString);
+      const date = new Date(dateString);
+      // Check if date is valid
+      if (isNaN(date.getTime())) {
+        console.warn(`Invalid date value: ${dateString}`);
+        return null;
+      }
+      return date;
     } catch (error) {
-      console.warn(`Failed to parse date: ${dateString}`);
-      return new Date();
+      console.warn(`Failed to parse date: ${dateString}`, error);
+      return null;
     }
   };
 
@@ -249,8 +308,8 @@ const transformRTODataToVehicleSchema = (rtoData, vehicleNumber) => {
       fitness_upto: parseDate(
         rtoData.vehicle?.fitnessUpTo || rtoData.registration?.expiryDate
       ),
-      pollution_renew_date: parseDate(rtoData.pollutionControl?.validUpto),
-      pollution_expiry: parseDate(rtoData.pollutionControl?.validUpto),
+      pollution_renew_date: parseDate(rtoData?.pollutionControl?.validUpto),
+      pollution_expiry: parseDate(rtoData?.pollutionControl?.validUpto),
       color: rtoData.vehicle?.color || "N/A",
       unloaded_weight: rtoData.vehicle?.unladenWeight?.toString() || "0",
       rc_status: rtoData.registration?.status?.active ? "Active" : "Inactive",
