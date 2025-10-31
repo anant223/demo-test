@@ -1,5 +1,6 @@
 const Chat = require("../models/Chat");
 const Message = require("../models/Message");
+const User = require("../models/User");
 const { ERROR_MESSAGES, SUCCESS_MESSAGES } = require("../../constants");
 
 /**
@@ -59,11 +60,61 @@ const getUserChats = async (req, res) => {
       skip: (parseInt(page) - 1) * parseInt(limit),
     });
 
+    // Transform participants array to sender/receiver object with profile pics
+    const transformedChats = await Promise.all(
+      result.chats.map(async (chat) => {
+        const chatObj = chat.toObject();
+        const participants = chatObj.participants || [];
+
+        // Find sender (current user) and receiver (other user)
+        const senderId = participants.find((id) => id === userId);
+        const receiverId = participants.find((id) => id !== userId);
+
+        // Fetch user data for profile pictures
+        let senderProfilePic = "";
+        let receiverProfilePic = "";
+
+        if (senderId) {
+          const senderUser = await User.findByEmailOrPhone(senderId);
+          senderProfilePic = senderUser?.basic_details?.profile_pic_url || "";
+        }
+
+        if (receiverId) {
+          const receiverUser = await User.findByEmailOrPhone(receiverId);
+          receiverProfilePic =
+            receiverUser?.basic_details?.profile_pic_url || "";
+        }
+
+        // Get unread count for this chat
+        const unreadCount = await Message.getUnreadCount(userId, chatObj._id);
+
+        // Replace participants array with sender/receiver object
+        chatObj.participants = {
+          sender: {
+            id: senderId || "",
+            profile_pic_url: senderProfilePic,
+          },
+          receiver: {
+            id: receiverId || "",
+            profile_pic_url: receiverProfilePic,
+          },
+        };
+
+        // Add unread count to chat object
+        chatObj.unreadCount = unreadCount;
+
+        return chatObj;
+      })
+    );
+
     res.status(200).json({
       status: true,
       message:
         SUCCESS_MESSAGES.CHATS_RETRIEVED || "Chats retrieved successfully",
-      data: result,
+      data: {
+        ...result,
+        chats: transformedChats,
+      },
     });
   } catch (error) {
     console.error("Get user chats error:", error);
