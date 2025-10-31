@@ -204,6 +204,13 @@ const sendNotification = async (req, res) => {
 
     // Send OneSignal notification (only if playerId exists)
     let oneSignalResponse = null;
+    let oneSignalStatus = {
+      push_sent: false,
+      push_status: "skipped",
+      push_error: null,
+      one_signal_id: null,
+    };
+
     if (playerId) {
       try {
         oneSignalResponse = await sendOneSignalNotification(
@@ -211,14 +218,26 @@ const sendNotification = async (req, res) => {
           playerId
         );
         await notification.markAsSent(oneSignalResponse);
+        oneSignalStatus.push_sent = true;
+        oneSignalStatus.push_status = "success";
+        oneSignalStatus.one_signal_id = oneSignalResponse?.id || null;
+        console.log(
+          "✅ OneSignal notification sent successfully:",
+          oneSignalResponse?.id
+        );
       } catch (oneSignalError) {
-        console.error("OneSignal error:", oneSignalError);
+        console.error("❌ OneSignal error:", oneSignalError);
+        oneSignalStatus.push_status = "failed";
+        oneSignalStatus.push_error =
+          oneSignalError.message || "OneSignal API error";
         // Continue even if OneSignal fails - notification is still stored
       }
     } else {
       // No device found - notification saved but no push sent
+      oneSignalStatus.push_status = "no_device";
+      oneSignalStatus.push_error = "Device/player_id not found for receiver";
       console.log(
-        "Device not found - notification saved in-app only (no push sent)"
+        "⚠️ Device not found - notification saved in-app only (no push sent)"
       );
     }
 
@@ -227,6 +246,7 @@ const sendNotification = async (req, res) => {
       Notification_attampet: notification.notification_attempt,
       notification_id: notification._id.toString(),
       sent_time: notification.sent_time || new Date().toISOString(),
+      one_signal_status: oneSignalStatus,
     };
 
     // Add chat_room_id if chat data is present
