@@ -1,4 +1,5 @@
 const Review = require("../models/Review");
+const User = require("../models/User");
 const { ERROR_MESSAGES, SUCCESS_MESSAGES } = require("../../constants");
 
 /**
@@ -284,6 +285,36 @@ const getUserFeedback = async (req, res) => {
       page: pageNum,
     });
 
+    // Get unique user IDs from reviews (these are email or phone_number)
+    const userIds = [
+      ...new Set(result.reviews.map((review) => review.user_id)),
+    ];
+
+    // Fetch users by email or phone_number to get profile_pic_url
+    const users = await User.find({
+      $or: [
+        { "basic_details.email": { $in: userIds } },
+        { "basic_details.phone_number": { $in: userIds } },
+      ],
+    }).select(
+      "basic_details.email basic_details.phone_number basic_details.profile_pic_url"
+    );
+
+    // Create a map of user_id (email/phone) to profile_pic_url for quick lookup
+    const userProfileMap = {};
+    users.forEach((user) => {
+      const email = user.basic_details?.email || "";
+      const phoneNumber = user.basic_details?.phone_number || "";
+
+      // Map both email and phone to the same profile_pic_url
+      if (email) {
+        userProfileMap[email] = user.basic_details?.profile_pic_url || "";
+      }
+      if (phoneNumber) {
+        userProfileMap[phoneNumber] = user.basic_details?.profile_pic_url || "";
+      }
+    });
+
     // Transform reviews to match required response format
     const transformedReviews = result.reviews.map((review) => ({
       reviewId: review._id.toString(),
@@ -296,6 +327,7 @@ const getUserFeedback = async (req, res) => {
         review.review_text ||
         review.review_title ||
         "",
+      profile_pic_url: userProfileMap[review.user_id] || "",
       date: review.date
         ? review.date.toISOString().split("T")[0]
         : review.created_at.toISOString().split("T")[0],
