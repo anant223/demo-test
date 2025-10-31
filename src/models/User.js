@@ -9,7 +9,7 @@ const addressSchema = new mongoose.Schema({
   },
   address_id: {
     type: String,
-    required: true,
+    // required: true,
     trim: true,
   },
   contact_no: {
