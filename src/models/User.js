@@ -366,6 +366,10 @@ const userSchema = new mongoose.Schema({
     },
   },
   public_details: {
+    public_pic_url: {
+      type: String,
+      default: "",
+    },
     nick_name: {
       type: String,
       default: "",

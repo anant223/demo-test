@@ -1,6 +1,5 @@
 const User = require("../models/User");
 const { SUCCESS_MESSAGES, ERROR_MESSAGES } = require("../../constants");
-const { uploadSingleFile } = require("../utils/s3Utils");
 
 /**
  * Update User Controller
@@ -26,6 +25,8 @@ const updateUser = async (req, res) => {
       address,
       age,
       gender,
+      profile_pic_url,
+      public_pic_url,
     } = req.body;
 
     // Validate required fields
@@ -38,7 +39,10 @@ const updateUser = async (req, res) => {
     }
 
     // Validate update_details
-    if (update_details && !["basic_details", "public_details"].includes(update_details)) {
+    if (
+      update_details &&
+      !["basic_details", "public_details"].includes(update_details)
+    ) {
       return res.status(400).json({
         status: false,
         error_type: "validation",
@@ -67,45 +71,6 @@ const updateUser = async (req, res) => {
 
     // Prepare update object
     const updateObject = {};
-    let profileImageUrl = null;
-    let publicImageUrl = null;
-
-    // Handle file uploads
-    if (req.files) {
-      if (req.files.profile_image) {
-        try {
-          const profileImageResult = await uploadSingleFile(
-            req.files.profile_image[0],
-            "profile-images"
-          );
-          profileImageUrl = profileImageResult.url;
-        } catch (error) {
-          console.error("Error uploading profile image:", error);
-          return res.status(500).json({
-            status: false,
-            error_type: "other",
-            message: ERROR_MESSAGES.FILE_UPLOAD_FAILED,
-          });
-        }
-      }
-
-      if (req.files.public_image) {
-        try {
-          const publicImageResult = await uploadSingleFile(
-            req.files.public_image[0],
-            "public-images"
-          );
-          publicImageUrl = publicImageResult.url;
-        } catch (error) {
-          console.error("Error uploading public image:", error);
-          return res.status(500).json({
-            status: false,
-            error_type: "other",
-            message: ERROR_MESSAGES.FILE_UPLOAD_FAILED,
-          });
-        }
-      }
-    }
 
     // Update basic details
     if (update_details === "basic_details" || !update_details) {
@@ -119,7 +84,7 @@ const updateUser = async (req, res) => {
         // Check if email is already taken by another user
         const existingUser = await User.findOne({
           "basic_details.email": email.trim().toLowerCase(),
-          _id: { $ne: user._id }
+          _id: { $ne: user._id },
         });
         if (existingUser) {
           return res.status(409).json({
@@ -135,7 +100,7 @@ const updateUser = async (req, res) => {
         // Check if phone is already taken by another user
         const existingUser = await User.findOne({
           "basic_details.phone_number": phone_number.trim(),
-          _id: { $ne: user._id }
+          _id: { $ne: user._id },
         });
         if (existingUser) {
           return res.status(409).json({
@@ -150,8 +115,8 @@ const updateUser = async (req, res) => {
       if (occupation && occupation.trim() !== "") {
         updateObject["basic_details.occupation"] = occupation.trim();
       }
-      if (profileImageUrl) {
-        updateObject["basic_details.profile_pic_url"] = profileImageUrl;
+      if (profile_pic_url && profile_pic_url.trim() !== "") {
+        updateObject["basic_details.profile_pic_url"] = profile_pic_url.trim();
       }
     }
 
@@ -174,14 +139,15 @@ const updateUser = async (req, res) => {
           updateObject["public_details.gender"] = gender.trim();
         }
       }
-      if (publicImageUrl) {
-        updateObject["public_details.public_pic_url"] = publicImageUrl;
+      if (public_pic_url && public_pic_url.trim() !== "") {
+        updateObject["public_details.public_pic_url"] = public_pic_url.trim();
       }
     }
 
     // Update profile completion percentage
     const profileCompletion = calculateProfileCompletion(user, updateObject);
-    updateObject["basic_details.profile_completion_percent"] = profileCompletion;
+    updateObject["basic_details.profile_completion_percent"] =
+      profileCompletion;
 
     // Update the user
     const updatedUser = await User.findByIdAndUpdate(
@@ -205,14 +171,17 @@ const updateUser = async (req, res) => {
         first_name: updatedUser.basic_details.first_name || "",
         last_name: updatedUser.basic_details.last_name || "",
         phone_number: updatedUser.basic_details.phone_number || "",
-        phone_number_verified: updatedUser.basic_details.phone_number_verified || false,
-        is_phone_number_primary: updatedUser.basic_details.is_phone_number_primary || false,
+        phone_number_verified:
+          updatedUser.basic_details.phone_number_verified || false,
+        is_phone_number_primary:
+          updatedUser.basic_details.is_phone_number_primary || false,
         email: updatedUser.basic_details.email || "",
         is_email_verified: updatedUser.basic_details.is_email_verified || false,
         is_email_primary: updatedUser.basic_details.is_email_primary || false,
         password: "", // Never return password
         occupation: updatedUser.basic_details.occupation || "",
-        profile_completion_percent: updatedUser.basic_details.profile_completion_percent || 0,
+        profile_completion_percent:
+          updatedUser.basic_details.profile_completion_percent || 0,
       },
       public_details: {
         public_pic_url: updatedUser.public_details?.public_pic_url || "",
@@ -228,7 +197,6 @@ const updateUser = async (req, res) => {
       message: SUCCESS_MESSAGES.USER_UPDATED_SUCCESSFULLY,
       user: responseData,
     });
-
   } catch (error) {
     console.error("Error in updateUser:", error);
     return res.status(500).json({
@@ -268,7 +236,8 @@ const calculateProfileCompletion = (user, updateObject) => {
 
   // Check basic details
   basicFields.forEach((field) => {
-    const value = updateObject[`basic_details.${field}`] || user.basic_details[field];
+    const value =
+      updateObject[`basic_details.${field}`] || user.basic_details[field];
     if (value && value.toString().trim() !== "") {
       completedFields++;
     }
@@ -276,7 +245,8 @@ const calculateProfileCompletion = (user, updateObject) => {
 
   // Check public details
   publicFields.forEach((field) => {
-    const value = updateObject[`public_details.${field}`] || user.public_details?.[field];
+    const value =
+      updateObject[`public_details.${field}`] || user.public_details?.[field];
     if (value && value.toString().trim() !== "") {
       completedFields++;
     }
@@ -328,14 +298,17 @@ const getUserDetails = async (req, res) => {
         first_name: user.basic_details.first_name || "",
         last_name: user.basic_details.last_name || "",
         phone_number: user.basic_details.phone_number || "",
-        phone_number_verified: user.basic_details.phone_number_verified || false,
-        is_phone_number_primary: user.basic_details.is_phone_number_primary || false,
+        phone_number_verified:
+          user.basic_details.phone_number_verified || false,
+        is_phone_number_primary:
+          user.basic_details.is_phone_number_primary || false,
         email: user.basic_details.email || "",
         is_email_verified: user.basic_details.is_email_verified || false,
         is_email_primary: user.basic_details.is_email_primary || false,
         password: "", // Never return password
         occupation: user.basic_details.occupation || "",
-        profile_completion_percent: user.basic_details.profile_completion_percent || 0,
+        profile_completion_percent:
+          user.basic_details.profile_completion_percent || 0,
       },
       public_details: {
         public_pic_url: user.public_details?.public_pic_url || "",
@@ -351,7 +324,6 @@ const getUserDetails = async (req, res) => {
       message: SUCCESS_MESSAGES.USER_DETAILS_RETRIEVED,
       user: responseData,
     });
-
   } catch (error) {
     console.error("Error in getUserDetails:", error);
     return res.status(500).json({
