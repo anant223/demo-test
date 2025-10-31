@@ -13,7 +13,7 @@ The User Deletion API allows users to initiate the deletion process for their ac
 ## API Endpoints
 
 ### 1. Initiate User Deletion
-**Endpoint**: `DELETE /api/v1/users`  
+**Endpoint**: `DELETE /api/v1/users/initiate-deletion`  
 **Authentication**: No authentication required  
 **Description**: Initiates the user deletion process
 

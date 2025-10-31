@@ -168,7 +168,7 @@ formData.append('public_image', publicImageFile);
 ```
 
 ### 2. Get User Details
-**Endpoint**: `GET /api/update_user/:user_id`  
+**Endpoint**: `GET /api/get_user_details/:user_id`  
 **Authentication**: Basic auth  
 **Description**: Retrieves current user details
 

@@ -165,6 +165,7 @@ const API_ROUTES = {
   // User routes
   USER: {
     BASE: "/api/v1/users",
+    INITIATE_DELETION: "/initiate-deletion",
     CANCEL_DELETION: "/cancel-deletion",
     PROCESS_DELETIONS: "/process-deletions",
     DELETION_STATUS: "/:user_id/deletion-status",
@@ -174,7 +175,7 @@ const API_ROUTES = {
   UPDATE_USER: {
     BASE: "/api",
     UPDATE: "/update_user",
-    GET_USER_DETAILS: "/update_user/:user_id",
+    GET_USER_DETAILS: "/get_user_details/:user_id",
   },
 
   // Emergency Contact routes
@@ -511,6 +512,7 @@ const FULL_ROUTES = {
   // User routes
   USER: {
     BASE: API_ROUTES.USER.BASE,
+    INITIATE_DELETION: `${API_ROUTES.USER.BASE}${API_ROUTES.USER.INITIATE_DELETION}`,
     CANCEL_DELETION: `${API_ROUTES.USER.BASE}${API_ROUTES.USER.CANCEL_DELETION}`,
     PROCESS_DELETIONS: `${API_ROUTES.USER.BASE}${API_ROUTES.USER.PROCESS_DELETIONS}`,
     DELETION_STATUS: `${API_ROUTES.USER.BASE}${API_ROUTES.USER.DELETION_STATUS}`,

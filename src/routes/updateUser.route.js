@@ -114,7 +114,7 @@ router.post(
 );
 
 /**
- * @route   GET /api/update_user/:user_id
+ * @route   GET /api/get_user_details/:user_id
  * @desc    Get user details
  * @access  Public
  */

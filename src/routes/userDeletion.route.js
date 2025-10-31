@@ -16,12 +16,12 @@ const { API_ROUTES } = require("../../constants/apiRoutes.js");
  */
 
 /**
- * @route   DELETE /api/v1/users
+ * @route   DELETE /api/v1/users/initiate-deletion
  * @desc    Initiate user deletion process
  * @access  Public (No authentication required as per requirements)
  */
 router.delete(
-  API_ROUTES.USER.BASE,
+  API_ROUTES.USER.INITIATE_DELETION,
   [
     body("user_id")
       .notEmpty()
