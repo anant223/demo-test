@@ -76,9 +76,7 @@ router.post(
       .isURL()
       .withMessage("Incident proof file must be a valid URL"),
     body("chat_room")
-      .optional()
-      .isMongoId()
-      .withMessage("Chat room must be a valid MongoDB ObjectId"),
+      .optional(),
   ],
   handleValidationErrors,
   sendNotification
@@ -122,9 +120,7 @@ router.post(
   [
     param("user_id")
       .notEmpty()
-      .withMessage("User ID is required")
-      .isMongoId()
-      .withMessage("User ID must be a valid MongoDB ObjectId"),
+      .withMessage("User ID is required"),
     body("notification_ids")
       .isArray({ min: 1 })
       .withMessage("Notification IDs must be a non-empty array")
@@ -151,9 +147,7 @@ router.get(
   [
     param("user_id")
       .notEmpty()
-      .withMessage("User ID is required")
-      .isMongoId()
-      .withMessage("User ID must be a valid MongoDB ObjectId"),
+      .withMessage("User ID is required"),
   ],
   handleValidationErrors,
   getUnreadCount

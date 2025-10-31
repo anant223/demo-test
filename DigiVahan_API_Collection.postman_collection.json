@@ -3556,14 +3556,60 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"user_id\": \"user@example.com\",\n  \"title\": \"Notification Title\",\n  \"message\": \"Notification message content\",\n  \"type\": \"info\"\n}"
+              "raw": "{\n  \"sender_id\": \"sender@example.com\",\n  \"receiver_id\": \"receiver@example.com\",\n  \"sender_pic\": \"https://example.com/profile.jpg\",\n  \"sender_name\": \"John Doe\",\n  \"notification_type\": \"vehicle\",\n  \"notification_text\": \"Your vehicle registration is due for renewal\",\n  \"link\": \"https://app.digivahan.in/vehicle/details\",\n  \"vehicle_or_item_id\": \"MH12AB1234\",\n  \"chat_data\": null,\n  \"chat_room\": null\n}"
             },
             "url": {
               "raw": "{{base_url}}/api/notifications/send",
               "host": ["{{base_url}}"],
               "path": ["api", "notifications", "send"]
             },
-            "description": "Send notification to a user"
+            "description": "Send notification to a user. Notification types: vehicle, order, doc_access, chat, other. Saves in-app notification and sends push notification if device is registered."
+          },
+          "response": []
+        },
+        {
+          "name": "Send Notification - Chat Type",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sender_id\": \"sender@example.com\",\n  \"receiver_id\": \"receiver@example.com\",\n  \"sender_pic\": \"https://example.com/profile.jpg\",\n  \"sender_name\": \"John Doe\",\n  \"notification_type\": \"chat\",\n  \"notification_text\": \"You have a new message\",\n  \"link\": \"https://app.digivahan.in/chat\",\n  \"vehicle_or_item_id\": \"\",\n  \"chat_data\": {\n    \"latitude\": \"28.6139\",\n    \"longitude\": \"77.2090\",\n    \"message\": \"Emergency assistance needed\",\n    \"incident_proof_file\": \"https://example.com/incident.jpg\"\n  },\n  \"chat_room\": \"chat_room_12345\",\n  \"chat_room_id\": \"chat_room_12345\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/notifications/send",
+              "host": ["{{base_url}}"],
+              "path": ["api", "notifications", "send"]
+            },
+            "description": "Send chat notification with location and incident proof"
+          },
+          "response": []
+        },
+        {
+          "name": "Send Notification - Order Type",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sender_id\": \"system@digivahan.in\",\n  \"receiver_id\": \"user@example.com\",\n  \"sender_pic\": \"https://digivahan.in/logo.png\",\n  \"sender_name\": \"DigiVahan\",\n  \"notification_type\": \"order\",\n  \"notification_text\": \"Your order #ORD123456 has been shipped\",\n  \"link\": \"https://app.digivahan.in/orders/ORD123456\",\n  \"vehicle_or_item_id\": \"ORD123456\",\n  \"chat_data\": null,\n  \"chat_room\": null\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/notifications/send",
+              "host": ["{{base_url}}"],
+              "path": ["api", "notifications", "send"]
+            },
+            "description": "Send order notification"
           },
           "response": []
         },
@@ -3579,22 +3625,68 @@
               "query": [
                 {
                   "key": "page",
+                  "value": "1",
+                  "description": "Page number for pagination"
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "Number of notifications per page"
+                },
+                {
+                  "key": "notification_type",
+                  "value": "",
+                  "description": "Optional filter: vehicle, order, doc_access, chat, other",
+                  "disabled": true
+                },
+                {
+                  "key": "is_read",
+                  "value": "",
+                  "description": "Optional filter: true or false",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Get notification list for a user with optional filtering by type and read status"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Notification List - Filtered by Type",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/notifications/{{user_id}}?page=1&limit=20&notification_type=vehicle&is_read=false",
+              "host": ["{{base_url}}"],
+              "path": ["api", "notifications", "{{user_id}}"],
+              "query": [
+                {
+                  "key": "page",
                   "value": "1"
                 },
                 {
                   "key": "limit",
                   "value": "20"
+                },
+                {
+                  "key": "notification_type",
+                  "value": "vehicle"
+                },
+                {
+                  "key": "is_read",
+                  "value": "false"
                 }
               ]
             },
-            "description": "Get notification list for a user"
+            "description": "Get unread vehicle notifications for a user"
           },
           "response": []
         },
         {
-          "name": "Mark Notification as Read",
+          "name": "Mark Notifications as Read",
           "request": {
-            "method": "PUT",
+            "method": "POST",
             "header": [
               {
                 "key": "Content-Type",
@@ -3603,14 +3695,28 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"notification_id\": \"notif123\"\n}"
+              "raw": "{\n  \"notification_ids\": [\n    \"64f9c1a8d2a3b8e0b9123456\",\n    \"64f9c1a8d2a3b8e0b9123457\",\n    \"64f9c1a8d2a3b8e0b9123458\"\n  ]\n}"
             },
             "url": {
-              "raw": "{{base_url}}/api/notifications/read",
+              "raw": "{{base_url}}/api/notifications/{{user_id}}/mark-read",
               "host": ["{{base_url}}"],
-              "path": ["api", "notifications", "read"]
+              "path": ["api", "notifications", "{{user_id}}", "mark-read"]
             },
-            "description": "Mark notification as read"
+            "description": "Mark specific notifications as read by providing an array of notification IDs"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Unread Notification Count",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/notifications/{{user_id}}/unread-count",
+              "host": ["{{base_url}}"],
+              "path": ["api", "notifications", "{{user_id}}", "unread-count"]
+            },
+            "description": "Get the count of unread notifications for a user"
           },
           "response": []
         }

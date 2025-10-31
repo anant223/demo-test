@@ -217,15 +217,6 @@ const API_ROUTES = {
     SUMMARY: "/:user_id/summary",
   },
 
-  // Notification List routes
-  NOTIFICATION_LIST_UPDATE: {
-    BASE: "/",
-    GET_LIST: "/",
-    STATS: "/:user_id/stats",
-    MARK_ALL_READ: "/:user_id/mark-all-read",
-    DELETE_OLD: "/:user_id/delete-old",
-  },
-
   // Get News routes (user facing)
   GET_NEWS_UPDATE: {
     BASE: "/api",
@@ -270,6 +261,15 @@ const API_ROUTES = {
     MANAGE: "/qr-benefit-videos",
     GET_ALL: "/qr-benefit-videos",
     GET_BY_ID: "/qr-benefit-videos/:tutorial_video_id",
+  },
+
+  // Notification List routes
+  NOTIFICATION_LIST_UPDATE: {
+    BASE: "/",
+    GET_LIST: "/",
+    STATS: "/:user_id/stats",
+    MARK_ALL_READ: "/:user_id/mark-all-read",
+    DELETE_OLD: "/:user_id/delete-old",
   },
 
   // Notification routes
