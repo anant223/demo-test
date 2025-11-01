@@ -56,13 +56,7 @@ router.post(
         return true;
       }),
     body("profile_pic")
-      .optional()
-      .custom((value) => {
-        if (value && !value.startsWith("data:image/")) {
-          throw new Error("Profile picture must be a valid base64 image");
-        }
-        return true;
-      }),
+      .optional(),
     body("first_name")
       .optional()
       .isLength({ min: 1, max: 50 })

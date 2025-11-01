@@ -49,6 +49,11 @@ const addressSchema = new mongoose.Schema({
 });
 
 const emergencyContactSchema = new mongoose.Schema({
+  contact_id: {
+    type: String,
+    // required: true,
+    trim: true,
+  },
   first_name: {
     type: String,
     // required: true,
@@ -59,7 +64,7 @@ const emergencyContactSchema = new mongoose.Schema({
     // required: true,
     trim: true,
   },
-  pic_url: {
+  profile_pic: {
     type: String,
     default: "",
   },

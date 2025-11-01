@@ -17,47 +17,6 @@ const generateContactId = () => {
 };
 
 /**
- * Process base64 image and upload to S3
- * @param {string} base64String - Base64 encoded image
- * @param {string} contactId - Contact ID for filename
- * @returns {Promise<string>} - Uploaded image URL
- */
-const processAndUploadImage = async (base64String, contactId) => {
-  try {
-    if (!base64String || !base64String.startsWith('data:image/')) {
-      throw new Error('Invalid base64 image format');
-    }
-
-    // Extract image data and format
-    const matches = base64String.match(/^data:image\/([a-zA-Z]+);base64,(.+)$/);
-    if (!matches) {
-      throw new Error('Invalid base64 image format');
-    }
-
-    const imageFormat = matches[1];
-    const imageData = matches[2];
-    
-    // Convert base64 to buffer
-    const buffer = Buffer.from(imageData, 'base64');
-    
-    // Create a file-like object for upload
-    const file = {
-      buffer: buffer,
-      originalname: `${contactId}.${imageFormat}`,
-      mimetype: `image/${imageFormat}`,
-      size: buffer.length
-    };
-
-    // Upload to S3
-    const result = await uploadSingleFile(file, "emergency-contacts");
-    return result.url;
-  } catch (error) {
-    console.error("Error processing base64 image:", error);
-    throw error;
-  }
-};
-
-/**
  * Manage emergency contacts (add, edit, delete)
  * @param {Object} req - Express request object
  * @param {Object} res - Express response object
@@ -135,20 +94,6 @@ const manageEmergencyContact = async (req, res) => {
 
         // Generate new contact ID
         const newContactId = generateContactId();
-        
-        // Process profile picture if provided
-        let profilePicUrl = "";
-        if (profile_pic) {
-          try {
-            profilePicUrl = await processAndUploadImage(profile_pic, newContactId);
-          } catch (error) {
-            return res.status(400).json({
-              status: false,
-              error_type: "image",
-              message: ERROR_MESSAGES.INVALID_IMAGE_FORMAT,
-            });
-          }
-        }
 
         // Create new contact
         contactData = {
@@ -158,7 +103,7 @@ const manageEmergencyContact = async (req, res) => {
           relation: relation.trim(),
           phone_number: phone_number.trim(),
           email: email ? email.trim() : "",
-          profile_pic: profilePicUrl,
+          profile_pic: profile_pic || "",
           created_at: new Date(),
           updated_at: new Date()
         };
@@ -213,16 +158,7 @@ const manageEmergencyContact = async (req, res) => {
           existingContact.email = email ? email.trim() : "";
         }
         if (profile_pic) {
-          try {
-            const profilePicUrl = await processAndUploadImage(profile_pic, contact_id);
-            existingContact.profile_pic = profilePicUrl;
-          } catch (error) {
-            return res.status(400).json({
-              status: false,
-              error_type: "image",
-              message: ERROR_MESSAGES.INVALID_IMAGE_FORMAT,
-            });
-          }
+          existingContact.profile_pic = profile_pic;
         }
 
         existingContact.updated_at = new Date();
@@ -286,7 +222,7 @@ const manageEmergencyContact = async (req, res) => {
       relation: contactData.relation,
       phone_number: contactData.phone_number,
       email: contactData.email || "",
-      profile_pic: contactData.profile_pic || ""
+      profile_pic: contactData.profile_pic,
     };
 
     return res.status(200).json({
@@ -352,7 +288,7 @@ const getEmergencyContacts = async (req, res) => {
       relation: contact.relation,
       phone_number: contact.phone_number,
       email: contact.email || "",
-      profile_pic: contact.profile_pic || "",
+      profile_pic: contact.profile_pic,
       created_at: contact.created_at,
       updated_at: contact.updated_at
     }));
