@@ -73,7 +73,7 @@ const emergencyContactSchema = new mongoose.Schema({
     // required: true,
     trim: true,
   },
-  phone_no: {
+  phone_number: {
     type: String,
     // required: true,
     trim: true,
