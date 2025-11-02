@@ -120,32 +120,72 @@ const sendOTPViaSMS = async (phone, otp, templateType = "signup") => {
 };
 
 /**
- * Send OTP via Email (Mock implementation)
+ * Send OTP via Email
  * @param {string} email - Email address
  * @param {string} otp - OTP code
+ * @param {string} templateType - Type of OTP (signup, login, reset, verify)
  * @returns {Promise<boolean>} - Success status
  */
 const sendOTPViaEmail = async (email, otp, templateType = "signup") => {
   try {
     const mailOptions = getMailOptions(templateType, email, otp);
 
-    const result = await transporter.sendMail({
-      from: process.env.FROM_EMAIL,
-      to: email,
-      subject: mailOptions.subject,
-      html: mailOptions.html,
-    });
+    // Check if FROM_EMAIL is configured
+    if (!process.env.FROM_EMAIL) {
+      console.error(
+        "FROM_EMAIL environment variable is not configured. Please set it to a verified AWS SES email address."
+      );
+      if (process.env.NODE_ENV === "development") {
+        console.log(
+          `📧 [DEV] Email would be sent to ${email}: Your OTP is ${otp}. Valid for 10 minutes.`
+        );
+        return true;
+      }
+      return false;
+    }
+
+    const result = await transporter.sendMail(mailOptions);
 
     console.log(`📧 Email sent successfully to ${email}`);
     console.log(`Message ID: ${result.messageId}`);
     return true;
   } catch (error) {
-    console.error("Error sending email:", error);
+    // Handle AWS SES specific errors
+    if (error.code === "EMESSAGE" && error.responseCode === 554) {
+      const errorMessage = error.response || error.message || "";
+
+      // Check if it's a verification error
+      if (errorMessage.includes("Email address is not verified")) {
+        const unverifiedEmail =
+          errorMessage.match(
+            /Email address is not verified[^:]*:\s*([^\s]+)/
+          )?.[1] || process.env.FROM_EMAIL;
+
+        console.error(
+          `❌ AWS SES Error: Email address "${unverifiedEmail}" is not verified in AWS SES.`
+        );
+        console.error(
+          `   Please verify this email address in the AWS SES Console (${
+            process.env.SES_SMTP_HOST?.replace("email-smtp.", "").replace(
+              ".amazonaws.com",
+              ""
+            ) || "US-EAST-1"
+          } region)`
+        );
+        console.error(
+          `   Alternatively, use a verified domain or request production access from AWS SES.`
+        );
+      } else {
+        console.error("AWS SES Error:", errorMessage);
+      }
+    } else {
+      console.error("Error sending email:", error.message || error);
+    }
 
     // Fallback to console log for development
     if (process.env.NODE_ENV === "development") {
       console.log(
-        `📧 [DEV] Email would be sent to ${email}: Your OTP is ${otp}. Valid for 10 minutes.`
+        `📧 [DEV] Email sending failed, but OTP for ${email} is: ${otp}. Valid for 10 minutes.`
       );
       return true;
     }
