@@ -300,7 +300,8 @@ const API_ROUTES = {
 
   // Vault Access routes
   VAULT_ACCESS: {
-    BASE: "/vault-document-access",
+    BASE: "/",
+    REQUEST: "/vault-document-access",
     GET_HISTORY: "/:user_id/history",
     GET_STATS: "/:user_id/stats",
     REVOKE: "/revoke",
@@ -590,6 +591,7 @@ const FULL_ROUTES = {
   // Vault Access routes
   VAULT_ACCESS: {
     BASE: API_ROUTES.VAULT_ACCESS.BASE,
+    REQUEST: `${API_ROUTES.VAULT_ACCESS.BASE}${API_ROUTES.VAULT_ACCESS.REQUEST}`,
     GET_HISTORY: `${API_ROUTES.VAULT_ACCESS.BASE}${API_ROUTES.VAULT_ACCESS.GET_HISTORY}`,
     GET_STATS: `${API_ROUTES.VAULT_ACCESS.BASE}${API_ROUTES.VAULT_ACCESS.GET_STATS}`,
     REVOKE: `${API_ROUTES.VAULT_ACCESS.BASE}${API_ROUTES.VAULT_ACCESS.REVOKE}`,

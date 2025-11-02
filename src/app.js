@@ -2,6 +2,7 @@ const express = require("express");
 const cors = require("cors");
 const connectDB = require("../db_config/index.js");
 const { API_ROUTES, FULL_ROUTES, INFO_MESSAGES } = require("../constants");
+const { requestLogger } = require("./middleware/logger");
 
 // Import routes
 const indexRoutes = require("./routes/index.route.js");
@@ -43,6 +44,9 @@ const app = express();
 app.use(cors());
 app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: true, limit: "10mb" }));
+
+// Request logger middleware - logs all incoming requests with full endpoint
+app.use(requestLogger);
 
 // Database connection middleware
 app.use(async (req, res, next) => {

@@ -213,9 +213,6 @@ const fetchVehicleDataFromRTO = async (vehicleNumber) => {
  * Transform RTO data to our vehicle schema format
  */
 const transformRTODataToVehicleSchema = (rtoData, vehicleNumber) => {
-  const vehicleId = `vehicle_${Date.now()}_${Math.random()
-    .toString(36)
-    .substr(2, 9)}`;
 
   // Helper function to safely parse dates
   const parseDate = (dateInput) => {
@@ -274,7 +271,7 @@ const transformRTODataToVehicleSchema = (rtoData, vehicleNumber) => {
   };
 
   return {
-    vehicle_id: vehicleId,
+    vehicle_id: vehicleNumber,
     vehicle_info: {
       owner_name: rtoData.registration?.owner?.name || "N/A",
       vehicle_number: vehicleNumber,

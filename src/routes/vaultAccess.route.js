@@ -21,48 +21,12 @@ const { API_ROUTES } = require("../../constants/apiRoutes.js");
  * @access  Public (No authentication required as per requirements)
  */
 router.post(
-  API_ROUTES.VAULT_ACCESS.BASE,
+  API_ROUTES.VAULT_ACCESS.REQUEST,
   [
-    body("user_id")
-      .notEmpty()
-      .withMessage("User ID is required")
-      .isLength({ min: 1, max: 100 })
-      .withMessage("User ID must be between 1 and 100 characters")
-      .custom((value) => {
-        // Check if it's a valid email or phone number
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        const phoneRegex = /^[0-9]{10}$/;
-
-        if (!emailRegex.test(value) && !phoneRegex.test(value)) {
-          throw new Error("User ID must be a valid email or phone number");
-        }
-        return true;
-      }),
-    body("vehicle_number")
-      .notEmpty()
-      .withMessage("Vehicle number is required")
-      .isLength({ min: 8, max: 15 })
-      .withMessage("Vehicle number must be between 8 and 15 characters")
-      .matches(/^[A-Z]{2}[0-9]{2}[A-Z]{1,2}[0-9]{4}$/)
-      .withMessage(
-        "Vehicle number must follow standard format (e.g., MH12AB1234)"
-      ),
-    body("requester_id")
-      .notEmpty()
-      .withMessage("Requester ID is required")
-      .isLength({ min: 1, max: 100 })
-      .withMessage("Requester ID must be between 1 and 100 characters")
-      .matches(/^[A-Za-z0-9_-]+$/)
-      .withMessage(
-        "Requester ID must contain only alphanumeric characters, hyphens, and underscores"
-      ),
-    body("security_code")
-      .notEmpty()
-      .withMessage("Security code is required")
-      .isLength({ min: 4, max: 6 })
-      .withMessage("Security code must be between 4 and 6 characters")
-      .isNumeric()
-      .withMessage("Security code must be numeric"),
+    body("user_id").notEmpty().withMessage("User ID is required"),
+    body("vehicle_number").notEmpty().withMessage("Vehicle number is required"),
+    body("requester_id").notEmpty().withMessage("Requester ID is required"),
+    body("security_code").notEmpty().withMessage("Security code is required"),
   ],
   handleValidationErrors,
   requestVaultAccess
