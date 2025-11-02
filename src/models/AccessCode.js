@@ -3,9 +3,14 @@ const mongoose = require("mongoose");
 const accessCodeSchema = new mongoose.Schema(
   {
     user_id: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "User",
+      type: String,
       required: true,
+      index: true,
+    },
+    requester_id: {
+      type: String,
+      default: "",
+      trim: true,
       index: true,
     },
     vehicle_id: {

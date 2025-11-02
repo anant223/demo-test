@@ -199,6 +199,7 @@ const SUCCESS_MESSAGES = {
   VAULT_ACCESS_STATS_RETRIEVED:
     "Vault access statistics retrieved successfully",
   VAULT_ACCESS_REVOKED: "Vault access revoked successfully",
+  VAULT_ACCESS_REQUEST_MADE: "Request made successfully for the vehicle",
 
   // Razorpay messages
   ORDER_CREATED_SUCCESSFULLY: "Order created successfully",
