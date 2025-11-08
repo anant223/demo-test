@@ -1204,6 +1204,36 @@ const commonValidations = {
       .withMessage("Vehicle ID must be between 1 and 50 characters")
       .trim();
   },
+
+  // User ID validation (email or phone)
+  userIdForDocument: (field = "user_id") => {
+    const { body } = require("express-validator");
+    return body(field).notEmpty().withMessage("User ID is required");
+  },
+
+  // Vehicle ID validation (vehicle number)
+  vehicleIdRequired: (field = "vehicle_id") => {
+    const { body } = require("express-validator");
+    return body(field).notEmpty().withMessage("Vehicle ID is required");
+  },
+
+  // Doc type validation (vehicle_doc or other)
+  docType: (field = "doc_type") => {
+    const { body } = require("express-validator");
+    return body(field).notEmpty().withMessage("Document type is required");
+  },
+
+  // Doc name validation
+  docName: (field = "doc_name") => {
+    const { body } = require("express-validator");
+    return body(field).notEmpty().withMessage("Document name is required");
+  },
+
+  // Doc number validation (optional, required for "other" type)
+  docNumber: (field = "doc_number") => {
+    const { body } = require("express-validator");
+    return body(field).optional();
+  },
 };
 
 module.exports = {

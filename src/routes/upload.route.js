@@ -79,13 +79,28 @@ router.post(
   uploadProfileImageController
 );
 
-// Upload vehicle document (specific for vehicle documents)
+// Upload vehicle document (specific for vehicle documents) - Old endpoint
 router.post(
   API_ROUTES.UPLOAD.FILE_UPLOAD.VEHICLE_DOCUMENT,
   [
     documentUpload.single("file"),
     commonValidations.vehicleIdForDocument("vehicle_id"),
     commonValidations.documentType("document_type"),
+    handleValidationErrors,
+  ],
+  uploadVehicleDocumentController
+);
+
+// Upload vehicle document (new endpoint with garage integration)
+router.post(
+  API_ROUTES.UPLOAD.FILE_UPLOAD.VEHICLE_DOC,
+  [
+    documentUpload.single("doc_file"),
+    commonValidations.userIdForDocument("user_id"),
+    commonValidations.vehicleIdRequired("vehicle_id"),
+    commonValidations.docType("doc_type"),
+    commonValidations.docName("doc_name"),
+    commonValidations.docNumber("doc_number"),
     handleValidationErrors,
   ],
   uploadVehicleDocumentController

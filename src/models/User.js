@@ -103,6 +103,18 @@ const vehicleDocumentSchema = new mongoose.Schema({
       default: "",
     },
   },
+  fitness: {
+    file_url: {
+      type: String,
+      default: "",
+    },
+  },
+  permit: {
+    file_url: {
+      type: String,
+      default: "",
+    },
+  },
   other_documents: [
     {
       doc_name: {

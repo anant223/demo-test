@@ -62,6 +62,7 @@ const API_ROUTES = {
       MULTIPLE: "/upload/multiple",
       PROFILE_IMAGE: "/upload/profile-image",
       VEHICLE_DOCUMENT: "/upload/vehicle-document",
+      VEHICLE_DOC: "/upload_vehicle_doc",
     },
 
     // File management routes
@@ -411,6 +412,7 @@ const FULL_ROUTES = {
       MULTIPLE: `${API_ROUTES.UPLOAD.BASE}${API_ROUTES.UPLOAD.FILE_UPLOAD.MULTIPLE}`,
       PROFILE_IMAGE: `${API_ROUTES.UPLOAD.BASE}${API_ROUTES.UPLOAD.FILE_UPLOAD.PROFILE_IMAGE}`,
       VEHICLE_DOCUMENT: `${API_ROUTES.UPLOAD.BASE}${API_ROUTES.UPLOAD.FILE_UPLOAD.VEHICLE_DOCUMENT}`,
+      VEHICLE_DOC: `${API_ROUTES.UPLOAD.BASE}${API_ROUTES.UPLOAD.FILE_UPLOAD.VEHICLE_DOC}`,
     },
 
     // File management routes

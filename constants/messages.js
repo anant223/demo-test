@@ -60,6 +60,8 @@ const SUCCESS_MESSAGES = {
   FILE_URL_RETRIEVED: "File URL retrieved successfully",
   PROFILE_IMAGE_UPLOADED: "Profile image uploaded successfully",
   VEHICLE_DOCUMENT_UPLOADED: "Vehicle document uploaded successfully",
+  VEHICLE_DOCUMENT_UPLOADED_GARAGE:
+    "Document has been uploaded and reference has been shared in the garage succesfully.",
 
   // Policies messages
   POLICIES_RETRIEVED_SUCCESSFULLY: "Policies retrieved successfully",
@@ -250,6 +252,7 @@ const ERROR_MESSAGES = {
 
   // Authentication errors
   USER_NOT_FOUND: "User not found with this email/phone",
+  INVALID_USER_ID: "Invalid user id.",
   INVALID_CREDENTIALS: "Invalid email/phone or password",
   ACCOUNT_NOT_VERIFIED: "Please verify your account before login",
   ACCOUNT_DEACTIVATED: "Account is deactivated. Please contact support.",
@@ -351,7 +354,10 @@ const ERROR_MESSAGES = {
   INVALID_VEHICLE_NUMBER: "The vehicle number you have entered is invalid",
   VEHICLE_NOT_FOUND: "Vehicle not found in your garage",
   VEHICLE_NOT_FOUND_IN_GARAGE: "No such vehicle found in user garage.",
+  VEHICLE_NOT_FOUND_IN_GARAGE_SPECIFIC:
+    "Vehicle number you have enter does not exist in your garage.",
   GARAGE_NOT_FOUND: "Garage not found",
+  DOC_UPLOAD_FAILED: "Doc is not uploaded please try again.",
 
   // Trending Cars errors
   CAR_ID_DOES_NOT_EXIST: "car id does not exist",
