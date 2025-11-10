@@ -3,7 +3,7 @@ const nodemailer = require("nodemailer");
 // Configure email transport
 // Configure AWS SES SMTP transport
 const transporter = nodemailer.createTransport({
-  host: process.env.SES_SMTP_HOST || "email-smtp.us-east-1.amazonaws.com", // Region-specific
+  host: process.env.SES_SMTP_HOST || "email-smtp.ap-south-1.amazonaws.com", // Region-specific
   port: process.env.SES_SMTP_PORT || 587,
   secure: false, // use STARTTLS
   auth: {

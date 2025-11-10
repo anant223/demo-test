@@ -169,7 +169,7 @@ const sendOTPViaEmail = async (email, otp, templateType = "signup") => {
             process.env.SES_SMTP_HOST?.replace("email-smtp.", "").replace(
               ".amazonaws.com",
               ""
-            ) || "US-EAST-1"
+            ) || "AP-SOUTH-1"
           } region)`
         );
         console.error(
