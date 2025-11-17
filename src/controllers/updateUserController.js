@@ -94,7 +94,7 @@ const updateUser = async (req, res) => {
           });
         }
         updateObject["basic_details.email"] = email.trim().toLowerCase();
-        updateObject["basic_details.is_email_verified"] = false; // Reset verification status
+        // updateObject["basic_details.is_email_verified"] = false; // Reset verification status
       }
       if (phone_number && phone_number.trim() !== "") {
         // Check if phone is already taken by another user
@@ -110,7 +110,7 @@ const updateUser = async (req, res) => {
           });
         }
         updateObject["basic_details.phone_number"] = phone_number.trim();
-        updateObject["basic_details.phone_number_verified"] = false; // Reset verification status
+        // updateObject["basic_details.phone_number_verified"] = false; // Reset verification status
       }
       if (occupation && occupation.trim() !== "") {
         updateObject["basic_details.occupation"] = occupation.trim();
