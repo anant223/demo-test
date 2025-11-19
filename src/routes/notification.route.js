@@ -51,7 +51,18 @@ router.post(
       .withMessage("Notification text is required")
       .isLength({ min: 1, max: 500 })
       .withMessage("Notification text must be between 1 and 500 characters"),
-    body("link").optional().isURL().withMessage("Link must be a valid URL"),
+    body("notification_title")
+      .optional()
+      .isLength({ min: 1, max: 500 })
+      .withMessage("Notification title must be between 1 and 500 characters"),
+    body("issue_type")
+      .optional()
+      .isString()
+      .withMessage("Issue type must be a string"),
+    body("link")
+      .optional()
+      .isString()
+      .withMessage("Link must be a string"),
     body("vehicle_or_item_id")
       .optional(),
     body("chat_data")
@@ -73,10 +84,23 @@ router.post(
       .withMessage("Message must be between 1 and 1000 characters"),
     body("chat_data.incident_proof_file")
       .optional()
-      .isURL()
-      .withMessage("Incident proof file must be a valid URL"),
+      .isString()
+      .withMessage("Incident proof file must be a string"),
+    body("message")
+      .optional()
+      .isString()
+      .isLength({ min: 1, max: 1000 })
+      .withMessage("Message must be between 1 and 1000 characters"),
+    body("incident_proof_file")
+      .optional()
+      .isString()
+      .withMessage("Incident proof file must be a string"),
     body("chat_room")
       .optional(),
+    body("chat_room_id")
+      .optional()
+      .isString()
+      .withMessage("Chat room ID must be a string"),
   ],
   handleValidationErrors,
   sendNotification

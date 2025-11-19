@@ -34,6 +34,16 @@ const notificationSchema = new mongoose.Schema(
       required: true,
       trim: true,
     },
+    notification_title: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+    issue_type: {
+      type: String,
+      default: "",
+      trim: true,
+    },
     link: {
       type: String,
       default: "",

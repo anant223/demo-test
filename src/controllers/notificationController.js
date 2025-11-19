@@ -121,10 +121,15 @@ const sendNotification = async (req, res) => {
       sender_name,
       notification_type,
       notification_text,
+      notification_title,
+      issue_type,
       link,
       vehicle_or_item_id,
       chat_data,
+      message: chatMessage,
+      incident_proof_file,
       chat_room,
+      chat_room_id,
     } = req.body;
 
     // Validate required fields
@@ -133,7 +138,8 @@ const sendNotification = async (req, res) => {
       !receiver_id ||
       !sender_name ||
       !notification_type ||
-      !notification_text
+      !notification_text ||
+      !notification_title
     ) {
       return res.status(400).json({
         status: false,
@@ -184,6 +190,19 @@ const sendNotification = async (req, res) => {
       playerId = deviceData.player_id;
     }
 
+    // Prepare chat_data - merge top-level message and incident_proof_file with chat_data
+    let finalChatData = chat_data || {};
+    if (chatMessage !== undefined) {
+      finalChatData.message = chatMessage;
+    }
+    if (incident_proof_file !== undefined) {
+      finalChatData.incident_proof_file = incident_proof_file;
+    }
+    // Only set chat_data if it has any content
+    if (Object.keys(finalChatData).length === 0) {
+      finalChatData = null;
+    }
+
     // Create notification record
     const notificationData = {
       sender_id,
@@ -192,11 +211,13 @@ const sendNotification = async (req, res) => {
       sender_name,
       notification_type,
       notification_text,
+      notification_title: notification_title || "",
+      issue_type: issue_type || "",
       link: link || "",
       vehicle_or_item_id: vehicle_or_item_id || "",
-      chat_data: chat_data || null,
+      chat_data: finalChatData,
       chat_room: chat_room || null,
-      chat_room_id: chat_room || "",
+      chat_room_id: chat_room_id || "",
     };
 
     const notification = new Notification(notificationData);
@@ -249,9 +270,11 @@ const sendNotification = async (req, res) => {
       one_signal_status: oneSignalStatus,
     };
 
-    // Add chat_room_id if chat data is present
-    if (chat_data) {
-      responseData.chat_room_id = chat_room || "";
+    // Add chat_room_id if it exists and has a value
+    if (chat_room_id && chat_room_id !== "") {
+      responseData.chat_room_id = chat_room_id;
+    } else if (chat_room && chat_room !== "") {
+      responseData.chat_room_id = chat_room;
     }
 
     let message = SUCCESS_MESSAGES.NOTIFICATION_SENT_SUCCESSFULLY;
@@ -346,7 +369,7 @@ const getUserNotifications = async (req, res) => {
     // Attach sender information to notifications
     const notificationsWithSenders = notifications.map((notification) => {
       const notificationObj = notification.toObject();
-      // Keep the original sender_id as string
+      // Keep the original sender_id as string (mobile number/email)
       const originalSenderId = notification.sender_id;
       
       // Add sender details if available
@@ -356,8 +379,54 @@ const getUserNotifications = async (req, res) => {
         notificationObj.sender = null;
       }
       
-      // Ensure sender_id is always present as the original string value
+      // Ensure sender_id is always present as the original string value (mobile number/email)
       notificationObj.sender_id = originalSenderId;
+      
+      // Both notification_text and notification_title are separate fields and will be returned as-is
+      
+      // Only include chat_room_id if it exists and has a value
+      if (!notificationObj.chat_room_id || notificationObj.chat_room_id === "") {
+        delete notificationObj.chat_room_id;
+      }
+      
+      // Extract and return message and incident_proof_file from chat_data
+      if (notificationObj.chat_data) {
+        // Extract message and incident_proof_file to top level if they exist
+        if (notificationObj.chat_data.message) {
+          notificationObj.message = notificationObj.chat_data.message;
+        }
+        if (notificationObj.chat_data.incident_proof_file) {
+          notificationObj.incident_proof_file = notificationObj.chat_data.incident_proof_file;
+        }
+        
+        // Keep chat_data as is - it contains all chat-related fields
+        // Remove empty chat_data if all fields are empty
+
+        delete notificationObj.chat_data.latitude;
+        delete notificationObj.chat_data.longitude;
+
+        if (!notificationObj.chat_data.message && 
+            !notificationObj.chat_data.latitude && 
+            !notificationObj.chat_data.longitude && 
+            !notificationObj.chat_data.incident_proof_file) {
+          delete notificationObj.chat_data;
+        }
+      }
+      
+      // Only include issue_type if it exists and has a value
+      if (!notificationObj.issue_type || notificationObj.issue_type === "") {
+        delete notificationObj.issue_type;
+      }
+      
+      // Only include notification_title if it exists and has a value
+      if (!notificationObj.notification_title || notificationObj.notification_title === "") {
+        delete notificationObj.notification_title;
+      }
+      
+      // Only include chat_room if it exists
+      if (!notificationObj.chat_room) {
+        delete notificationObj.chat_room;
+      }
       
       return notificationObj;
     });
