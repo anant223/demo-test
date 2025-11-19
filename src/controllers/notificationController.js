@@ -346,9 +346,19 @@ const getUserNotifications = async (req, res) => {
     // Attach sender information to notifications
     const notificationsWithSenders = notifications.map((notification) => {
       const notificationObj = notification.toObject();
-      if (notification.sender_id && senderMap.has(notification.sender_id)) {
-        notificationObj.sender_id = senderMap.get(notification.sender_id);
+      // Keep the original sender_id as string
+      const originalSenderId = notification.sender_id;
+      
+      // Add sender details if available
+      if (originalSenderId && senderMap.has(originalSenderId)) {
+        notificationObj.sender = senderMap.get(originalSenderId);
+      } else {
+        notificationObj.sender = null;
       }
+      
+      // Ensure sender_id is always present as the original string value
+      notificationObj.sender_id = originalSenderId;
+      
       return notificationObj;
     });
 
