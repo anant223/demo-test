@@ -38,14 +38,14 @@ const orderSchema = new mongoose.Schema(
     user_id: {
       type: String,
       required: true,
-      index: true,
+      // index: true,
       trim: true,
     },
     order_id: {
       type: String,
       required: true,
       unique: true,
-      index: true,
+      // index: true,
       trim: true,
     },
     transaction_id: {
@@ -66,7 +66,7 @@ const orderSchema = new mongoose.Schema(
     order_date: {
       type: Date,
       default: Date.now,
-      index: true,
+      // index: true,
     },
     pickup_location: {
       type: String,
@@ -246,7 +246,7 @@ const orderSchema = new mongoose.Schema(
         "returned",
       ],
       default: "pending",
-      index: true,
+      // index: true,
     },
     cancellation_reason: {
       type: String,
@@ -270,7 +270,7 @@ const orderSchema = new mongoose.Schema(
 
 // Indexes for better query performance
 orderSchema.index({ user_id: 1, order_date: -1 });
-orderSchema.index({ order_id: 1 });
+// orderSchema.index({ order_id: 1 });
 orderSchema.index({ shiprocket_order_id: 1 });
 orderSchema.index({ vehicle_id: 1 });
 orderSchema.index({ delivery_status: 1 });

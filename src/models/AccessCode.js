@@ -34,7 +34,7 @@ const accessCodeSchema = new mongoose.Schema(
       type: String,
       enum: ["ACTIVE", "USED", "EXPIRED", "CANCELLED"],
       default: "ACTIVE",
-      index: true,
+      // index: true,
     },
     expires_at: {
       type: Date,

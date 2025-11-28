@@ -7,7 +7,7 @@ const tipsTricksSchema = new mongoose.Schema(
       type: String,
       required: true,
       unique: true,
-      index: true,
+      // index: true,
     },
     banner_url: {
       type: String,
@@ -147,7 +147,7 @@ tipsTricksSchema.statics.deleteTip = async function (tipId) {
 };
 
 // Index for better query performance
-tipsTricksSchema.index({ tip_id: 1 });
+// tipsTricksSchema.index({ tip_id: 1 });
 tipsTricksSchema.index({ created_at: -1 });
 tipsTricksSchema.index({ title: "text", summary: "text" });
 

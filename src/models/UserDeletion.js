@@ -9,7 +9,7 @@ const userDeletionSchema = new mongoose.Schema(
     user_id: {
       type: String,
       required: true,
-      index: true,
+      // index: true,
       trim: true,
     },
     deletion_type: {
@@ -40,7 +40,7 @@ const userDeletionSchema = new mongoose.Schema(
       type: String,
       enum: ["PENDING_DELETION", "CANCELLED", "COMPLETED"],
       default: "PENDING_DELETION",
-      index: true,
+      // index: true,
     },
     cancelled_at: {
       type: Date,

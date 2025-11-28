@@ -7,7 +7,7 @@ const newsSchema = new mongoose.Schema(
       type: String,
       required: true,
       unique: true,
-      index: true,
+      // index: true,
     },
     banner: {
       type: String,
@@ -240,7 +240,7 @@ newsSchema.statics.incrementViews = async function (newsId) {
 };
 
 // Index for better query performance
-newsSchema.index({ news_id: 1 });
+// newsSchema.index({ news_id: 1 });
 newsSchema.index({ news_type: 1 });
 newsSchema.index({ posting_date: -1 });
 newsSchema.index({ status: 1 });

@@ -7,7 +7,7 @@ const chatSchema = new mongoose.Schema(
         type: String,
         required: true,
         trim: true,
-        index: true,
+        // index: true,
       },
     ],
     lastMessage: {

@@ -7,7 +7,7 @@ const trendingCarsSchema = new mongoose.Schema(
       type: String,
       required: true,
       unique: true,
-      index: true,
+      // index: true,
     },
     brand_name: {
       type: String,
@@ -294,7 +294,7 @@ trendingCarsSchema.statics.getTrendingCarById = async function (carId) {
 };
 
 // Index for better query performance
-trendingCarsSchema.index({ car_id: 1 });
+// trendingCarsSchema.index({ car_id: 1 });
 trendingCarsSchema.index({ brand_name: 1, model_name: 1 });
 trendingCarsSchema.index({ created_at: -1 });
 

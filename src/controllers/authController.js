@@ -94,6 +94,11 @@ const registerInit = async (req, res) => {
 
       // Generate OTP and user register ID
       const otpCode = generateOTP(6);
+      console.log("========================================");
+      console.log("🔐 GENERATED OTP:", otpCode);
+      console.log("📧 For user:", email);
+      console.log("📱 Phone:", phone);
+      console.log("========================================");
       const userRegisterId = generateTempUserId();
 
       // Create or update OTP record
@@ -172,6 +177,7 @@ const registerInit = async (req, res) => {
 const verifyOtp = async (req, res) => {
   try {
     const { user_register_id, otp } = req.body;
+
 
     // Find temp user
     const tempUser = await TempUser.findByRegisterId(user_register_id);

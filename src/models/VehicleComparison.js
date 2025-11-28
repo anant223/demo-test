@@ -7,7 +7,7 @@ const vehicleComparisonSchema = new mongoose.Schema(
       type: String,
       required: true,
       unique: true,
-      index: true,
+      // index: true,
     },
     car_1_id: {
       type: String,
@@ -167,7 +167,7 @@ vehicleComparisonSchema.statics.deleteComparison = async function (comparisonId)
 };
 
 // Index for better query performance
-vehicleComparisonSchema.index({ comparison_id: 1 });
+// vehicleComparisonSchema.index({ comparison_id: 1 });
 vehicleComparisonSchema.index({ car_1_id: 1, car_2_id: 1 });
 vehicleComparisonSchema.index({ 'comparison_metadata.updated_at': -1 });
 

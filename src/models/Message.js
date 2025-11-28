@@ -35,7 +35,7 @@ const messageSchema = new mongoose.Schema(
       type: String,
       enum: ["sent", "delivered", "seen"],
       default: "sent",
-      index: true,
+      // index: true,
     },
     timestamp: {
       type: Date,

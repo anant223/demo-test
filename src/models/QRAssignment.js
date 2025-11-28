@@ -6,7 +6,7 @@ const qrAssignmentSchema = new mongoose.Schema(
       type: String,
       required: true,
       unique: true,
-      trim: true,
+      // trim: true,
     },
     vehicle_id: {
       type: String,
@@ -56,7 +56,7 @@ const qrAssignmentSchema = new mongoose.Schema(
 );
 
 // Index for efficient queries
-qrAssignmentSchema.index({ qr_id: 1 });
+// qrAssignmentSchema.index({ qr_id: 1 });
 qrAssignmentSchema.index({ vehicle_id: 1 });
 qrAssignmentSchema.index({ user_id: 1 });
 qrAssignmentSchema.index({ sales_id: 1 });

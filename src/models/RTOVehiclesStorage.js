@@ -9,7 +9,7 @@ const rtoVehiclesStorageSchema = new mongoose.Schema(
     vehicle_number: {
       type: String,
       unique: true,
-      index: true,
+      // index: true,
       trim: true,
       uppercase: true,
     },
@@ -35,7 +35,7 @@ const rtoVehiclesStorageSchema = new mongoose.Schema(
 );
 
 // Index for faster queries
-rtoVehiclesStorageSchema.index({ vehicle_number: 1 });
+// rtoVehiclesStorageSchema.index({ vehicle_number: 1 });
 rtoVehiclesStorageSchema.index({ fetched_at: 1 });
 
 /**

@@ -5,6 +5,7 @@ const { initializeModels } = require("./models.js");
 // Load environment variables
 dotenv.config();
 
+console.log(process.env.DB_URL)
 const connectDB = async () => {
   try {
     // Check if already connected

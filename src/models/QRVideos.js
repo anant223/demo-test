@@ -7,7 +7,7 @@ const qrVideosSchema = new mongoose.Schema(
       type: String,
       required: true,
       unique: true,
-      index: true,
+      // index: true,
     },
     title: {
       type: String,
@@ -163,7 +163,7 @@ qrVideosSchema.statics.incrementViews = async function (videoId) {
 };
 
 // Index for better query performance
-qrVideosSchema.index({ tutorial_video_id: 1 });
+// qrVideosSchema.index({ tutorial_video_id: 1 });
 qrVideosSchema.index({ status: 1 });
 qrVideosSchema.index({ order: 1 });
 qrVideosSchema.index({ created_at: -1 });
